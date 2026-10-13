@@ -17,16 +17,6 @@ Blurbable is designed to be small, intentional, and human.
 
 ---
 
-## Core Principles
-
-* **Text-first**: No photos, no links, no external media. Writing is the product.
-* **Human-only**: All content is written by real people. No AI, no automation.
-* **Low-toxicity by design**: Public spaces are reaction-only. Conversations happen within trusted circles.
-* **Privacy and trust**: Users control what is private, shared with circles, or public.
-* **No performance incentives**: No followers, no metrics chasing, no algorithms.
-
----
-
 ## MVP Features
 
 1. **Blurb Posts:** Short text entries written directly into the app.
@@ -48,15 +38,6 @@ Blurbable is designed to be small, intentional, and human.
 * [ ] **Phase 5 - Refinement:** Offline-first writing, performance improvements, and UX polish
 
 ---
-
-## Tech Goals
-
-* Build web-first with a shared foundation for mobile
-* Keep the product simple and fast with minimal UI
-* Avoid heavy real-time features until they are necessary
-* Prioritize reliability, privacy, and data integrity
-* Make moderation and abuse prevention straightforward
-* Ensure mobile and web experiences feel consistent
 
 ## Licensing & Copyright
 
