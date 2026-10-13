@@ -11,7 +11,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-export type Tab = 'home' | 'about' | 'updates' | 'join'
+export type Tab = 'home' | 'updates' | 'join'
 
 export function Header({
   active,
@@ -45,7 +45,7 @@ export function Header({
     }
   }, [open])
 
-  const tabs: Tab[] = ['home', 'about', 'updates', 'join']
+  const tabs: Tab[] = ['home', 'updates', 'join']
 
   return (
     <header className="site-header">
@@ -56,12 +56,12 @@ export function Header({
             type="button"
             onClick={() => onChange('home')}
             className="brand-wordmark"
-            aria-label="Go to home"
+            aria-label="go to home"
           >
             blurbable
           </button>
 
-          <nav className="desktop-nav" data-active={active} aria-label="Main navigation">
+          <nav className="desktop-nav" data-active={active} aria-label="main navigation">
             <span className="nav-indicator" aria-hidden="true" />
             {tabs.map((t) => (
               <button
@@ -84,7 +84,7 @@ export function Header({
           <button
             ref={toggleRef}
             type="button"
-            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-label={open ? 'close menu' : 'open menu'}
             aria-expanded={open}
             aria-controls="mobile-navigation"
             className="menu-toggle"
@@ -103,7 +103,7 @@ export function Header({
               setOpen(false)
             }}
             className="brand-wordmark mobile-wordmark"
-            aria-label="Go to home"
+            aria-label="go to home"
           >
             blurbable
           </button>
@@ -114,7 +114,7 @@ export function Header({
             id="mobile-navigation"
             className="mobile-menu"
             data-open={open}
-            aria-label="Mobile navigation"
+            aria-label="mobile navigation"
             aria-hidden={!open}
           >
             <div className="mobile-menu-inner">

@@ -1,0 +1,997 @@
+<!doctype html>
+<!-- Blurbable © 2025–2026 Daniel Zhu. Subject to the repository LICENSE. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>blurbable — first app sketch</title>
+    <!-- Apply the theme before styles paint to avoid a light/dark flash. -->
+    <script src="./theme.js"></script>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!--
+      Source map: styles.css owns appearance; theme.js owns theme selection;
+      app.js owns sample data, renderers, interactions, and view navigation.
+      The landing page publishes a separate copy via npm run demo:sync.
+    -->
+    <div class="workbench">
+      <!-- Local development notes; hidden in the landing-page demo. -->
+      <aside class="notes">
+        <div class="eyebrow">blurbable / local preview</div>
+        <h1>a little of your day.</h1>
+        <p>
+          little blurbs, here for a day. a photo if you feel like it. yours stay
+          in your private journal.
+        </p>
+        <div class="preview-settings">
+          <div class="demo-tools">
+            <button
+              id="next-slot"
+              type="button"
+              aria-label="give the demo a fresh posting moment"
+            >
+              fresh moment
+            </button>
+          </div>
+          <small>demo profile, posts, pins and likes reset on reload.</small>
+        </div>
+      </aside>
+      <!-- Phone shell. app.js sets data-view and data-keyboard on this element. -->
+      <div class="phone">
+        <div class="phone-system" aria-hidden="true">
+          <span class="system-time">9:41</span>
+          <span class="system-island"></span>
+          <span class="system-indicators">
+            <svg width="18" height="13" viewBox="0 0 18 13" focusable="false">
+              <rect x="0" y="9" width="3" height="4" rx=".7" />
+              <rect x="5" y="6" width="3" height="7" rx=".7" />
+              <rect x="10" y="3" width="3" height="10" rx=".7" />
+              <rect x="15" width="3" height="13" rx=".7" />
+            </svg>
+            <svg width="17" height="13" viewBox="0 0 20 15" focusable="false">
+              <path
+                d="M1 4a14 14 0 0 1 18 0M4 7.5a9.3 9.3 0 0 1 12 0M7.3 11a4.2 4.2 0 0 1 5.4 0"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <circle cx="10" cy="14" r="1" />
+            </svg>
+            <svg width="27" height="13" viewBox="0 0 27 13" focusable="false">
+              <rect
+                x=".5"
+                y=".5"
+                width="23"
+                height="12"
+                rx="3"
+                fill="none"
+                stroke="currentColor"
+                opacity=".5"
+              />
+              <rect x="2.5" y="2.5" width="17" height="8" rx="1.2" />
+              <path d="M25 4v5c2-1 2-4 0-5" opacity=".5" />
+            </svg>
+          </span>
+        </div>
+        <div class="system-home" aria-hidden="true"></div>
+        <!-- Header actions change by view; setView() controls the matching CSS. -->
+        <header class="topbar">
+          <button
+            id="journal-write"
+            class="quiet-button"
+            type="button"
+            aria-label="write a blurb"
+            aria-controls="write"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+          <span class="brand">blurbable</span>
+          <span id="journal-username">@jamie</span>
+          <div class="top-actions">
+            <button
+              class="quiet-button activity-toggle"
+              id="activity-toggle"
+              type="button"
+              aria-label="activity"
+              aria-controls="activity"
+              aria-expanded="false"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.8-7.6 1.1-1a5.5 5.5 0 0 0-.1-7.8Z"
+                />
+              </svg>
+              <span
+                class="activity-badge"
+                id="activity-badge"
+                aria-hidden="true"
+                hidden
+              ></span>
+            </button>
+            <button
+              class="quiet-button profile-shortcut"
+              id="open-profile"
+              type="button"
+              aria-label="your profile"
+              aria-controls="journal"
+            >
+              <span class="avatar" aria-hidden="true"><span>j</span></span>
+            </button>
+            <button
+              class="quiet-button profile-settings"
+              id="open-settings"
+              type="button"
+              aria-label="profile settings"
+              title="settings"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M10.436 2.123 A10 10 0 0 1 13.564 2.123 L14.019 4.466 A7.8 7.8 0 0 1 15.900 5.245 L17.878 3.910 A10 10 0 0 1 20.090 6.122 L18.755 8.100 A7.8 7.8 0 0 1 19.534 9.981 L21.877 10.436 A10 10 0 0 1 21.877 13.564 L19.534 14.019 A7.8 7.8 0 0 1 18.755 15.900 L20.090 17.878 A10 10 0 0 1 17.878 20.090 L15.900 18.755 A7.8 7.8 0 0 1 14.019 19.534 L13.564 21.877 A10 10 0 0 1 10.436 21.877 L9.981 19.534 A7.8 7.8 0 0 1 8.100 18.755 L6.122 20.090 A10 10 0 0 1 3.910 17.878 L5.245 15.900 A7.8 7.8 0 0 1 4.466 14.019 L2.123 13.564 A10 10 0 0 1 2.123 10.436 L4.466 9.981 A7.8 7.8 0 0 1 5.245 8.100 L3.910 6.122 A10 10 0 0 1 6.122 3.910 L8.100 5.245 A7.8 7.8 0 0 1 9.981 4.466 L10.436 2.123 Z"
+                />
+                <circle cx="12" cy="12" r="3.25" />
+              </svg>
+            </button>
+          </div>
+        </header>
+        <main>
+          <!-- Friends rolodex. renderFeed() creates cards; paintDeck() positions them. -->
+          <section class="view" id="friends" aria-labelledby="friends-title">
+            <div class="feed-heading">
+              <h1 id="friends-title" tabindex="-1">Your people.</h1>
+              <button class="primary" id="write-cta">Add your blurb</button>
+            </div>
+            <p class="feed-window" id="feed-window-title"></p>
+            <div class="deck-shell">
+              <div
+                id="feed-posts"
+                tabindex="0"
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Friends' blurbs. Swipe vertically or use the up and down arrow keys."
+              ></div>
+            </div>
+            <div class="deck-footer">
+              <p id="deck-hint"></p>
+              <span
+                id="deck-position"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+              ></span>
+            </div>
+          </section>
+          <!-- Explore grid. renderExplore() filters and appends public sample blurbs. -->
+          <section
+            class="view"
+            id="explore"
+            aria-labelledby="explore-title"
+            hidden
+          >
+            <h1 id="explore-title" class="sr-only" tabindex="-1">explore</h1>
+            <p id="explore-results" class="sr-only" role="status"></p>
+            <div id="explore-scroll">
+              <label class="discover-search" for="explore-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="6.5" />
+                  <path d="m16 16 5 5" />
+                </svg>
+                <span class="sr-only">
+                  search public blurbs by name or username
+                </span>
+                <input
+                  id="explore-search"
+                  type="search"
+                  placeholder="name or @username"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                />
+              </label>
+              <div id="explore-posts"></div>
+              <p id="explore-more"></p>
+            </div>
+          </section>
+          <!-- Compose. updateComposer() controls audience, posting limits, and send state. -->
+          <section class="view" id="write" aria-labelledby="write-title" hidden>
+            <header class="write-header">
+              <h1 id="write-title" tabindex="-1">what's the blurb?</h1>
+              <p class="write-window" id="write-window-title"></p>
+            </header>
+            <form id="composer" novalidate>
+              <div class="note-editor">
+                <label for="entry-body">your blurb</label>
+                <textarea
+                  id="entry-body"
+                  maxlength="2000"
+                  placeholder="a tiny win, a weird thought, anything."
+                  autocapitalize="off"
+                  autocomplete="off"
+                  aria-describedby="write-window-title compose-status"
+                  required
+                ></textarea>
+              </div>
+              <input
+                id="entry-photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-label="choose one photo"
+                hidden
+              />
+              <div id="photo-field" hidden>
+                <img id="photo-preview" alt="your attached photo" />
+                <span>a little extra.</span>
+                <button
+                  class="photo-remove"
+                  type="button"
+                  id="remove-photo"
+                  aria-label="remove photo"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m6 6 12 12M6 18 18 6" />
+                  </svg>
+                </button>
+              </div>
+              <div class="note-meta">
+                <div class="audience-picker" id="audience-picker">
+                  <input id="entry-audience" type="hidden" value="friends" />
+                  <button
+                    class="audience-toggle"
+                    id="audience-toggle"
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    aria-controls="audience-menu"
+                    aria-label="audience: for friends"
+                  >
+                    <span id="audience-label">for friends</span>
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="m4 6 4 4 4-4" />
+                    </svg>
+                  </button>
+                  <div
+                    class="audience-menu"
+                    id="audience-menu"
+                    role="menu"
+                    aria-label="who can see this blurb"
+                    hidden
+                  >
+                    <button
+                      class="audience-option"
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked="true"
+                      tabindex="-1"
+                      data-audience="friends"
+                    >
+                      <span>
+                        <strong>for friends</strong>
+                        <small>public &middot; shared with friends</small>
+                      </span>
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="m4 10 4 4 8-8" />
+                      </svg>
+                    </button>
+                    <button
+                      class="audience-option"
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked="false"
+                      tabindex="-1"
+                      data-audience="private"
+                    >
+                      <span>
+                        <strong>for you</strong>
+                        <small>private &middot; only in your journal</small>
+                      </span>
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="m4 10 4 4 8-8" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <button
+                  class="tag-toggle"
+                  id="tag-toggle"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="tag-picker"
+                >
+                  @ tag friends
+                </button>
+              </div>
+              <div
+                class="draft-tags"
+                id="draft-tags"
+                aria-label="tagged friends"
+              ></div>
+              <div class="tag-picker" id="tag-picker" hidden>
+                <label for="tag-search">find a friend</label>
+                <input
+                  id="tag-search"
+                  type="search"
+                  placeholder="name or @username"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  aria-controls="tag-options"
+                />
+                <div id="tag-options" aria-label="friends to tag"></div>
+                <p id="tag-note">
+                  only friends who also follow you. tap a name to add or remove.
+                </p>
+              </div>
+              <div class="note-actions">
+                <button
+                  class="note-photo"
+                  type="button"
+                  id="add-photo"
+                  aria-pressed="false"
+                  aria-controls="photo-field"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="4" />
+                    <circle cx="8" cy="8" r="1.5" />
+                    <path d="m3 17 5-5 4 4 4-6 5 7" />
+                  </svg>
+                  <span>photo</span>
+                </button>
+                <button id="publish" class="primary" type="submit" disabled>
+                  <span id="publish-label">send blurb</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 19V5m-5 5 5-5 5 5" />
+                  </svg>
+                </button>
+              </div>
+              <p id="compose-status" role="status"></p>
+            </form>
+            <div class="note-sent" id="note-sent" hidden>
+              <span class="sent-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+              </span>
+              <h2 id="sent-title" tabindex="-1">out there.</h2>
+              <p id="sent-copy">shared with your friends.</p>
+              <button type="button" id="back-to-friends">
+                back to friends
+              </button>
+            </div>
+          </section>
+          <!-- Your profile. renderJournal() and selectJournalTab() choose its collection. -->
+          <section
+            class="view"
+            id="journal"
+            aria-labelledby="journal-title"
+            hidden
+          >
+            <header class="journal-intro">
+              <div class="journal-heading">
+                <div class="profile-mark" aria-hidden="true">
+                  <span id="profile-initial">j</span>
+                </div>
+                <div class="profile-identity">
+                  <h1 id="journal-title" tabindex="-1">jamie</h1>
+                  <span class="handle" id="profile-handle">@jamie</span>
+                </div>
+                <dl class="profile-stats">
+                  <div title="all your blurbs, including private and archived">
+                    <dt>blurbs</dt>
+                    <dd id="profile-blurbs">0</dd>
+                  </div>
+                  <div>
+                    <dt class="sr-only">friends</dt>
+                    <dd>
+                      <button
+                        class="friends-stat"
+                        id="open-people"
+                        type="button"
+                        aria-label="view friends"
+                        aria-haspopup="dialog"
+                        aria-controls="people-viewer"
+                      >
+                        <span id="profile-friends">0</span>
+                        <span class="friends-label" aria-hidden="true">
+                          friends
+                        </span>
+                      </button>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+              <p class="profile-bio" id="profile-bio">
+                Usually reading something. Sometimes finishing it.
+              </p>
+              <div class="profile-actions">
+                <button id="edit-profile" type="button">edit profile</button>
+                <button id="view-archive" type="button">view archive</button>
+                <button
+                  class="profile-settings"
+                  id="discover-people-toggle"
+                  type="button"
+                  aria-label="discover people"
+                  aria-expanded="false"
+                  aria-controls="discover-people"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="9" cy="7" r="3.5" />
+                    <path d="M2.5 20v-2a6.5 6.5 0 0 1 13 0v2M19 8v8m-4-4h8" />
+                  </svg>
+                </button>
+              </div>
+            </header>
+            <section
+              id="discover-people"
+              class="discover-people"
+              aria-label="suggested profiles"
+              aria-hidden="true"
+              inert
+            >
+              <div class="discover-people-inner">
+                <h2>people to know</h2>
+                <div
+                  id="suggested-people"
+                  class="suggested-people"
+                  role="list"
+                  aria-label="profiles to discover"
+                ></div>
+              </div>
+            </section>
+            <p id="discovery-status" class="sr-only" role="status"></p>
+            <div class="journal-tabs" role="tablist" aria-label="journal posts">
+              <button
+                id="journal-feed-tab"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="journal-posts"
+                data-journal-tab="feed"
+              >
+                feed
+              </button>
+              <button
+                id="journal-liked-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="journal-liked-posts"
+                tabindex="-1"
+                data-journal-tab="liked"
+              >
+                liked
+              </button>
+              <button
+                id="journal-tagged-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="journal-tagged-posts"
+                tabindex="-1"
+                data-journal-tab="tagged"
+              >
+                tagged
+              </button>
+              <button
+                id="journal-private-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="journal-private-posts"
+                tabindex="-1"
+                data-journal-tab="private"
+              >
+                private
+              </button>
+            </div>
+            <div class="journal-panels">
+              <div
+                id="journal-posts"
+                role="tabpanel"
+                aria-labelledby="journal-feed-tab"
+                tabindex="0"
+              ></div>
+              <div
+                id="journal-liked-posts"
+                role="tabpanel"
+                aria-labelledby="journal-liked-tab"
+                tabindex="0"
+                hidden
+              ></div>
+              <div
+                id="journal-tagged-posts"
+                role="tabpanel"
+                aria-labelledby="journal-tagged-tab"
+                tabindex="0"
+                hidden
+              ></div>
+              <div
+                id="journal-private-posts"
+                role="tabpanel"
+                aria-labelledby="journal-private-tab"
+                tabindex="0"
+                hidden
+              ></div>
+            </div>
+            <p id="profile-pin-status" class="sr-only" role="status"></p>
+          </section>
+          <!-- Archive. Retains your own past blurbs after they leave the live feed. -->
+          <section
+            class="view"
+            id="archive"
+            aria-labelledby="archive-title"
+            hidden
+          >
+            <header class="profile-subheader">
+              <h1 id="archive-title" tabindex="-1">your archive</h1>
+              <button class="profile-back" id="archive-back" type="button">
+                back
+              </button>
+            </header>
+            <p class="sub">
+              older moments. only you can open this archive. pinned blurbs also
+              stay on your profile.
+            </p>
+            <div id="archive-posts"></div>
+            <p id="archive-pin-status" class="sr-only" role="status"></p>
+          </section>
+          <!-- Edit profile. The profile-form submit handler updates local identity. -->
+          <section
+            class="view"
+            id="profile-edit"
+            aria-labelledby="profile-edit-title"
+            hidden
+          >
+            <header class="profile-subheader">
+              <h1 id="profile-edit-title" tabindex="-1">edit profile</h1>
+              <button class="profile-back" id="profile-cancel" type="button">
+                cancel
+              </button>
+            </header>
+            <form id="profile-form" novalidate>
+              <div class="profile-field">
+                <label for="profile-name-input">name</label>
+                <input
+                  id="profile-name-input"
+                  maxlength="50"
+                  autocomplete="name"
+                  aria-describedby="profile-status"
+                  required
+                />
+              </div>
+              <div class="profile-field">
+                <label for="profile-username-input">
+                  username · your unique identifier
+                </label>
+                <input
+                  id="profile-username-input"
+                  maxlength="24"
+                  autocomplete="username"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  aria-describedby="profile-status"
+                  required
+                />
+              </div>
+              <div class="profile-field">
+                <label for="profile-bio-input">a little about you</label>
+                <textarea
+                  id="profile-bio-input"
+                  maxlength="160"
+                  aria-describedby="profile-status"
+                ></textarea>
+              </div>
+              <p id="profile-status" role="status"></p>
+              <button class="primary full" id="profile-save" type="submit">
+                save changes
+              </button>
+            </form>
+          </section>
+          <!-- Settings. Theme is interactive; planned settings remain placeholders. -->
+          <section
+            class="view"
+            id="settings"
+            aria-labelledby="settings-title"
+            hidden
+          >
+            <header class="profile-subheader">
+              <h1 id="settings-title" tabindex="-1">settings</h1>
+            </header>
+            <section
+              class="settings-group"
+              aria-labelledby="settings-app-title"
+            >
+              <h2 id="settings-app-title">your app</h2>
+              <div class="settings-list">
+                <div class="settings-row">
+                  <div>
+                    <strong>appearance</strong>
+                    <small id="theme-state">light mode</small>
+                  </div>
+                  <button
+                    class="quiet-button theme-toggle"
+                    id="theme-toggle"
+                    type="button"
+                    aria-label="switch to dark mode"
+                  >
+                    <svg
+                      class="theme-moon"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"
+                      />
+                    </svg>
+                    <svg
+                      class="theme-sun"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="4" />
+                      <path
+                        d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <button class="settings-row" type="button" disabled>
+                  <strong>notifications</strong>
+                  <span class="settings-planned">planned</span>
+                </button>
+                <button class="settings-row" type="button" disabled>
+                  <strong>accessibility</strong>
+                  <span class="settings-planned">planned</span>
+                </button>
+              </div>
+            </section>
+            <section
+              class="settings-group"
+              aria-labelledby="settings-privacy-title"
+            >
+              <h2 id="settings-privacy-title">privacy &amp; friends</h2>
+              <div class="settings-list">
+                <button class="settings-row" type="button" disabled>
+                  <strong>who can find you</strong>
+                  <span class="settings-planned">planned</span>
+                </button>
+                <button class="settings-row" type="button" disabled>
+                  <strong>muted &amp; blocked accounts</strong>
+                  <span class="settings-planned">planned</span>
+                </button>
+              </div>
+            </section>
+            <section
+              class="settings-group"
+              aria-labelledby="settings-account-title"
+            >
+              <h2 id="settings-account-title">account &amp; help</h2>
+              <div class="settings-list">
+                <button
+                  class="settings-row"
+                  id="settings-edit-profile"
+                  type="button"
+                >
+                  <strong>edit profile</strong>
+                  <svg
+                    class="settings-chevron"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="m9 5 7 7-7 7" />
+                  </svg>
+                </button>
+                <button class="settings-row" type="button" disabled>
+                  <strong>account &amp; security</strong>
+                  <span class="settings-planned">planned</span>
+                </button>
+                <button class="settings-row" type="button" disabled>
+                  <strong>help &amp; feedback</strong>
+                  <span class="settings-planned">planned</span>
+                </button>
+              </div>
+            </section>
+          </section>
+          <!-- Activity. renderActivity() displays requests and read/unread notifications. -->
+          <section
+            class="view"
+            id="activity"
+            aria-labelledby="activity-title"
+            hidden
+          >
+            <header class="profile-subheader">
+              <h1 id="activity-title" tabindex="-1">activity</h1>
+            </header>
+            <p id="activity-status" class="sr-only" role="status"></p>
+            <section class="activity-group" aria-labelledby="requests-title">
+              <h2 id="requests-title">friend requests</h2>
+              <div id="request-list"></div>
+            </section>
+            <section class="activity-group" aria-labelledby="likes-title">
+              <h2 id="likes-title">likes</h2>
+              <div id="activity-likes"></div>
+            </section>
+          </section>
+        </main>
+        <!-- data-view buttons are wired to setView() in app.js. -->
+        <nav class="bottom-nav" aria-label="App navigation">
+          <button data-view="friends" aria-current="page">friends</button>
+          <button data-view="explore">explore</button>
+          <button data-view="journal">journal</button>
+        </nav>
+        <button
+          id="likes-preview"
+          class="likes-preview"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="likes-viewer"
+          hidden
+        ></button>
+        <!-- openLikes()/closeLikes(): people who liked the selected blurb. Layer/focus coordination lives in syncOverlays(). -->
+        <div
+          id="likes-viewer"
+          class="people-viewer"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="post-likes-title"
+          tabindex="-1"
+          hidden
+        >
+          <button
+            class="quiet-button sr-only read-dismiss"
+            id="close-likes"
+            type="button"
+          >
+            close likes
+          </button>
+          <section class="people-sheet">
+            <div class="people-handle" aria-hidden="true"></div>
+            <h2 id="post-likes-title" tabindex="-1">liked by</h2>
+            <div
+              id="post-likes-list"
+              role="list"
+              aria-label="people who liked this blurb"
+            ></div>
+          </section>
+        </div>
+        <!-- openPerson()/closePerson(): selected profile and its visible blurbs. Layer/focus coordination lives in syncOverlays(). -->
+        <div
+          id="person-viewer"
+          class="people-viewer"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="person-title"
+          tabindex="-1"
+          hidden
+        >
+          <button
+            class="quiet-button sr-only read-dismiss"
+            id="close-person"
+            type="button"
+          >
+            close profile
+          </button>
+          <section class="people-sheet">
+            <div class="people-handle" aria-hidden="true"></div>
+            <div class="person-summary">
+              <span id="person-avatar" class="avatar" aria-hidden="true"></span>
+              <div class="person-identity">
+                <h2 id="person-title" tabindex="-1"></h2>
+                <span id="person-handle"></span>
+              </div>
+              <div id="person-follow"></div>
+            </div>
+            <p id="person-meta"></p>
+            <div id="person-posts"></div>
+            <p id="person-status" class="sr-only" role="status"></p>
+          </section>
+        </div>
+        <!-- renderPeople()/closePeople(): relationship lists and follow-back actions. Layer/focus coordination lives in syncOverlays(). -->
+        <div
+          id="people-viewer"
+          class="people-viewer"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="people-title"
+          tabindex="-1"
+          hidden
+        >
+          <button
+            class="quiet-button sr-only read-dismiss"
+            id="close-people"
+            type="button"
+          >
+            close friends
+          </button>
+          <section class="people-sheet">
+            <div class="people-handle" aria-hidden="true"></div>
+            <h2 id="people-title" tabindex="-1">friends</h2>
+            <div class="people-filters" role="group" aria-label="show people">
+              <button
+                type="button"
+                data-people-filter="all"
+                aria-pressed="true"
+              >
+                all
+              </button>
+              <button
+                type="button"
+                data-people-filter="following"
+                aria-pressed="false"
+              >
+                following
+              </button>
+              <button
+                type="button"
+                data-people-filter="followers"
+                aria-pressed="false"
+              >
+                follows you
+              </button>
+            </div>
+            <p class="sr-only" id="people-status" role="status"></p>
+            <div id="people-list"></div>
+          </section>
+        </div>
+        <!-- openRead()/closeRead(): root blurb, reply tree, and a single reusable composer. Layer/focus coordination lives in syncOverlays(). -->
+        <div
+          id="read-viewer"
+          class="read-viewer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="blurb"
+          tabindex="-1"
+          hidden
+        >
+          <button
+            class="quiet-button sr-only read-dismiss"
+            id="close-read"
+            type="button"
+          >
+            close blurb
+          </button>
+          <div class="read-sheet">
+            <div id="read-scroll" class="read-scroll">
+              <div id="read-content"></div>
+              <div
+                id="read-topics"
+                class="read-topics"
+                role="list"
+                aria-label="topics"
+                hidden
+              ></div>
+              <section class="reply-thread" aria-labelledby="reply-title">
+                <h2 id="reply-title" class="sr-only">replies</h2>
+                <div
+                  id="reply-list"
+                  role="list"
+                  aria-label="replies to this blurb"
+                ></div>
+              </section>
+            </div>
+            <form id="reply-form" class="reply-composer" novalidate>
+              <div class="reply-emojis" role="group" aria-label="add an emoji">
+                <button
+                  type="button"
+                  data-reply-emoji="❤️"
+                  aria-label="add a heart"
+                >
+                  ❤️
+                </button>
+                <button
+                  type="button"
+                  data-reply-emoji="😂"
+                  aria-label="add laughing face"
+                >
+                  😂
+                </button>
+                <button
+                  type="button"
+                  data-reply-emoji="🥹"
+                  aria-label="add teary smile"
+                >
+                  🥹
+                </button>
+                <button
+                  type="button"
+                  data-reply-emoji="🙌"
+                  aria-label="add raised hands"
+                >
+                  🙌
+                </button>
+                <button
+                  type="button"
+                  data-reply-emoji="✨"
+                  aria-label="add sparkles"
+                >
+                  ✨
+                </button>
+                <button
+                  type="button"
+                  data-reply-emoji="🔥"
+                  aria-label="add fire"
+                >
+                  🔥
+                </button>
+              </div>
+              <div class="reply-input-row">
+                <span id="reply-profile" aria-hidden="true">j</span>
+                <div class="reply-entry">
+                  <span id="reply-prefix" aria-hidden="true" hidden></span>
+                  <label class="sr-only" for="reply-body">your reply</label>
+                  <textarea
+                    id="reply-body"
+                    rows="1"
+                    maxlength="500"
+                    placeholder="leave a little reply…"
+                    autocapitalize="off"
+                    aria-describedby="reply-target-name reply-status"
+                  ></textarea>
+                  <button
+                    id="send-reply"
+                    type="submit"
+                    aria-label="post reply"
+                    disabled
+                  >
+                    post
+                  </button>
+                  <div id="reply-target" class="reply-target" hidden>
+                    <span id="reply-target-name" class="sr-only"></span>
+                    <button
+                      id="cancel-reply"
+                      type="button"
+                      aria-label="cancel reply"
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="m4 4 8 8M4 12l8-8" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <p id="reply-status" role="status"></p>
+            </form>
+          </div>
+        </div>
+        <!-- openPhoto()/closePhoto(): image and independent photo reaction. Layer/focus coordination lives in syncOverlays(). -->
+        <div
+          id="photo-viewer"
+          class="photo-viewer"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="viewer-title"
+          aria-describedby="viewer-help"
+          tabindex="-1"
+          hidden
+        >
+          <div class="photo-sheet">
+            <header>
+              <h2 id="viewer-title">a little extra.</h2>
+              <span id="viewer-username"></span>
+            </header>
+            <img id="viewer-image" alt="photo attached to this blurb" />
+            <div id="viewer-reaction"></div>
+            <div id="viewer-blurb" class="blurb-card">
+              <p id="viewer-caption"></p>
+            </div>
+            <p id="viewer-help" class="sr-only">
+              tap the photo again, tap outside the panel, or press escape to
+              close.
+            </p>
+            <button
+              id="close-photo"
+              class="quiet-button sr-only photo-dismiss"
+              type="button"
+            >
+              close photo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- All view containers must exist before app.js wires their controls. -->
+    <script src="./app.js"></script>
+  </body>
+</html>

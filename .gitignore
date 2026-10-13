@@ -5,3 +5,6 @@ dist
 build
 **/build
 .vercel
+
+# Local planning notes; visual app prototypes belong in apps/web.
+/docs/

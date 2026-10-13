@@ -20,26 +20,26 @@ export function WaitlistForm() {
   return (
     <div className="waitlist-content">
       <p className="waitlist-intro">
-        Sign up for beta invitations and Blurbable updates.
+        sign up for beta invitations and blurbable updates.
       </p>
       <div className="signup-frame" data-loaded={loaded}>
-        {!loaded && <p className="signup-loading" role="status">Loading signup form…</p>}
+        {!loaded && <p className="signup-loading" role="status">loading signup form…</p>}
         <iframe
           src={BETA_SIGNUP_URL}
-          title="Join the Blurbable beta waitlist"
+          title="join the blurbable beta waitlist"
           onLoad={() => setLoaded(true)}
           className="signup-embed"
         />
       </div>
       <p className="signup-fallback">
-        Form not loading?{' '}
+        form not loading?{' '}
         <a
           href={BETA_SIGNUP_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="text-link"
         >
-          Open the signup form in a new tab
+          open the signup form in a new tab
         </a>
       </p>
     </div>

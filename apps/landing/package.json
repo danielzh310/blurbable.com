@@ -4,6 +4,9 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
+    "format:web": "prettier --config ../web/.prettierrc.json --write \"../web/**/*.{html,css,js,json}\" \"scripts/*.{mjs,css}\"",
+    "check:web": "prettier --config ../web/.prettierrc.json --check \"../web/**/*.{html,css,js,json}\" \"scripts/*.{mjs,css}\"",
+    "demo:sync": "node scripts/sync-demo.mjs",
     "dev": "vite",
     "dev:mobile": "vite --host 0.0.0.0 --port 5174 --strictPort",
     "build": "vite build",
@@ -19,6 +22,7 @@
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.7.0",
     "postcss": "^8.4.38",
+    "prettier": "3.6.2",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.4.5",
     "vite": "^6.4.4"

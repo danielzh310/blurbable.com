@@ -11,7 +11,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Header, Tab } from './components/Header'
-import { BlurbCarousel } from './components/BlurbCarousel'
+import { AppDemo } from './components/AppDemo'
 import { WaitlistForm } from './components/WaitlistForm'
 
 export default function App() {
@@ -46,16 +46,16 @@ export default function App() {
   // Newest-first list (reverse chronological: most recent at top)
   const updates = [
     {
-      date: 'July 2026',
-      title: 'Building in Public',
+      date: 'july 2026',
+      title: 'building in public',
       body:
-        "We're currently in development, creating a space that prioritizes authentic human connection over metrics and engagement.",
+        "we're currently in development, creating a space that prioritizes authentic human connection over metrics and engagement.",
     },
     {
-      date: 'Coming Soon',
-      title: 'Early Access Launch',
+      date: 'coming soon',
+      title: 'early access launch',
       body:
-        'Sign up for early access and be among the first to share your thoughts on Blurbable.',
+        'sign up for early access and be among the first to share your thoughts on blurbable.',
     },
   ]
 
@@ -70,7 +70,7 @@ export default function App() {
       <main
         ref={mainRef}
         tabIndex={-1}
-        aria-label={`${visibleTab.charAt(0).toUpperCase()}${visibleTab.slice(1)}`}
+        aria-label={visibleTab}
         aria-busy={leaving}
         className={visibleTab === 'join' ? 'main-content join-layout' : 'main-content page-layout'}
       >
@@ -83,27 +83,27 @@ export default function App() {
                   <div className="w-full min-w-0">
                     <div className="hero-copy">
                       <h1 className="hero-title reveal-first">
-                        Your thoughts,{' '}<br />unfiltered
+                        your thoughts,{' '}<br />unfiltered
                       </h1>
 
                       <p className="hero-description reveal-second">
-                        A text-first space for sharing honest thoughts, everyday moments,
-                        and real human experiences. No pressure to be perfect.
+                        a text-first space for sharing honest thoughts, everyday moments,
+                        and real human experiences. no pressure to be perfect.
                       </p>
                       <button
                         type="button"
                         onClick={() => setTab('join')}
                         className="primary-button hero-cta reveal-third"
                       >
-                        Join the beta
+                        join the beta
                       </button>
                     </div>
                   </div>
 
-                  {/* Carousel */}
+                  {/* Interactive app preview */}
                   <div className="w-full min-w-0 reveal-third">
                     <div className="w-full">
-                      <BlurbCarousel />
+                      <AppDemo />
                     </div>
                   </div>
                 </div>
@@ -111,28 +111,14 @@ export default function App() {
             </div>
           )}
 
-          {visibleTab === 'about' && (
-            <section className="text-page about-page">
-              <h1 className="page-title">About</h1>
-              <p>
-                Blurbable is a text-first social space focused on taste, identity,
-                and low-effort expression.
-              </p>
-              <p>
-                It’s not about authority, completeness, or performance. Just
-                writing something honest and moving on.
-              </p>
-            </section>
-          )}
-
           {visibleTab === 'updates' && (
             <section className="text-page">
-              <h1 className="page-title">Updates</h1>
+              <h1 className="page-title">updates</h1>
 
               {updates.map((u, i) => (
                 <article key={u.title} className="update-entry">
                   <p className="text-sm text-gray-500">{u.date}</p>
-                  <h2 className="mt-2 text-xl font-semibold text-black">{u.title}</h2>
+                  <h2 className="update-title">{u.title}</h2>
                   <p className="mt-2 text-gray-600 leading-relaxed">{u.body}</p>
 
                   {i !== updates.length - 1 && (
@@ -151,7 +137,7 @@ export default function App() {
                   type="button"
                   onClick={() => setTab('home')}
                   className="brand-wordmark join-wordmark"
-                  aria-label="Back to home"
+                  aria-label="back to home"
                 >
                   blurbable
                 </button>
