@@ -1,50 +1,181 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { DemoSkeleton } from './DemoSkeleton';
 
-const MOBILE_DEMO_QUERY = '(max-width: 767px), (max-width: 1024px) and (pointer: coarse)'
+const MOBILE_DEMO_QUERY =
+  '(max-width: 767px), (max-width: 1024px) and (pointer: coarse)';
 
-export function AppDemo() {
-  const [mobile, setMobile] = useState(() => window.matchMedia(MOBILE_DEMO_QUERY).matches)
-  const [version, setVersion] = useState(0)
-  const [loaded, setLoaded] = useState(false)
+export function AppDemo({ onJoin }: { onJoin: () => void }) {
+  const [device, setDevice] = useState<'iphone' | 'android'>('iphone');
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const previewRef = useRef<HTMLElement>(null);
+  const [mobile, setMobile] = useState(
+    () => window.matchMedia(MOBILE_DEMO_QUERY).matches,
+  );
+  const [version, setVersion] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useLayoutEffect(() => {
+    const preview = previewRef.current;
+    if (!preview || mobile) return;
+    const shell = preview.closest('.site-shell');
+    const header = shell?.querySelector('.header-shell');
+    const footer = shell?.querySelector('.site-footer');
+    const controls = preview.querySelector('.demo-controls');
+    const hero = preview.closest<HTMLElement>('.hero-grid');
+    const fit = () => {
+      const chrome = [header, footer, controls].reduce(
+        (sum, element) => sum + (element?.getBoundingClientRect().height || 0),
+        0,
+      );
+      // Scale the whole mockup; the app keeps a readable, fixed phone viewport.
+      const layout = hero ? getComputedStyle(hero) : null;
+      const copyWidth =
+        parseFloat(layout?.getPropertyValue('--hero-copy-width') || '') || 340;
+      const gap =
+        parseFloat(layout?.getPropertyValue('--hero-gap') || '') || 32;
+      const scale = Math.min(
+        1,
+        Math.max(200, (hero?.clientWidth || 796) - copyWidth - gap) / 424,
+        Math.max(260, window.innerHeight - chrome - 40) / 896,
+      );
+      preview.style.setProperty('--preview-scale', String(scale));
+      hero?.style.setProperty('--preview-width', `${424 * scale}px`);
+    };
+    const observer = new ResizeObserver(fit);
+    [preview, header, footer, controls].forEach(
+      (element) => element && observer.observe(element),
+    );
+    window.addEventListener('resize', fit);
+    fit();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, [mobile]);
+  // Update chrome on the existing document: posts, drafts and navigation survive.
+  const syncDevice = (frame: HTMLIFrameElement | null) => {
+    const root = frame?.contentDocument?.documentElement;
+    if (root) {
+      root.dataset.device = device;
+      frame?.contentWindow?.dispatchEvent(new Event('resize'));
+    }
+  };
+  useEffect(() => {
+    syncDevice(frameRef.current);
+  }, [device]);
+  useEffect(() => {
+    if (mobile || loaded || failed) return;
+    const timeout = window.setTimeout(() => setFailed(true), 15000);
+    return () => window.clearTimeout(timeout);
+  }, [mobile, loaded, failed, version]);
+  useEffect(() => {
+    const reset = () => {
+      setLoaded(false);
+      setFailed(false);
+      setVersion((value) => value + 1);
+    };
+    window.addEventListener('blurbable-reset-demo', reset);
+    return () => window.removeEventListener('blurbable-reset-demo', reset);
+  }, []);
 
   useEffect(() => {
-    const media = window.matchMedia(MOBILE_DEMO_QUERY)
-    const update = () => { setMobile(media.matches); setLoaded(false) }
-    media.addEventListener('change', update)
-    return () => media.removeEventListener('change', update)
-  }, [])
+    const media = window.matchMedia(MOBILE_DEMO_QUERY);
+    const update = () => {
+      setMobile(media.matches);
+      setLoaded(false);
+      setFailed(false);
+    };
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   // Do not mount or download the app on phones until someone chooses to try it.
   if (mobile) {
     return (
       <div className="demo-mobile">
-        <a className="demo-open-button" href="/demo/index.html">try the demo <span aria-hidden="true">↗</span></a>
+        <a className="demo-open-button" href="/demo/index.html">
+          try the demo{' '}
+          <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+        </a>
         <p>take a look around. no account needed.</p>
+        <button
+          className="demo-join-link"
+          type="button"
+          onClick={onJoin}
+          aria-haspopup="dialog"
+          aria-controls="join-dialog"
+        >
+          join the beta
+        </button>
       </div>
-    )
+    );
   }
 
   return (
-    <section className="app-demo" aria-labelledby="demo-title">
-      <div className="demo-caption">
-        <h2 id="demo-title">a little look inside</h2>
-        <span>interactive demo</span>
+    <section ref={previewRef} className="app-demo" aria-labelledby="demo-title">
+      <h2 id="demo-title" className="sr-only">
+        a little look inside
+      </h2>
+      <div className="demo-preview-space">
+        <div
+          className="demo-device device-frame"
+          data-device={device}
+          data-loaded={loaded}
+          aria-busy={!loaded && !failed}
+        >
+          <div className="demo-screen device-screen">
+            <div className="demo-loading-overlay" aria-hidden="true">
+              <DemoSkeleton />
+            </div>
+            {!loaded && !failed && (
+              <span className="sr-only" role="status">
+                opening blurbable…
+              </span>
+            )}
+            {failed && (
+              <div className="demo-load-error" role="status">
+                <p>the demo couldn’t open.</p>
+                <a href="/demo/index.html" className="text-link">
+                  try opening it directly
+                </a>
+              </div>
+            )}
+            <iframe
+              ref={frameRef}
+              key={version}
+              className="demo-embed"
+              src="/demo/index.html"
+              title="try blurbable: friends, explore, and your journal"
+              tabIndex={loaded ? 0 : -1}
+              aria-hidden={!loaded}
+              onLoad={(event) => {
+                syncDevice(event.currentTarget);
+                const ready =
+                  event.currentTarget.contentDocument?.documentElement?.dataset
+                    .demoState === 'ready';
+                setLoaded(ready);
+                setFailed(!ready);
+              }}
+              onError={() => setFailed(true)}
+            />
+          </div>
+        </div>
       </div>
-      <div className="demo-device" data-loaded={loaded}>
-        {!loaded && <p className="demo-loading" role="status">opening blurbable…</p>}
-        <iframe
-          key={version}
-          className="demo-embed"
-          src="/demo/index.html"
-          title="try blurbable: friends, explore, and your journal"
-          onLoad={() => setLoaded(true)}
-        />
-      </div>
-      <p className="demo-note">sample people. your posts stay in this demo.</p>
-      <div className="demo-actions">
-        <a href="/demo/index.html" target="_blank" rel="noopener noreferrer">open demo <span aria-hidden="true">↗</span></a>
-        <button type="button" onClick={() => { setLoaded(false); setVersion(value => value + 1) }}>start over</button>
+      <div className="demo-controls">
+        <div className="device-switch" role="group" aria-label="preview device">
+          {(['iphone', 'android'] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={device === option}
+              onClick={() => setDevice(option)}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
       </div>
     </section>
-  )
+  );
 }

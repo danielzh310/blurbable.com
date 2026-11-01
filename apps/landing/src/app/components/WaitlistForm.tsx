@@ -9,39 +9,19 @@
   in the repository's LICENSE. Credit alone is not permission.
 */
 
-import { useState } from 'react'
-
-// Public hosted form URL; no private API credentials are needed on the site.
-const BETA_SIGNUP_URL =
-  'https://98fdaec9.sibforms.com/serve/MUIFALJebGxdGNKIPjIzwBgNeyOGmsBqnO5AsxXIpfQ0tgYifwsLmOWlMhCYALmPSaxZq3tAy_ckgU921V8mQaHwrplRYgzvHkwj7AJBS5fWAvmLN3rfkYSztnWiM41NmuJGJMh426JRALWGKJwQ4AcDasBGiq5bQPI6af93A_ezGQp6Q9-0OhXnVpmNxFLDWlFewT8cLbdF8IaNCw=='
-
-export function WaitlistForm() {
-  const [loaded, setLoaded] = useState(false)
+/** No collection endpoint is connected until our signup system is ready. */
+export function WaitlistForm({ onDismiss }: { onDismiss: () => void }) {
   return (
-    <div className="waitlist-content">
-      <p className="waitlist-intro">
-        sign up for beta invitations and blurbable updates.
+    <div className="signup-paused">
+      <h2 id="join-title" tabIndex={-1} autoFocus>
+        signups are paused.
+      </h2>
+      <p id="join-description">
+        we’re getting things ready. you can still try the demo.
       </p>
-      <div className="signup-frame" data-loaded={loaded}>
-        {!loaded && <p className="signup-loading" role="status">loading signup form…</p>}
-        <iframe
-          src={BETA_SIGNUP_URL}
-          title="join the blurbable beta waitlist"
-          onLoad={() => setLoaded(true)}
-          className="signup-embed"
-        />
-      </div>
-      <p className="signup-fallback">
-        form not loading?{' '}
-        <a
-          href={BETA_SIGNUP_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-link"
-        >
-          open the signup form in a new tab
-        </a>
-      </p>
+      <button type="button" className="primary-button" onClick={onDismiss}>
+        got it
+      </button>
     </div>
-  )
+  );
 }

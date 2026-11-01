@@ -27,6 +27,21 @@ function applyTheme() {
   if (themeState) themeState.textContent = theme + ' mode';
 }
 applyTheme();
+
+// Show the shell only while app.js initializes; never add an artificial delay.
+document.documentElement.dataset.demoState = 'loading';
+const demoBootTimeout = window.setTimeout(() => {
+  if (document.documentElement.dataset.demoState === 'loading')
+    document.documentElement.dataset.demoState = 'error';
+}, 15000);
+window.addEventListener(
+  'blurbable-demo-ready',
+  () => {
+    clearTimeout(demoBootTimeout);
+    document.documentElement.dataset.demoState = 'ready';
+  },
+  { once: true },
+);
 themeMedia.addEventListener('change', () => {
   if (!preferredTheme) applyTheme();
 });

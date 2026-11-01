@@ -8,3 +8,8 @@ build
 
 # Local planning notes; visual app prototypes belong in apps/web.
 /docs/
+
+# The mobile app lives in its own private repository.
+/apps/mobile/
+/packages/shared/
+/.repo-transfer/

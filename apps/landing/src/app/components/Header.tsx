@@ -9,49 +9,67 @@
   in the repository's LICENSE. Credit alone is not permission.
 */
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react';
+import { Menu, X } from 'lucide-react';
 
-export type Tab = 'home' | 'updates' | 'join'
+import { BrandMark } from './BrandMark';
+export type Tab = 'home' | 'updates' | 'join' | 'credits';
 
 export function Header({
   active,
   onChange,
 }: {
-  active: Tab
-  onChange: (t: Tab) => void
+  active: Tab;
+  onChange: (t: Tab) => void;
 }) {
-  const [open, setOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement | null>(null)
-  const toggleRef = useRef<HTMLButtonElement | null>(null)
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDialogElement | null>(null);
+  const toggleRef = useRef<HTMLButtonElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      if (!open) return
-      if (!menuRef.current) return
-      if (menuRef.current.contains(e.target as Node)) return
-      setOpen(false)
-    }
-    document.addEventListener('pointerdown', onDocClick)
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) {
-        setOpen(false)
-        toggleRef.current?.focus()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
+    if (!open) return;
+    const menu = menuRef.current!;
+    const scrollY = window.scrollY;
+    const previous = {
+      position: document.body.style.position,
+      top: document.body.style.top,
+      width: document.body.style.width,
+      overflow: document.body.style.overflow,
+    };
+    Object.assign(document.body.style, {
+      position: 'fixed',
+      top: `-${scrollY}px`,
+      width: '100%',
+      overflow: 'hidden',
+    });
+    menu.showModal();
+    closeRef.current?.focus({ preventScroll: true });
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    const closeOnNavigation = () => setOpen(false);
+    desktop.addEventListener('change', closeOnDesktop);
+    window.addEventListener('hashchange', closeOnNavigation);
     return () => {
-      document.removeEventListener('pointerdown', onDocClick)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [open])
+      desktop.removeEventListener('change', closeOnDesktop);
+      window.removeEventListener('hashchange', closeOnNavigation);
+      menu.close();
+      Object.assign(document.body.style, previous);
+      window.scrollTo({ top: scrollY, behavior: 'instant' });
+      if (toggleRef.current?.getClientRects().length)
+        toggleRef.current.focus({ preventScroll: true });
+    };
+  }, [open]);
 
-  const tabs: Tab[] = ['home', 'updates', 'join']
+  const desktopTabs: Tab[] = ['home', 'updates'];
 
   return (
     <header className="site-header">
       <div className="header-inner">
         {/* Desktop */}
-        <div className="hidden md:flex items-center justify-between relative">
+        <div className="header-desktop hidden md:flex items-center justify-between relative">
           <button
             type="button"
             onClick={() => onChange('home')}
@@ -61,9 +79,13 @@ export function Header({
             blurbable
           </button>
 
-          <nav className="desktop-nav" data-active={active} aria-label="main navigation">
+          <nav
+            className="desktop-nav"
+            data-active={active}
+            aria-label="main navigation"
+          >
             <span className="nav-indicator" aria-hidden="true" />
-            {tabs.map((t) => (
+            {desktopTabs.map((t) => (
               <button
                 key={t}
                 type="button"
@@ -80,64 +102,97 @@ export function Header({
         </div>
 
         {/* Mobile */}
-        <div ref={menuRef} className="md:hidden relative flex items-center justify-between">
+        <div className="header-mobile md:hidden relative flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => {
+              onChange('home');
+              setOpen(false);
+            }}
+            className="mobile-brand"
+            aria-label="blurbable home"
+          >
+            <BrandMark />
+          </button>
           <button
             ref={toggleRef}
             type="button"
             aria-label={open ? 'close menu' : 'open menu'}
             aria-expanded={open}
             aria-controls="mobile-navigation"
+            aria-haspopup="dialog"
             className="menu-toggle"
             onClick={() => setOpen((v) => !v)}
           >
-            <span className="menu-icon" aria-hidden="true">
-              <span />
-              <span />
-            </span>
+            <Menu className="menu-icon" strokeWidth={1.75} aria-hidden="true" />
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              onChange('home')
-              setOpen(false)
-            }}
-            className="brand-wordmark mobile-wordmark"
-            aria-label="go to home"
-          >
-            blurbable
-          </button>
-
-          <div className="h-11 w-11" />
-
-          <nav
+          <dialog
+            ref={menuRef}
             id="mobile-navigation"
             className="mobile-menu"
-            data-open={open}
-            aria-label="mobile navigation"
-            aria-hidden={!open}
+            aria-label="site navigation"
+            onCancel={(event) => {
+              event.preventDefault();
+              setOpen(false);
+            }}
           >
-            <div className="mobile-menu-inner">
-              {tabs.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => {
-                    onChange(t)
-                    setOpen(false)
-                  }}
-                  className="mobile-nav-link"
-                  tabIndex={open ? 0 : -1}
-                  aria-current={active === t ? 'page' : undefined}
-                >
-                  {t}
-                  <span aria-hidden="true">↗</span>
-                </button>
-              ))}
+            <div className="mobile-menu-header">
+              <button
+                type="button"
+                className="mobile-brand"
+                aria-label="blurbable home"
+                onClick={() => {
+                  onChange('home');
+                  setOpen(false);
+                }}
+              >
+                <BrandMark />
+              </button>
+              <button
+                ref={closeRef}
+                type="button"
+                className="menu-toggle"
+                aria-label="close menu"
+                onClick={() => setOpen(false)}
+              >
+                <X
+                  className="menu-icon"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </button>
             </div>
-          </nav>
+            <div className="mobile-menu-body">
+              <nav className="mobile-menu-primary" aria-label="main navigation">
+                {desktopTabs.map((t) => (
+                  <a
+                    key={t}
+                    href={`#${t}`}
+                    className="mobile-nav-link"
+                    onClick={() => setOpen(false)}
+                    aria-current={active === t ? 'page' : undefined}
+                  >
+                    {t}
+                  </a>
+                ))}
+              </nav>
+              <section className="mobile-menu-secondary">
+                <h2>more</h2>
+                <nav aria-label="site information">
+                  <a
+                    href="#credits"
+                    onClick={() => setOpen(false)}
+                    aria-current={active === 'credits' ? 'page' : undefined}
+                  >
+                    credits
+                  </a>
+                </nav>
+              </section>
+            </div>
+          </dialog>
         </div>
       </div>
     </header>
-  )
+  );
 }

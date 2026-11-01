@@ -35,6 +35,42 @@ body {
 .system-home {
   display: block;
 }
+/* A standalone desktop preview keeps the same phone proportions as the embed. */
+@media (min-width: 768px) and (pointer: fine) {
+  :root[data-embedded='false'],
+  :root[data-embedded='false'] body {
+    height: auto;
+    min-height: 100%;
+    overflow: auto;
+  }
+  :root[data-embedded='false'] .workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 24px;
+  }
+  :root[data-embedded='false'] .phone {
+    --frame-height: 874px;
+    width: 100%;
+    border: 0;
+    border-radius: calc(var(--device-radius) - 10px);
+    box-shadow: none;
+  }
+  :root[data-embedded='false'] .device-preview {
+    width: calc(424px * var(--standalone-scale, 1));
+  }
+  :root[data-embedded='false'] .device-frame {
+    width: 424px;
+    zoom: var(--standalone-scale, 1);
+  }
+}
+/* Device spacing must also apply after the embed's default inset tokens. */
+:root[data-device='android'] .phone {
+  --safe-top: 48px;
+  --safe-bottom: 24px;
+}
 /* A real phone uses its own system chrome and safe areas in the full-page demo. */
 @media (max-width: 767px), (max-width: 1024px) and (pointer: coarse) {
   :root[data-embedded='false'] .phone {

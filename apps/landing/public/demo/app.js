@@ -18,6 +18,8 @@
 // DOM helpers and phone viewport
 // Updates --app-height and data-keyboard for safe areas and keyboard layout.
 const $ = (id) => document.getElementById(id);
+// The selected Lucide icons are generated from the pinned package into icons.js.
+const createIcon = window.blurbableIcons.create;
 const mobileViewport = matchMedia(
   '(max-width:1024px) and (hover:none) and (pointer:coarse)',
 );
@@ -56,6 +58,12 @@ document.addEventListener('focusout', queueViewportFit);
 mobileViewport.addEventListener('change', queueViewportFit);
 fitPhoneViewport();
 applyTheme();
+$('reset-local-demo').addEventListener('click', () => {
+  try {
+    localStorage.removeItem('blurbable-theme');
+  } catch {}
+  window.location.reload();
+});
 $('theme-toggle').addEventListener('click', () => {
   preferredTheme =
     document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -818,8 +826,9 @@ function updateViewCount(label, post) {
 function createViewCount(post) {
   const label = element('span', 'view-count');
   label.setAttribute('role', 'img');
-  label.innerHTML =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span aria-hidden="true"></span>';
+  const count = element('span');
+  count.setAttribute('aria-hidden', 'true');
+  label.append(createIcon('eye'), count);
   viewPosts.set(label, post);
   updateViewCount(label, post);
   return label;
@@ -1078,17 +1087,7 @@ function createLikeButton(post, kind = 'blurb') {
   const button = element('button', 'like-button');
   button.type = 'button';
   button.dataset.likeKind = kind;
-  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  icon.setAttribute('viewBox', '0 0 24 24');
-  icon.setAttribute('aria-hidden', 'true');
-  icon.setAttribute('focusable', 'false');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute(
-    'd',
-    'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.8-7.6 1.1-1a5.5 5.5 0 0 0-.1-7.8Z',
-  );
-  icon.append(path);
-  button.append(icon);
+  button.append(createIcon('heart'));
   if (kind === 'blurb') wireLikeHold(button, post);
   likePosts.set(button, post);
   updateLikeButton(button, post);
@@ -1174,13 +1173,7 @@ function createPinButton(post) {
     : post.audience === 'private'
       ? 'keep on your profile, visible only to you'
       : 'keep on your profile beyond 24 hours';
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', 'M9 3h6m-5 0v6l-3 4v2h10v-2l-3-4V3m-2 12v6');
-  svg.append(path);
-  button.append(svg);
+  button.append(createIcon('pin'));
   button.addEventListener('click', () => {
     const source = button.closest('.view').id;
     post.pinned = !post.pinned;
@@ -2952,6 +2945,10 @@ function setView(name, focus = true) {
   const tab = ['archive', 'profile-edit', 'settings'].includes(name)
     ? 'journal'
     : name;
+  const navigation = document.querySelector('.bottom-nav');
+  const tabIndex = ['friends', 'explore', 'journal'].indexOf(tab);
+  navigation.style.setProperty('--nav-selected', tabIndex < 0 ? '0' : '1');
+  if (tabIndex >= 0) navigation.style.setProperty('--nav-index', tabIndex);
   document.querySelectorAll('[data-view]').forEach((button) => {
     if (button.dataset.view === tab)
       button.setAttribute('aria-current', 'page');
@@ -3336,6 +3333,20 @@ function clearDraftPhoto(release = true) {
   $('entry-photo').value = '';
   updateDraftPhoto();
 }
+let photoLoadTimeout;
+function finishPhotoLoad(failed = false) {
+  clearTimeout(photoLoadTimeout);
+  if ($('photo-viewer').hidden) return;
+  $('viewer-image').setAttribute('aria-busy', 'false');
+  $('photo-load-status').hidden = !failed;
+  $('photo-load-status').classList.toggle('is-error', failed);
+  $('photo-load-message').textContent = failed
+    ? 'this photo couldn’t load. close it and try again.'
+    : '';
+  $('viewer-image').classList.toggle('is-loading', failed);
+}
+$('viewer-image').addEventListener('load', () => finishPhotoLoad());
+$('viewer-image').addEventListener('error', () => finishPhotoLoad(true));
 function openPhoto(post, opener) {
   if (!post.photo || (!post.isOwn && !isLive(post))) return;
   stopMotion();
@@ -3362,16 +3373,26 @@ function openPhoto(post, opener) {
   $('viewer-blurb').classList.toggle('is-own', !!post.isOwn);
   if (!$('viewer-blurb').querySelector('.bubble-outline'))
     addBubbleOutline($('viewer-blurb'));
+  clearTimeout(photoLoadTimeout);
+  $('photo-load-status').hidden = false;
+  $('photo-load-status').classList.remove('is-error');
+  $('photo-load-message').textContent = 'loading photo…';
+  $('viewer-image').classList.add('is-loading');
+  $('viewer-image').setAttribute('aria-busy', 'true');
   $('viewer-image').src = post.photo;
   $('viewer-image').alt = post.photoAlt || 'photo from ' + identity(post).name;
   const heart = createLikeButton(post, 'photo');
   heart.id = 'viewer-like';
   $('viewer-reaction').replaceChildren(heart);
   $('photo-viewer').hidden = false;
+  if ($('viewer-image').complete)
+    finishPhotoLoad(!$('viewer-image').naturalWidth);
+  else photoLoadTimeout = window.setTimeout(() => finishPhotoLoad(true), 15000);
   syncOverlays();
   $('photo-viewer').focus({ preventScroll: true });
 }
 function closePhoto() {
+  clearTimeout(photoLoadTimeout);
   const collectionPost = photoOpener?.closest(
     '#journal-liked-posts,#journal-tagged-posts',
   )
@@ -3878,3 +3899,4 @@ $('entry-audience').addEventListener('change', updateComposer);
 // initialized.
 refresh();
 scheduleNextSlot();
+window.dispatchEvent(new Event('blurbable-demo-ready'));

@@ -4,6 +4,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
+    "icons:build": "node scripts/build-icons.mjs",
     "format:web": "prettier --config ../web/.prettierrc.json --write \"../web/**/*.{html,css,js,json}\" \"scripts/*.{mjs,css}\"",
     "check:web": "prettier --config ../web/.prettierrc.json --check \"../web/**/*.{html,css,js,json}\" \"scripts/*.{mjs,css}\"",
     "demo:sync": "node scripts/sync-demo.mjs",
@@ -13,6 +14,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "lucide-react": "1.66.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
@@ -21,6 +23,7 @@
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.7.0",
+    "lucide": "1.66.0",
     "postcss": "^8.4.38",
     "prettier": "3.6.2",
     "tailwindcss": "^4.3.3",

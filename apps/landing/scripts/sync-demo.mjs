@@ -4,10 +4,20 @@
  * Normal landing builds use the snapshot; they never copy unfinished app work.
  */
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import './build-icons.mjs';
 
 const source = new URL('../../web/', import.meta.url);
 const destination = new URL('../public/demo/', import.meta.url);
-const files = ['index.html', 'theme.js', 'app.js', 'styles.css'];
+const files = [
+  'index.html',
+  'theme.js',
+  'app.js',
+  'icons.js',
+  'styles.css',
+  'loading.css',
+  'device-frame.css',
+  'device-frame.js',
+];
 const contents = Object.fromEntries(
   await Promise.all(
     files.map(async (name) => [
@@ -25,6 +35,7 @@ const embedStyles = await readFile(
 for (const reference of [
   'src="./theme.js"',
   'src="./app.js"',
+  'src="./icons.js"',
   'href="./styles.css"',
 ]) {
   if (!contents['index.html'].includes(reference)) {
@@ -62,6 +73,9 @@ await writeFile(
   `/* ${generatedNotice} */\n` + embedStyles,
 );
 await cp(new URL('assets/', source), new URL('assets/', destination), {
+  recursive: true,
+});
+await cp(new URL('licenses/', source), new URL('licenses/', destination), {
   recursive: true,
 });
 console.log('Landing demo snapshot updated. Run npm run build to preview it.');
