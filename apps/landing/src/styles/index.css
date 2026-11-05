@@ -564,6 +564,15 @@ textarea:focus-visible {
 .main-content {
   outline: none;
 }
+/* Short updates use the same bottom-aligned footer as the home page. */
+.site-shell:has(.updates-page) {
+  display: flex;
+  flex-direction: column;
+}
+.page-layout:has(.updates-page) {
+  flex: 1;
+  width: 100%;
+}
 .page-panel {
   width: 100%;
 }
@@ -1054,7 +1063,7 @@ textarea:focus-visible {
   .demo-controls {
     max-width: calc(424px * var(--preview-scale, 0.7));
   }
-  .site-shell:has(.home-layout) {
+  .site-shell:has(.home-layout, .updates-page) {
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
@@ -1065,14 +1074,14 @@ textarea:focus-visible {
     flex: 1;
     width: 100%;
   }
-  .site-shell:has(.home-layout) .site-header {
+  .site-shell:has(.home-layout, .updates-page) .site-header {
     padding-top: 16px;
   }
-  .site-shell:has(.home-layout) .site-footer {
+  .site-shell:has(.home-layout, .updates-page) .site-footer {
     padding-block: 6px;
     font-size: 12px;
   }
-  .site-shell:has(.home-layout) .site-footer nav {
+  .site-shell:has(.home-layout, .updates-page) .site-footer nav {
     margin-top: 0;
   }
 }

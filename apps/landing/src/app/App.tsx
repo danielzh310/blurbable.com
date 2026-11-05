@@ -178,7 +178,7 @@ export default function App() {
           )}
 
           {visibleTab === 'updates' && (
-            <section className="text-page">
+            <section className="text-page updates-page">
               <h1 className="page-title">updates</h1>
 
               {updates.map((u) => (
