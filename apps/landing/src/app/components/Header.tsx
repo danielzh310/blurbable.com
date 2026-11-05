@@ -12,8 +12,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 
+import { policyLinks } from '../navigation';
 import { BrandMark } from './BrandMark';
-export type Tab = 'home' | 'updates' | 'join' | 'credits';
+import type { LegalTab } from './LegalPages';
+export type Tab = 'home' | 'updates' | 'join' | LegalTab | 'checklist';
 
 export function Header({
   active,
@@ -177,16 +179,19 @@ export function Header({
                   </a>
                 ))}
               </nav>
-              <section className="mobile-menu-secondary">
-                <h2>more</h2>
-                <nav aria-label="site information">
-                  <a
-                    href="#credits"
-                    onClick={() => setOpen(false)}
-                    aria-current={active === 'credits' ? 'page' : undefined}
-                  >
-                    credits
-                  </a>
+              <section className="mobile-menu-legal">
+                <h2 id="mobile-legal-title">privacy &amp; legal</h2>
+                <nav aria-labelledby="mobile-legal-title">
+                  {policyLinks.map(({ page, label }) => (
+                    <a
+                      key={page}
+                      href={`#${page}`}
+                      onClick={() => setOpen(false)}
+                      aria-current={active === page ? 'page' : undefined}
+                    >
+                      {label}
+                    </a>
+                  ))}
                 </nav>
               </section>
             </div>

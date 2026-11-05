@@ -13,13 +13,19 @@ import { useEffect, useRef, useState } from 'react';
 import { Header, Tab } from './components/Header';
 import { AppDemo } from './components/AppDemo';
 import { JoinDialog } from './components/JoinDialog';
-import { CreditsPage } from './components/CreditsPage';
+import { LegalPage, legalTabs, type LegalTab } from './components/LegalPages';
 import { SiteFooter } from './components/SiteFooter';
+import { LaunchChecklist } from './components/LaunchChecklist';
 
 type Page = Exclude<Tab, 'join'>;
 function currentPage(): Page {
   const page = window.location.hash.slice(1);
-  return ['home', 'updates', 'credits'].includes(page)
+  return [
+    'home',
+    'updates',
+    ...legalTabs,
+    ...(import.meta.env.DEV ? ['checklist'] : []),
+  ].includes(page)
     ? (page as Page)
     : 'home';
 }
@@ -185,7 +191,12 @@ export default function App() {
             </section>
           )}
 
-          {visibleTab === 'credits' && <CreditsPage />}
+          {legalTabs.includes(visibleTab as LegalTab) && (
+            <LegalPage page={visibleTab as LegalTab} />
+          )}
+          {import.meta.env.DEV && visibleTab === 'checklist' && (
+            <LaunchChecklist />
+          )}
         </div>
       </main>
       <SiteFooter />
