@@ -65,7 +65,7 @@ const checks = [
   [
     'remove fake reviews',
     'implemented',
-    'no customer testimonials found. demo profiles, counts, and activity explicitly labeled fictional in both embedded and standalone views.',
+    'no customer testimonials found. profiles and activity are sample scenarios in the interactive preview; privacy and terms explain their fictional nature and temporary storage. repeated disclosure lines have been removed from the phone interface.',
     '#home',
   ],
   [

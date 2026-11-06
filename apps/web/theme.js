@@ -7,6 +7,11 @@
  */
 
 const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+// Native scrolling is the default; keep the original rolodex for comparison.
+document.documentElement.dataset.feedScroll =
+  new URLSearchParams(location.search).get('scroll') === 'rolodex'
+    ? 'rolodex'
+    : 'native';
 let preferredTheme = null;
 try {
   const saved = localStorage.getItem('blurbable-theme');

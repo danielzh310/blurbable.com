@@ -6,6 +6,11 @@ const MOBILE_DEMO_QUERY =
   '(max-width: 767px), (max-width: 1024px) and (pointer: coarse)';
 
 export function AppDemo({ onJoin }: { onJoin: () => void }) {
+  const demoUrl =
+    '/demo/index.html' +
+    (new URLSearchParams(window.location.search).get('scroll') === 'rolodex'
+      ? '?scroll=rolodex'
+      : '');
   const [device, setDevice] = useState<'iphone' | 'android'>('iphone');
   const frameRef = useRef<HTMLIFrameElement>(null);
   const previewRef = useRef<HTMLElement>(null);
@@ -94,7 +99,7 @@ export function AppDemo({ onJoin }: { onJoin: () => void }) {
   if (mobile) {
     return (
       <div className="demo-mobile">
-        <a className="demo-open-button" href="/demo/index.html">
+        <a className="demo-open-button" href={demoUrl}>
           try the demo{' '}
           <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
         </a>
@@ -136,7 +141,7 @@ export function AppDemo({ onJoin }: { onJoin: () => void }) {
             {failed && (
               <div className="demo-load-error" role="status">
                 <p>the demo couldn’t open.</p>
-                <a href="/demo/index.html" className="text-link">
+                <a href={demoUrl} className="text-link">
                   try opening it directly
                 </a>
               </div>
@@ -145,7 +150,7 @@ export function AppDemo({ onJoin }: { onJoin: () => void }) {
               ref={frameRef}
               key={version}
               className="demo-embed"
-              src="/demo/index.html"
+              src={demoUrl}
               title="try blurbable: friends, explore, and your journal"
               tabIndex={loaded ? 0 : -1}
               aria-hidden={!loaded}

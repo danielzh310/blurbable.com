@@ -1083,6 +1083,7 @@ function updateLikeButton(button, post) {
         : ', ' + count + ' ' + (count === 1 ? 'like' : 'likes')),
   );
 }
+const likeFeedback = new WeakMap();
 function createLikeButton(post, kind = 'blurb') {
   const button = element('button', 'like-button');
   button.type = 'button';
@@ -1099,6 +1100,23 @@ function createLikeButton(post, kind = 'blurb') {
     document.querySelectorAll('.like-button').forEach((other) => {
       if (likePosts.get(other) === post) updateLikeButton(other, post);
     });
+    likeFeedback.get(button)?.cancel();
+    if (
+      !motionQuery.matches &&
+      (kind === 'photo' ? post.photoLiked : post.liked)
+    ) {
+      const feedback = button
+        .querySelector('svg')
+        .animate(
+          [
+            { transform: 'scale(1)' },
+            { transform: 'scale(1.12)' },
+            { transform: 'scale(1)' },
+          ],
+          { duration: 190, easing: 'ease-out' },
+        );
+      likeFeedback.set(button, feedback);
+    }
     if (
       !$('journal').hidden &&
       $('photo-viewer').hidden &&
@@ -2333,7 +2351,7 @@ function selectJournalTab(name) {
         { opacity: 1, transform: 'translateX(0)' },
         { opacity: 0, transform: `translateX(${-direction * 8}px)` },
       ],
-      timing,
+      { ...timing, duration: 192, easing: 'cubic-bezier(.4,0,1,1)' },
     ),
     incoming.animate(
       [
@@ -2494,14 +2512,25 @@ let feedItems = [],
   targetBlurb = 0,
   position = 0,
   deckFrame = 0,
+  deckLastFrame = 0,
+  deckVelocity = 0,
+  deckSettling = false,
   deckHeight = 500,
   drag = null;
 let wheelAmount = 0,
   wheelDirection = 0,
-  wheelTimer,
-  wheelVelocity = 0,
-  wheelSpinning = false;
+  wheelTimer;
 const deck = $('feed-posts');
+const nativeDeck = document.documentElement.dataset.feedScroll === 'native';
+const deckPaintState = new WeakMap();
+const deckPauseMs = 3000;
+const deckPostsBeforePause = 3;
+let deckPauseUntil = 0,
+  deckBrowseCount = 0,
+  deckPauseTimer,
+  deckPauseAnimation,
+  settledPost = null,
+  settledIndex = 0;
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const wrap = (index) =>
@@ -2514,23 +2543,220 @@ const ringDistance = (index, from) => {
   return ((((index - from + count / 2) % count) + count) % count) - count / 2;
 };
 
+function finishDeckPause() {
+  clearTimeout(deckPauseTimer);
+  deckPauseUntil = 0;
+  deckBrowseCount = 0;
+  deck.classList.remove('is-paused');
+  $('deck-pace').hidden = true;
+  deckPauseAnimation?.cancel();
+}
+function deckIsPaused() {
+  if (deckPauseUntil && performance.now() >= deckPauseUntil) finishDeckPause();
+  return deckPauseUntil > performance.now();
+}
+function recordDeckArrival() {
+  const post = feedItems[activeBlurb],
+    paused = deckIsPaused();
+  if (!post) return;
+  if (settledPost && settledPost !== post) {
+    deckBrowseCount += Math.max(
+      1,
+      Math.abs(ringDistance(activeBlurb, settledIndex)),
+    );
+  }
+  if (deckBrowseCount >= deckPostsBeforePause && !paused) {
+    deckPauseAnimation?.cancel();
+    clearTimeout(deckPauseTimer);
+    deckPauseUntil = performance.now() + deckPauseMs;
+    if (nativeDeck) {
+      nativePauseTop = nativeAnchorRow * nativeStride;
+      deck.scrollTo({ top: nativePauseTop, behavior: 'instant' });
+    }
+    deck.classList.add('is-paused');
+    $('deck-pace').hidden = false;
+    if (!motionQuery.matches)
+      deckPauseAnimation = $('deck-pace-ring').animate(
+        [{ strokeDashoffset: '1' }, { strokeDashoffset: '0' }],
+        { duration: deckPauseMs, easing: 'linear', fill: 'forwards' },
+      );
+    deckPauseTimer = setTimeout(finishDeckPause, deckPauseMs);
+  }
+  settledPost = post;
+  settledIndex = activeBlurb;
+}
+
+// Native scrolling. The browser owns touch movement,
+// momentum, and snapping; JS selects a card only when scrolling settles.
+let nativeStride = 0,
+  nativeScrollTimer,
+  nativeTouching = false,
+  nativeAnchorRow = 0,
+  nativeRequestedRow = null,
+  nativePauseTop = 0;
+function holdNativePause() {
+  if (!deckIsPaused()) return false;
+  // A queued momentum/scrollend event may arrive after overflow was locked.
+  // Keep the selected card and the existing deadline, rather than counting it.
+  if (Math.abs(deck.scrollTop - nativePauseTop) > 0.5)
+    deck.scrollTo({ top: nativePauseTop, behavior: 'instant' });
+  return true;
+}
+function nativeScrollBounds() {
+  const end = feedItems.length > 1 ? feedItems.length + 1 : 0;
+  return [
+    clamp(
+      Math.min(nativeAnchorRow - 1, nativeRequestedRow ?? nativeAnchorRow),
+      0,
+      end,
+    ),
+    clamp(
+      Math.max(nativeAnchorRow + 1, nativeRequestedRow ?? nativeAnchorRow),
+      0,
+      end,
+    ),
+  ];
+}
+function layoutNativeDeck() {
+  if (!nativeDeck || !deckHeight || !feedItems.length) return;
+  nativeStride = Math.max(120, deckHeight - 56) + 12;
+  deck.style.setProperty('--native-card-height', nativeStride - 12 + 'px');
+  nativeAnchorRow = activeBlurb + (feedItems.length > 1 ? 1 : 0);
+  if (deckIsPaused()) nativePauseTop = nativeAnchorRow * nativeStride;
+  deck.scrollTo({
+    top: nativeAnchorRow * nativeStride,
+    behavior: 'instant',
+  });
+}
+function finishNativeScroll() {
+  if (holdNativePause()) return;
+  if (!nativeDeck || nativeTouching || !nativeStride || !feedItems.length)
+    return;
+  clearTimeout(nativeScrollTimer);
+  const count = feedItems.length,
+    offset = count > 1 ? 1 : 0,
+    [low, high] = nativeScrollBounds(),
+    row = clamp(Math.round(deck.scrollTop / nativeStride), low, high);
+  if (Math.abs(deck.scrollTop - row * nativeStride) > 1)
+    deck.scrollTo({ top: row * nativeStride, behavior: 'instant' });
+  // The duplicate at each end allows a single swipe across the seam. Rebase
+  // only after snapping, when its pixels match the corresponding real card.
+  activeBlurb = wrap(row - offset);
+  position = targetBlurb = activeBlurb;
+  deckSettling = false;
+  nativeRequestedRow = null;
+  if (
+    offset &&
+    (row === 0 || row === count + 1) &&
+    Math.abs(deck.scrollTop - row * nativeStride) < 1
+  )
+    layoutNativeDeck();
+  announceBlurb();
+  nativeAnchorRow = activeBlurb + offset;
+  recordDeckArrival();
+}
+function queueNativeFinish() {
+  if (holdNativePause()) return;
+  if (nativeStride && feedItems.length > 1) {
+    const [low, high] = nativeScrollBounds(),
+      bounded = clamp(deck.scrollTop, low * nativeStride, high * nativeStride);
+    if (Math.abs(bounded - deck.scrollTop) > 1)
+      deck.scrollTo({ top: bounded, behavior: 'instant' });
+  }
+  clearTimeout(nativeScrollTimer);
+  nativeScrollTimer = setTimeout(finishNativeScroll, 140);
+}
+function turnNativeTo(index) {
+  if (deckIsPaused() || deckSettling) return;
+  const count = feedItems.length,
+    destination = wrap(index),
+    direction = Math.sign(index - targetBlurb);
+  let row = destination + (count > 1 ? 1 : 0);
+  if (count > 1) {
+    // Retargeting near the seam preserves the same visible card positions.
+    if (direction < 0 && deck.scrollTop < nativeStride && row > 1)
+      deck.scrollTo({
+        top: deck.scrollTop + count * nativeStride,
+        behavior: 'instant',
+      });
+    else if (
+      direction > 0 &&
+      deck.scrollTop > count * nativeStride &&
+      row < count
+    )
+      deck.scrollTo({
+        top: deck.scrollTop - count * nativeStride,
+        behavior: 'instant',
+      });
+    if (
+      direction < 0 &&
+      destination === count - 1 &&
+      deck.scrollTop <= nativeStride
+    )
+      row = 0;
+    else if (
+      direction > 0 &&
+      destination === 0 &&
+      deck.scrollTop >= count * nativeStride
+    )
+      row = count + 1;
+  }
+  targetBlurb = index;
+  deckSettling = true;
+  nativeRequestedRow = row;
+  deck.scrollTo({
+    top: row * nativeStride,
+    behavior: motionQuery.matches ? 'instant' : 'smooth',
+  });
+  queueNativeFinish();
+}
+if (nativeDeck) {
+  deck.addEventListener('scroll', queueNativeFinish, { passive: true });
+  deck.addEventListener('scrollend', finishNativeScroll);
+  deck.addEventListener(
+    'touchstart',
+    () => {
+      nativeTouching = true;
+    },
+    { passive: true },
+  );
+  for (const type of ['touchend', 'touchcancel'])
+    deck.addEventListener(
+      type,
+      (event) => {
+        nativeTouching = event.touches.length > 0;
+        if (!nativeTouching) queueNativeFinish();
+      },
+      { passive: true },
+    );
+}
+
 // Fan cards behind the front card. Expose their outer ends, not a new top edge
 // below.
 // Paint only: keep DOM creation in renderFeed so scrolling does not rebuild
 // cards.
 function paintDeck() {
+  if (nativeDeck) return;
   const halfHeight = Math.max(0, (deckHeight - 32) / 2),
-    perspective = 1800;
+    perspective = 1800,
+    reduced = motionQuery.matches,
+    front = Math.round(position);
   deckSlots.forEach((slot, index) => {
-    const distance = ringDistance(index, position);
-    const visible = motionQuery.matches
-      ? index === activeBlurb
-      : Math.abs(distance) < 1.4;
-    slot.style.visibility = visible ? 'visible' : 'hidden';
-    slot.style.willChange =
-      visible && !motionQuery.matches ? 'transform, opacity' : 'auto';
+    const distance = ringDistance(index, position),
+      extent = Math.abs(distance),
+      state = deckPaintState.get(slot);
+    const visible = reduced ? index === activeBlurb : extent < 1.4;
+    if (state.visible !== visible) {
+      slot.style.visibility = visible ? 'visible' : 'hidden';
+      state.visible = visible;
+    }
+    const promoted = visible && !reduced;
+    if (state.promoted !== promoted) {
+      slot.style.willChange = promoted ? 'transform, opacity' : 'auto';
+      state.promoted = promoted;
+    }
     if (!visible) return;
-    const angle = distance * 65,
+    const angle = clamp(distance, -1.32, 1.32) * 65,
       radians = (angle * Math.PI) / 180;
     const sine = Math.abs(Math.sin(radians)),
       cosine = Math.cos(radians);
@@ -2543,33 +2769,45 @@ function paintDeck() {
         Math.sign(distance) *
         ((halfHeight + exposedEdge) / outerProjection - halfHeight * cosine),
       z = -depth;
-    slot.style.zIndex = String(Math.round(1000 - Math.abs(distance) * 100));
-    slot.style.transform = motionQuery.matches
+    // Layer order changes only when the front card changes, not every frame.
+    const layer = String(10 - Math.abs(ringDistance(index, front)));
+    if (state.layer !== layer) {
+      slot.style.zIndex = layer;
+      state.layer = layer;
+    }
+    slot.style.transform = reduced
       ? 'none'
       : `translate3d(0,${y}px,${z}px) rotateX(${-angle}deg)`;
-    slot.style.opacity = '1';
-    slot.style.setProperty(
-      '--content-opacity',
-      motionQuery.matches
-        ? '1'
-        : String(clamp((1 - Math.abs(distance)) * 2, 0, 1)),
-    );
+    slot.style.opacity = reduced
+      ? '1'
+      : String(clamp((1.4 - extent) / 0.2, 0, 1));
+    // Fade one content layer; avoid changing an SVG clip-path while dragging.
+    state.content.style.opacity = reduced
+      ? '1'
+      : String(clamp((1 - extent) * 2, 0, 1));
   });
 }
 function stopMotion() {
+  clearTimeout(nativeScrollTimer);
+  if (nativeDeck && deckSettling)
+    deck.scrollTo({ top: deck.scrollTop, behavior: 'instant' });
   cancelAnimationFrame(deckFrame);
   deckFrame = 0;
+  deckSettling = false;
+  deckVelocity = 0;
   clearTimeout(wheelTimer);
   wheelAmount = 0;
   wheelDirection = 0;
-  wheelVelocity = 0;
-  wheelSpinning = false;
 }
 function finishTurn() {
+  deckSettling = false;
+  deckVelocity = 0;
   // Rebase only at rest; the circular transforms remain identical across the seam.
   position = activeBlurb = targetBlurb = wrap(targetBlurb);
+  if (nativeDeck) layoutNativeDeck();
   paintDeck();
   announceBlurb();
+  recordDeckArrival();
 }
 function announceBlurb() {
   if (!feedItems.length) {
@@ -2612,7 +2850,8 @@ function renderFeed(posts) {
       'article',
       'blurb-card deck-card' + (post.isOwn ? ' is-own' : ''),
     );
-    card.append(authorLine(post));
+    const content = element('div', 'deck-content');
+    content.append(authorLine(post));
     const reading = element('div', 'card-reading');
     reading.setAttribute('role', 'button');
     reading.setAttribute('aria-haspopup', 'dialog');
@@ -2628,15 +2867,37 @@ function renderFeed(posts) {
       }
     });
     reading.addEventListener('click', (event) => {
-      if (event.detail === 0) openRead(post, reading);
+      if (nativeDeck || deckIsPaused() || event.detail === 0)
+        openRead(post, reading);
     });
     reading.append(element('p', 'prose', post.body));
-    card.append(reading, blurbFooter(post));
+    content.append(reading, blurbFooter(post));
+    card.append(content);
     slot.append(card);
     deck.append(slot);
+    deckPaintState.set(slot, {
+      content,
+      visible: null,
+      promoted: false,
+      layer: null,
+    });
     addBubbleOutline(card);
   });
   deckSlots = [...deck.children];
+  if (nativeDeck && deckSlots.length > 1) {
+    for (const [source, prepend] of [
+      [deckSlots.at(-1), true],
+      [deckSlots[0], false],
+    ]) {
+      const copy = source.cloneNode(true);
+      copy.classList.add('native-duplicate');
+      copy.setAttribute('aria-hidden', 'true');
+      copy.inert = true;
+      if (prepend) deck.prepend(copy);
+      else deck.append(copy);
+      bubbleObserver.observe(copy.querySelector('.deck-card'));
+    }
+  }
   if (!feedItems.length)
     deck.append(
       element(
@@ -2646,32 +2907,68 @@ function renderFeed(posts) {
       ),
     );
   paintDeck();
+  if (nativeDeck) layoutNativeDeck();
   announceBlurb();
+  recordDeckArrival();
 }
-function turnTo(index) {
-  if (!feedItems.length) return;
-  stopMotion();
-  targetBlurb = index;
-  if (motionQuery.matches || Math.abs(position - targetBlurb) < 0.001) {
+// One frame loop serves touch, wheel, and keyboard. A critically damped settle
+// preserves release velocity without adding a bounce or restarting an easing.
+function animateDeck(now) {
+  deckFrame = 0;
+  if (deckSettling) {
+    const dt = Math.min((now - deckLastFrame) / 1000, 0.064),
+      frequency = 22,
+      offset = position - targetBlurb,
+      momentum = deckVelocity + frequency * offset,
+      decay = Math.exp(-frequency * dt);
+    position = targetBlurb + (offset + momentum * dt) * decay;
+    deckVelocity = (deckVelocity - frequency * momentum * dt) * decay;
+  }
+  deckLastFrame = now;
+  const current = wrap(Math.round(position));
+  if (current !== activeBlurb) {
+    activeBlurb = current;
+    announceBlurb();
+  }
+  if (
+    deckSettling &&
+    Math.abs(targetBlurb - position) < 0.001 &&
+    Math.abs(deckVelocity) < 0.015
+  ) {
     finishTurn();
     return;
   }
-  const start = position,
-    started = performance.now(),
-    duration = 440;
-  const animate = (now) => {
-    const progress = clamp((now - started) / duration, 0, 1);
-    const eased = progress * progress * (3 - 2 * progress);
-    position = start + (targetBlurb - start) * eased;
-    paintDeck();
-    if (progress < 1) {
-      deckFrame = requestAnimationFrame(animate);
-      return;
-    }
-    deckFrame = 0;
+  paintDeck();
+  if (deckSettling) deckFrame = requestAnimationFrame(animateDeck);
+}
+function queueDeckFrame() {
+  if (deckFrame) return;
+  deckLastFrame = performance.now();
+  deckFrame = requestAnimationFrame(animateDeck);
+}
+function settleDeck(index, velocity = deckVelocity) {
+  if (!feedItems.length) return;
+  if (deckIsPaused()) return;
+  if (nativeDeck) {
+    turnNativeTo(index);
+    return;
+  }
+  targetBlurb = index;
+  deckVelocity = clamp(velocity, -12, 12);
+  if (motionQuery.matches) {
+    stopMotion();
     finishTurn();
-  };
-  deckFrame = requestAnimationFrame(animate);
+    return;
+  }
+  deckSettling = true;
+  queueDeckFrame();
+}
+function turnTo(index) {
+  if (deckIsPaused() || deckSettling) return;
+  clearTimeout(wheelTimer);
+  wheelAmount = 0;
+  wheelDirection = 0;
+  settleDeck(index);
 }
 function canReadMore(reading, direction) {
   return (
@@ -2682,44 +2979,22 @@ function canReadMore(reading, direction) {
       : reading.scrollTop > 1)
   );
 }
-// Keep velocity between wheel events, then settle on a card when input ends.
-function spinWheel() {
-  if (wheelSpinning) return;
-  wheelSpinning = true;
-  let last = performance.now();
-  const animate = (now) => {
-    const dt = Math.min((now - last) / 1000, 0.032);
-    last = now;
-    const distance = targetBlurb - position;
-    wheelVelocity = clamp(
-      wheelVelocity + (distance * 180 - wheelVelocity * 26) * dt,
-      -12,
-      12,
-    );
-    position += wheelVelocity * dt;
-    const current = wrap(Math.round(position));
-    if (current !== activeBlurb) {
-      activeBlurb = current;
-      announceBlurb();
-    }
-    paintDeck();
-    if (
-      Math.abs(targetBlurb - position) < 0.002 &&
-      Math.abs(wheelVelocity) < 0.02
-    ) {
-      deckFrame = 0;
-      wheelSpinning = false;
-      wheelVelocity = 0;
-      finishTurn();
-      return;
-    }
-    deckFrame = requestAnimationFrame(animate);
-  };
-  deckFrame = requestAnimationFrame(animate);
-}
 deck.addEventListener(
   'wheel',
   (event) => {
+    if (deckIsPaused() || (!nativeDeck && deckSettling)) {
+      if (
+        !event.ctrlKey &&
+        Math.abs(event.deltaY) >= Math.abs(event.deltaX) &&
+        !canReadMore(
+          event.target.closest('.card-reading'),
+          Math.sign(event.deltaY),
+        )
+      )
+        event.preventDefault();
+      return;
+    }
+    if (nativeDeck) return;
     if (
       !feedItems.length ||
       drag ||
@@ -2730,17 +3005,12 @@ deck.addEventListener(
       return;
     const direction = Math.sign(event.deltaY),
       reading = event.target.closest('.card-reading');
-    if (!deckFrame && canReadMore(reading, direction)) return;
+    if (!deckSettling && canReadMore(reading, direction)) return;
     event.preventDefault();
-    if (deckFrame && !wheelSpinning) {
-      stopMotion();
-      targetBlurb = Math.round(position);
-    }
     if (direction !== wheelDirection) {
       wheelAmount = 0;
       if (wheelDirection) {
         targetBlurb = Math.round(position);
-        wheelVelocity = 0;
       }
       wheelDirection = direction;
     }
@@ -2754,26 +3024,25 @@ deck.addEventListener(
     const steps = Math.floor(wheelAmount / 100);
     if (!steps) return;
     wheelAmount %= 100;
-    // Limit the pending travel so a fast spin never leaves a long queue of turns.
-    targetBlurb = clamp(
-      targetBlurb + direction * steps,
-      Math.round(position) - 3,
-      Math.round(position) + 3,
-    );
-    if (motionQuery.matches) {
-      finishTurn();
-      return;
-    }
-    spinWheel();
+    // One accepted wheel movement reveals one blurb, followed by a reading pause.
+    targetBlurb = Math.round(position) + direction;
+    settleDeck(targetBlurb);
   },
   { passive: false },
 );
 deck.addEventListener('pointerdown', (event) => {
+  if (nativeDeck) return;
   if (
     !feedItems.length ||
     !event.isPrimary ||
     event.button !== 0 ||
     event.target.closest('a,button,input')
+  )
+    return;
+  if (
+    (deckIsPaused() || deckSettling) &&
+    !canReadMore(event.target.closest('.card-reading'), 1) &&
+    !canReadMore(event.target.closest('.card-reading'), -1)
   )
     return;
   stopMotion();
@@ -2785,9 +3054,9 @@ deck.addEventListener('pointerdown', (event) => {
     id: event.pointerId,
     startY: event.clientY,
     startX: event.clientX,
-    startedAt: performance.now(),
+    startedAt: event.timeStamp,
     lastY: event.clientY,
-    lastAt: performance.now(),
+    lastAt: event.timeStamp,
     velocity: 0,
     position,
     index: targetBlurb,
@@ -2803,14 +3072,19 @@ deck.addEventListener('pointerdown', (event) => {
 deck.addEventListener('pointermove', (event) => {
   if (!drag || drag.id !== event.pointerId) return;
   const delta = drag.startY - event.clientY,
-    now = performance.now();
-  drag.velocity = (drag.lastY - event.clientY) / Math.max(1, now - drag.lastAt);
+    now = event.timeStamp,
+    elapsed = Math.max(1, now - drag.lastAt),
+    sample = (drag.lastY - event.clientY) / elapsed;
+  // A time-based low pass keeps a noisy final touch sample from flinging a card.
+  drag.velocity += (sample - drag.velocity) * (1 - Math.exp(-elapsed / 32));
   drag.lastY = event.clientY;
   drag.lastAt = now;
   if (!drag.mode && Math.abs(delta) > 6) {
     drag.mode = canReadMore(drag.reading, Math.sign(delta))
       ? 'reading'
-      : 'deck';
+      : deckIsPaused()
+        ? 'paused'
+        : 'deck';
     deck.classList.add('is-dragging');
   }
   if (drag.mode === 'reading') {
@@ -2818,12 +3092,9 @@ deck.addEventListener('pointermove', (event) => {
     return;
   }
   if (drag.mode !== 'deck' || motionQuery.matches) return;
-  position = drag.position + clamp(delta / (deckHeight * 0.65), -0.95, 0.95);
-  if (!deckFrame)
-    deckFrame = requestAnimationFrame(() => {
-      deckFrame = 0;
-      paintDeck();
-    });
+  position =
+    drag.position + clamp(delta / Math.max(180, deckHeight * 0.65), -1, 1);
+  queueDeckFrame();
 });
 function finishDrag(event, cancelled = false) {
   if (!drag || drag.id !== event.pointerId) return;
@@ -2831,18 +3102,16 @@ function finishDrag(event, cancelled = false) {
   drag = null;
   deck.classList.remove('is-dragging');
   const delta = state.startY - state.lastY;
-  const flick =
-    performance.now() - state.lastAt < 120 &&
-    Math.abs(state.velocity) > 0.45 &&
-    Math.abs(delta) > 14;
-  const advance =
-    !cancelled && state.mode === 'deck' && (Math.abs(delta) > 48 || flick);
+  const velocity =
+    !cancelled && event.timeStamp - state.lastAt < 100
+      ? (state.velocity * 1000) / Math.max(180, deckHeight * 0.65)
+      : 0;
   const tap =
     !cancelled &&
     !state.mode &&
     Math.abs(delta) < 6 &&
     Math.abs(event.clientX - state.startX) < 8 &&
-    performance.now() - state.startedAt < 500 &&
+    event.timeStamp - state.startedAt < 500 &&
     state.opener;
   if (deck.hasPointerCapture(event.pointerId))
     deck.releasePointerCapture(event.pointerId);
@@ -2850,7 +3119,19 @@ function finishDrag(event, cancelled = false) {
     openRead(feedItems[wrap(state.index)], state.opener);
     return;
   }
-  turnTo(state.index + (advance ? Math.sign(delta) : 0));
+  let destination = state.index;
+  if (!cancelled && state.mode === 'deck') {
+    destination = Math.round(position + clamp(velocity * 0.14, -0.75, 0.75));
+    if (
+      destination === state.index &&
+      Math.abs(delta) > 60 &&
+      (Math.abs(velocity) < 0.25 || Math.sign(velocity) === Math.sign(delta))
+    )
+      destination += Math.sign(delta);
+    // Coast at most one extra card; repeated gestures interrupt immediately.
+    destination = clamp(destination, state.index - 1, state.index + 1);
+  }
+  settleDeck(destination, state.mode === 'deck' ? velocity : 0);
 }
 deck.addEventListener('pointerup', (event) => finishDrag(event));
 deck.addEventListener('pointercancel', (event) => finishDrag(event, true));
@@ -2881,13 +3162,15 @@ deck.addEventListener('keydown', (event) => {
   }
 });
 new ResizeObserver((entries) => {
-  const height = entries[0].contentRect.height;
+  const height = entries[0].borderBoxSize?.[0]?.blockSize || deck.clientHeight;
   if (height) {
     deckHeight = height;
+    if (nativeDeck) layoutNativeDeck();
     paintDeck();
   }
 }).observe(deck);
 motionQuery.addEventListener('change', () => {
+  if (motionQuery.matches) deckPauseAnimation?.cancel();
   stopMotion();
   finishTurn();
   finishJournalTransition();
@@ -2931,6 +3214,16 @@ document.addEventListener(
   true,
 );
 function setView(name, focus = true) {
+  if (name !== 'friends') {
+    const pointerId = drag?.id;
+    drag = null;
+    if (pointerId !== undefined && deck.hasPointerCapture(pointerId))
+      deck.releasePointerCapture(pointerId);
+    deck.classList.remove('is-dragging');
+    stopMotion();
+    targetBlurb = Math.round(position);
+    finishTurn();
+  }
   if (name !== 'journal') stopPeopleScroll();
   if (!$('person-viewer').hidden) closePerson();
   hideLikesPreview();
@@ -3687,16 +3980,48 @@ document.addEventListener('pointerdown', (event) => {
 $('audience-picker').addEventListener('focusout', (event) => {
   if (!$('audience-picker').contains(event.relatedTarget)) closeAudience(false);
 });
+const blurbCharacterLimit = 140;
+$('entry-body').maxLength = blurbCharacterLimit;
+function updateCharacterMeter() {
+  const value = $('entry-body').value,
+    count = Math.max(value.length, value.trim().toLowerCase().length),
+    remaining = blurbCharacterLimit - count,
+    meter = $('character-meter');
+  meter.dataset.state =
+    remaining <= 0 ? 'full' : remaining <= 20 ? 'near' : 'normal';
+  meter.setAttribute(
+    'aria-valuenow',
+    String(Math.min(count, blurbCharacterLimit)),
+  );
+  meter.setAttribute(
+    'aria-valuetext',
+    remaining >= 0
+      ? remaining + ' characters remaining'
+      : -remaining + ' characters over the limit',
+  );
+  $('character-status').textContent = meter.getAttribute('aria-valuetext');
+  $('characters-remaining').textContent = String(remaining);
+  $('character-ring').style.strokeDashoffset = String(
+    1 - Math.min(count / blurbCharacterLimit, 1),
+  );
+  if (remaining < 0) $('entry-body').setAttribute('aria-invalid', 'true');
+  return count;
+}
 function updateComposer() {
   const used = usedSlots.has(demoMoment().slot),
-    isPrivate = $('entry-audience').value === 'private';
+    isPrivate = $('entry-audience').value === 'private',
+    count = updateCharacterMeter();
   $('write-window-title').textContent = used
     ? 'a little piece of your day, kept.'
     : 'a tiny thought is plenty.';
   $('composer').hidden = used && !sending;
   $('note-sent').hidden = !used || sending;
   $('publish').disabled =
-    sending || photoLoading || used || !$('entry-body').value.trim();
+    sending ||
+    photoLoading ||
+    used ||
+    count > blurbCharacterLimit ||
+    !$('entry-body').value.trim();
   $('publish-label').textContent = sending
     ? isPrivate
       ? 'saving…'
@@ -3811,8 +4136,11 @@ $('composer').addEventListener('submit', async (event) => {
     composeError('a few words first.', 'entry-body');
     return;
   }
-  if ($('entry-body').value.length > 2000 || body.length > 2000) {
-    composeError('keep this one under 2,000 characters.', 'entry-body');
+  if (
+    $('entry-body').value.length > blurbCharacterLimit ||
+    body.length > blurbCharacterLimit
+  ) {
+    composeError('keep this one to 140 characters.', 'entry-body');
     return;
   }
   const hourSlot = Math.floor(moment.date.getTime() / hourMs);

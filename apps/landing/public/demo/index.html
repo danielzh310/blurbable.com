@@ -42,7 +42,6 @@
               fresh moment
             </button>
           </div>
-          <small>demo profile, posts, pins and likes reset on reload.</small>
         </div>
       </aside>
       <!-- Phone shell. app.js sets data-view and data-keyboard on this element. -->
@@ -196,9 +195,6 @@
                   <button class="primary" id="write-cta">write a blurb</button>
                 </div>
                 <p class="feed-window" id="feed-window-title"></p>
-                <p class="demo-disclosure">
-                  fictional people and activity. edits reset on reload.
-                </p>
                 <div class="deck-shell">
                   <div
                     id="feed-posts"
@@ -209,7 +205,27 @@
                   ></div>
                 </div>
                 <div class="deck-footer">
-                  <p id="deck-hint"></p>
+                  <p id="deck-hint" class="sr-only"></p>
+                  <div
+                    id="deck-pace"
+                    class="deck-pace"
+                    role="status"
+                    aria-label="a three-second pause after three blurbs"
+                    hidden
+                  >
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <circle class="meter-track" cx="10" cy="10" r="8" />
+                      <circle
+                        id="deck-pace-ring"
+                        class="meter-progress"
+                        cx="10"
+                        cy="10"
+                        r="8"
+                        pathLength="1"
+                      />
+                    </svg>
+                    <span>a little pause</span>
+                  </div>
                   <span
                     id="deck-position"
                     role="status"
@@ -261,14 +277,43 @@
                 </header>
                 <form id="composer" novalidate>
                   <div class="note-editor">
-                    <label for="entry-body">your blurb</label>
+                    <div class="note-editor-heading">
+                      <label for="entry-body">your blurb</label>
+                      <div
+                        id="character-meter"
+                        class="character-meter"
+                        role="progressbar"
+                        aria-label="blurb length"
+                        aria-valuemin="0"
+                        aria-valuemax="140"
+                        aria-valuenow="0"
+                      >
+                        <svg viewBox="0 0 20 20" aria-hidden="true">
+                          <circle class="meter-track" cx="10" cy="10" r="8" />
+                          <circle
+                            id="character-ring"
+                            class="meter-progress"
+                            cx="10"
+                            cy="10"
+                            r="8"
+                            pathLength="1"
+                          />
+                        </svg>
+                        <span id="characters-remaining" aria-hidden="true">
+                          140
+                        </span>
+                      </div>
+                    </div>
+                    <span id="character-status" class="sr-only">
+                      140 characters remaining
+                    </span>
                     <textarea
                       id="entry-body"
-                      maxlength="2000"
+                      maxlength="140"
                       placeholder="a tiny win, a weird thought, anything."
                       autocapitalize="off"
                       autocomplete="off"
-                      aria-describedby="write-window-title compose-status"
+                      aria-describedby="write-window-title character-status compose-status"
                       required
                     ></textarea>
                   </div>
@@ -740,15 +785,9 @@
                 </section>
                 <section
                   class="settings-group"
-                  aria-labelledby="demo-privacy-title"
+                  aria-labelledby="settings-data-title"
                 >
-                  <h2 id="demo-privacy-title">about this demo</h2>
-                  <p class="demo-disclosure">
-                    sample people, posts, counts, and activity are fictional.
-                    nothing you write is posted online. your edits and photos
-                    stay in this browser session and reset on reload. your
-                    chosen theme is saved on this device.
-                  </p>
+                  <h2 id="settings-data-title">privacy &amp; storage</h2>
                   <nav class="demo-policy-links" aria-label="website policies">
                     <a href="/#privacy" target="_top">privacy</a>
                     <a href="/#terms" target="_top">terms</a>
@@ -760,7 +799,7 @@
                     class="settings-row"
                     type="button"
                   >
-                    reset demo and saved theme
+                    clear local data
                   </button>
                 </section>
               </section>

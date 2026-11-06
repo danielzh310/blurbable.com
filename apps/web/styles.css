@@ -254,7 +254,7 @@ a {
   box-shadow: var(--control-shadow);
 }
 .primary:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 .full {
   width: 100%;
@@ -344,7 +344,7 @@ a {
   font-weight: 600;
 }
 .bottom-nav button:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 .bottom-nav svg {
   width: 21px;
@@ -1313,7 +1313,7 @@ main {
 #reply-status:empty {
   display: none;
 }
-/* Friends rolodex: app.js paintDeck controls transforms and --content-opacity. */
+/* Friends rolodex: app.js updates card transforms and a single content fade. */
 .deck-shell {
   position: relative;
   flex: 1;
@@ -1375,11 +1375,44 @@ main {
   margin-bottom: 20px;
   flex: none;
 }
-.deck-slot :is(.byline, .card-reading, .blurb-footer) {
-  opacity: var(--content-opacity, 1);
+.deck-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
 }
-.deck-slot .bubble-outline {
-  clip-path: inset(0 calc(14px * (1 - var(--content-opacity, 1))));
+/* Comparison mode: actual browser scrolling, with small neighboring card edges. */
+:root[data-feed-scroll='native'] #feed-posts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 28px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-padding-block: 28px;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+  touch-action: pan-y pinch-zoom;
+  perspective: none;
+}
+:root[data-feed-scroll='native'] .deck-slot {
+  position: relative;
+  inset: auto;
+  flex: 0 0 var(--native-card-height, 444px);
+  height: var(--native-card-height, 444px);
+  min-height: 0;
+  margin-inline: 16px;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  backface-visibility: visible;
+}
+:root[data-feed-scroll='native'] .card-reading {
+  touch-action: pan-y pinch-zoom;
+}
+:root[data-feed-scroll='native'] #feed-posts.is-paused {
+  overflow-y: hidden;
 }
 .blurb-card.is-own {
   --bubble-fill: var(--own);
@@ -1573,7 +1606,7 @@ main {
   fill: currentColor;
 }
 .like-button:active svg {
-  transform: scale(0.86);
+  transform: scale(0.94);
 }
 @media (hover: hover) {
   .like-button[data-like-kind='blurb']:hover {
@@ -1627,6 +1660,35 @@ body,
 }
 .deck-footer p {
   margin: 0;
+}
+#deck-position {
+  margin-left: auto;
+}
+.deck-pace {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.deck-pace svg,
+.character-meter svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 2;
+}
+.meter-track {
+  stroke: var(--line);
+}
+.meter-progress {
+  stroke: var(--green);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
 }
 .bottom-nav {
   position: relative;
@@ -2521,6 +2583,38 @@ body,
   line-height: 1.125rem;
   font-weight: 500;
 }
+.note-editor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.character-meter {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.character-meter[data-state='near'] {
+  color: #886018;
+}
+.character-meter[data-state='near'] .meter-progress {
+  stroke: currentColor;
+}
+.character-meter[data-state='full'] {
+  color: #a93838;
+}
+.character-meter[data-state='full'] .meter-progress {
+  stroke: currentColor;
+}
+:root[data-theme='dark'] .character-meter[data-state='near'] {
+  color: #ebce87;
+}
+:root[data-theme='dark'] .character-meter[data-state='full'] {
+  color: #ffa4a4;
+}
 #entry-body {
   flex: 1;
   min-height: 0;
@@ -2574,7 +2668,7 @@ body,
     transform 0.16s;
 }
 .audience-toggle:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 .audience-toggle svg {
   width: 12px;
@@ -2603,7 +2697,7 @@ body,
     0 12px 40px var(--phone-shadow),
     0 3px 12px var(--card-shadow);
   transform-origin: 24px bottom;
-  animation: audience-open 0.16s ease-out;
+  animation: audience-open 0.18s var(--ease-settle);
 }
 .audience-option {
   display: flex;
@@ -2662,7 +2756,7 @@ body,
 @keyframes audience-open {
   from {
     opacity: 0;
-    transform: translateY(5px) scale(0.97);
+    transform: translateY(5px) scale(0.95);
   }
   to {
     opacity: 1;
@@ -3196,9 +3290,11 @@ body,
     padding-block: 8px;
   }
   .feed-heading,
-  .feed-window,
-  .deck-footer {
+  .feed-window {
     display: none;
+  }
+  .deck-footer {
+    min-height: 24px;
   }
   .deck-shell {
     margin-top: 0;
@@ -3226,13 +3322,7 @@ body,
   }
 }
 
-/* Public demo disclosure and policy navigation. */
-.demo-disclosure {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-  margin: 6px 0 10px;
-}
+/* Policy navigation stays in settings, outside the feed's reading area. */
 .demo-policy-links {
   display: flex;
   flex-wrap: wrap;
@@ -3375,7 +3465,7 @@ a.settings-row {
     transform 0.18s var(--ease-settle);
 }
 .topbar .quiet-button:active {
-  transform: scale(0.94);
+  transform: scale(0.97);
   background: var(--paper);
 }
 @supports (
