@@ -11,7 +11,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check } from 'lucide-react';
-import { siteDetails } from '../../siteDetails';
+import { siteDetails, waitlistCopy } from '../../siteDetails';
 import { BrandMark } from '../../shell/BrandMark';
 
 /** The API independently enforces the allowed origin, mode and recipient. */
@@ -56,10 +56,7 @@ function SignupSteps({
   const [email, setEmail] = useState('');
   const [notice, setNotice] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const [preview, setPreview] = useState<{
-    confirm: string;
-    unsubscribe: string;
-  } | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const pending = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -116,14 +113,16 @@ function SignupSteps({
       });
       const result = await response.json();
       if (controller.signal.aborted) return;
-      if (response.status === 202 && result.status === 'pending') {
-        if (import.meta.env.DEV && result.preview) {
-          setPreview(result.preview);
-          setNotice('test signup received. no email was sent.');
-        } else {
-          setSubmitted(true);
-          setEmail('');
+      if (response.ok && result.status === 'joined') {
+        if (import.meta.env.DEV)
+          setPreview(result.preview?.unsubscribe ?? null);
+        if (result.receiptFailed) {
+          setNotice(
+            'your spot is saved, but we couldn’t confirm email delivery.',
+          );
         }
+        setSubmitted(true);
+        setEmail('');
       } else if (result.error === 'preview_recipient') {
         setConfirmAge(false);
         setAdult(false);
@@ -136,8 +135,8 @@ function SignupSteps({
         setNotice(
           'preview signup is missing a setting. check the preview variables in vercel.',
         );
-      } else if (result.error === 'delivery_unavailable') {
-        setNotice('couldn’t deliver the confirmation. please try again.');
+      } else if (result.error === 'signup_unavailable') {
+        setNotice('we couldn’t add this address. contact us for help.');
       } else if (response.status === 429) {
         const minutes = Math.max(
           1,
@@ -169,20 +168,29 @@ function SignupSteps({
 
   if (submitted) {
     return (
-      <div className="waitlist-form waitlist-heading">
+      <div className="waitlist-form waitlist-heading waitlist-success">
         <span className="waitlist-mark" aria-hidden="true">
           <BrandMark />
         </span>
         <h2 ref={heading} id="join-title" tabIndex={-1}>
-          check your inbox.
+          {waitlistCopy.title}
         </h2>
-        <p id="join-description">
-          if this is a new request, follow the link in your email to join the
-          waitlist. it’s valid for up to 24 hours.
-        </p>
+        <p id="join-description">{waitlistCopy.next}</p>
+        {notice && (
+          <p className="waitlist-note" role="status">
+            {notice}
+          </p>
+        )}
         <button type="button" className="primary-button" onClick={onDismiss}>
           done
         </button>
+        {import.meta.env.DEV && preview && (
+          <div className="waitlist-preview-links">
+            <a href={preview} target="_blank" rel="noreferrer">
+              unsubscribe
+            </a>
+          </div>
+        )}
       </div>
     );
   }
@@ -207,12 +215,12 @@ function SignupSteps({
           <BrandMark />
         </span>
         <h2 ref={heading} id="join-title" tabIndex={-1} autoFocus>
-          {confirmAge ? 'confirm your age.' : 'join the beta.'}
+          {confirmAge ? 'confirm your age.' : 'join the waitlist.'}
         </h2>
         <p id="join-description">
           {confirmAge
             ? 'the beta is for adults.'
-            : 'we’ll email you when it’s ready.'}
+            : 'save your spot for the free beta.'}
         </p>
       </header>
 
@@ -251,7 +259,7 @@ function SignupSteps({
           <span>i’m {siteDetails.minimumAge} or older.</span>
         </label>
       )}
-      {notice && !preview && (
+      {notice && (
         <p className="waitlist-note" role="alert">
           {notice}
         </p>
@@ -262,7 +270,7 @@ function SignupSteps({
         disabled={sending || (confirmAge && !adult)}
         aria-describedby="waitlist-email-consent"
       >
-        {sending ? 'sending…' : confirmAge ? 'confirm' : 'join'}
+        {sending ? 'joining…' : confirmAge ? 'join the waitlist' : 'continue'}
       </button>
       {confirmAge && (
         <button
@@ -293,21 +301,6 @@ function SignupSteps({
         </a>
         .
       </p>
-      {notice && preview && (
-        <p className="waitlist-note" role="status">
-          {notice}
-        </p>
-      )}
-      {import.meta.env.DEV && preview && (
-        <div className="waitlist-preview-links">
-          <a href={preview.confirm} target="_blank" rel="noreferrer">
-            confirm email
-          </a>
-          <a href={preview.unsubscribe} target="_blank" rel="noreferrer">
-            unsubscribe
-          </a>
-        </div>
-      )}
     </form>
   );
 }

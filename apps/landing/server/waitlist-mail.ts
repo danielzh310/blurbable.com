@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { siteDetails } from '../src/app/siteDetails.js';
+import { siteDetails, waitlistCopy } from '../src/app/siteDetails.js';
 
 type Action = 'confirm' | 'unsubscribe';
 
@@ -17,12 +17,7 @@ export function addressKey(email: string) {
   return createHmac('sha256', secret).update(email.toLowerCase()).digest();
 }
 
-function actionLink(origin: string, action: Action, id: string) {
-  const signature = sign(action + ':' + id);
-  // Fragments stay out of HTTP access logs and link scanners can't act via GET.
-  return origin + '/#' + action + '/' + id + '.' + signature;
-}
-
+// Continue honoring confirmation links issued before direct signup.
 export function verifyLink(action: Action, token: string) {
   const parts = token.split('.');
   const signature = parts.pop();
@@ -36,31 +31,25 @@ export function verifyLink(action: Action, token: string) {
   return { id: parts[0], challenge: parts[1] };
 }
 
-export function confirmationMail(
-  origin: string,
-  signupId: string,
-  challenge: string,
-) {
-  const confirm = actionLink(origin, 'confirm', signupId + '.' + challenge);
-  const unsubscribe = actionLink(origin, 'unsubscribe', signupId);
+export function waitlistReceipt(origin: string, signupId: string) {
+  const signature = sign('unsubscribe:' + signupId);
+  const unsubscribe = origin + '/#unsubscribe/' + signupId + '.' + signature;
   return {
-    subject: 'confirm your blurbable beta request',
+    subject: 'you’re on the blurbable beta waitlist',
     text: [
-      'confirm your email to join the free blurbable beta waitlist.',
-      confirm,
-      'this link is valid for up to 24 hours. if you didn’t request this, you can ignore this email.',
-      'stop beta emails and remove this request:',
+      'you’re on the blurbable beta waitlist. there’s nothing else to do for now.',
+      waitlistCopy.next,
+      'didn’t sign up or changed your mind? unsubscribe to leave the waitlist.',
       unsubscribe,
     ].join('\n\n'),
-    confirm,
     unsubscribe,
   };
 }
 
-export async function sendConfirmation(
+export async function sendReceipt(
   email: string,
-  challenge: string,
-  message: ReturnType<typeof confirmationMail>,
+  signupId: string,
+  message: ReturnType<typeof waitlistReceipt>,
 ) {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.WAITLIST_FROM;
@@ -72,7 +61,7 @@ export async function sendConfirmation(
     headers: {
       Authorization: 'Bearer ' + key,
       'Content-Type': 'application/json',
-      'Idempotency-Key': 'beta-confirm/' + challenge,
+      'Idempotency-Key': 'beta-receipt/' + signupId,
     },
     body: JSON.stringify({
       from,
@@ -83,6 +72,6 @@ export async function sendConfirmation(
     }),
   });
   if (!response.ok || !(await response.json()).id) {
-    throw new Error('Confirmation delivery failed');
+    throw new Error('Receipt delivery failed');
   }
 }

@@ -2,23 +2,30 @@ import { database } from './waitlist-db.js';
 import { signupBuckets } from './waitlist-limits.js';
 import { addressKey, verifyLink } from './waitlist-mail.js';
 
-// Version 1 records the Join action for “join for beta emails. unsubscribe anytime.”
-const consentVersion = 'beta-emails-v1';
+// Version 2 joins on submission without treating the inbox as verified.
+const consentVersion = 'beta-waitlist-v2';
 
 type Reservation = {
   retry_after: number;
-  signup_id: string | null;
-  challenge_id: string | null;
+  outcome: 'closed' | 'unavailable' | 'joined' | null;
+  receipt_id: string | null;
   recipient: string | null;
 };
 
-export async function savePendingSignup(request: Request, email: string) {
+export async function joinWaitlist(request: Request, email: string) {
   const { networkKey, emailKey } = signupBuckets(request, email);
   const result = await database().query<Reservation>(
-    'select * from waitlist_private.request_signup($1, $2, $3, $4, $5)',
+    'select * from waitlist_private.join_waitlist($1, $2, $3, $4, $5)',
     [networkKey, emailKey, addressKey(email), email, consentVersion],
   );
   return result.rows[0];
+}
+
+export async function recordReceipt(id: string) {
+  await database().query(
+    'update waitlist_private.signups set receipt_sent_at = now() where id = $1 and receipt_sent_at is null',
+    [id],
+  );
 }
 
 export async function applyEmailAction(

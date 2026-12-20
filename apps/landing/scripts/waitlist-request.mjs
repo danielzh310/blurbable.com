@@ -16,7 +16,7 @@ export async function handleRequest(pool, email, remove = false) {
       [email],
     );
     const result = await client.query(
-      `select confirmed_at is not null as confirmed, expires_at <= now() as expired
+      `select confirmed_at is not null as confirmed, joined_at is not null as joined, expires_at <= now() as expired
        from waitlist_private.signups where lower(email) = lower($1)`,
       [email],
     );
@@ -38,7 +38,8 @@ export async function handleRequest(pool, email, remove = false) {
     if (remove) return row ? 'removed and opted out' : 'no signup found';
     if (!row) return 'no signup found';
     if (row.expired) return 'expired';
-    return row.confirmed ? 'confirmed' : 'pending';
+    if (row.confirmed) return 'confirmed';
+    return row.joined ? 'joined (email unverified)' : 'pending';
   } catch (error) {
     await client.query('rollback').catch(() => {});
     throw error;

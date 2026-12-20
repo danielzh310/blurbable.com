@@ -287,6 +287,17 @@
 .waitlist-form .primary-button:active {
   transform: scale(0.98);
 }
+.waitlist-success h2 {
+  font-size: clamp(25px, 7vw, 32px);
+  text-wrap: balance;
+}
+.waitlist-success #join-description {
+  max-width: 34ch;
+  text-wrap: balance;
+}
+.waitlist-success .primary-button {
+  margin-top: 22px;
+}
 .waitlist-form .primary-button:disabled {
   background: #d7e5dc;
   color: #45574e;

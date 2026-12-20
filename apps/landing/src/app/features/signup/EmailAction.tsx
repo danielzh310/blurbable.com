@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BrandMark } from '../../shell/BrandMark';
+import { waitlistCopy } from '../../siteDetails';
 
 export type EmailLink = { action: 'confirm' | 'unsubscribe'; token: string };
 
@@ -17,9 +18,9 @@ export function EmailAction({ link }: { link: EmailLink }) {
     title = 'link unavailable.';
     description = 'this link is invalid, expired or already used.';
   } else if (state === 'done') {
-    title = confirming ? 'you’re on the list.' : 'you’re unsubscribed.';
+    title = confirming ? waitlistCopy.title : 'you’re unsubscribed.';
     description = confirming
-      ? 'we’ll email you when the beta is ready.'
+      ? waitlistCopy.next
       : 'beta emails have been stopped.';
   }
 

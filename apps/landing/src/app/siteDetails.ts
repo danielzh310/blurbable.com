@@ -12,10 +12,15 @@ export const siteDetails = {
   policyDate: 'November 4, 2026',
 };
 
-/** Keep these limits in sync with the waitlist migrations and confirmation query. */
+export const waitlistCopy = {
+  title: 'you’re on the waitlist.',
+  next: 'when it’s your turn, we’ll email you an install link or an invite code for the beta.',
+};
+
+/** Keep these limits in sync with the waitlist migrations. */
 export const retentionPolicy = {
   unconfirmedDays: 30,
-  confirmedMonths: 12,
+  joinedMonths: 12,
   closedWaitlistDays: 30,
   requestTargetDays: 30,
 };

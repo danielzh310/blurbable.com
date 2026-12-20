@@ -107,7 +107,7 @@ export function AppDemo({ onJoin }: { onJoin: () => void }) {
           aria-haspopup="dialog"
           aria-controls="join-dialog"
         >
-          join the beta
+          join the waitlist
         </button>
       </div>
     );

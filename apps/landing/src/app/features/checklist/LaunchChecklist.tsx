@@ -11,7 +11,7 @@ const checks = [
   [
     'terms of service',
     'signup draft needs review',
-    'the local draft adds optional signup, age eligibility, email confirmation and unsubscribe to the reviewed demo terms. access and timing are not guaranteed.',
+    'the local draft adds optional signup, age eligibility, a receipt, invitations and unsubscribe to the reviewed demo terms. access and timing are not guaranteed.',
     '#terms',
   ],
   [
@@ -34,8 +34,8 @@ const checks = [
   ],
   [
     'form consents',
-    'confirmation tested with sample addresses',
-    'the form waits for the 18+ declaration. the server records the request and consent version. confirmation requires a separate action from the email link. real delivery and final consent review are pending.',
+    'direct signup',
+    'the form waits for the 18+ declaration. joining records the consent version and time without verifying inbox ownership. review the risk of unwanted signups before launch.',
     '#join',
   ],
   [
@@ -107,7 +107,7 @@ const checks = [
   [
     'email unsubscribe',
     'opt-out and suppression tested',
-    'the confirmation email includes an unsubscribe link. tests verified removal and suppression of repeat requests. check a real inbox, sender details, postal requirements and every future marketing template before sending.',
+    'the receipt includes an unsubscribe link. check a real inbox, sender details, postal requirements and every future marketing template before sending.',
     '#contact',
   ],
   [
@@ -165,7 +165,7 @@ export function LaunchChecklist() {
           in the preview environment only, set <code>WAITLIST_MODE=verify</code>{' '}
           and <code>WAITLIST_TEST_RECIPIENT</code> to one test inbox you
           control. redeploy and use the unique deployment url. test delivery,
-          confirmation, opt-out and a second signup attempt. keep{' '}
+          immediate enrollment, opt-out and a second signup attempt. keep{' '}
           <code>WAITLIST_TEST_MODE</code> off vercel.
         </li>
         <li>
@@ -224,9 +224,9 @@ export function LaunchChecklist() {
           and publish the updated notices before enabling collection.
         </li>
         <li>
-          joining is the beta-email signup action, with “join for beta emails.
-          unsubscribe anytime.” beside the button. the database records this
-          request as beta-emails-v1. review the exact wording before launch.
+          joining requests a receipt and a future invitation. the database
+          records this action as beta-waitlist-v2. review the exact wording
+          before launch.
         </li>
         <li>
           after valid email entry, the requested 18+ checkbox starts unchecked
@@ -238,10 +238,9 @@ export function LaunchChecklist() {
           requested here.
         </li>
         <li>
-          signed links expire within 24 hours. supabase tests verified only one
-          concurrent confirmation succeeds and expired links are rejected. set
-          separate server secrets for links, abuse limits and opt-outs on
-          vercel.
+          existing confirmation links are honored until they expire. new
+          receipts include only the signed unsubscribe link. keep separate
+          server secrets for links, abuse limits and opt-outs on vercel.
         </li>
         <li>
           the test endpoint limits each email to three attempts per hour and
@@ -260,17 +259,18 @@ export function LaunchChecklist() {
           global unsubscribe to every marketing template.
         </li>
         <li>
-          send a test to an address you control, complete confirmation,
-          unsubscribe, and verify suppression. separately test a deletion
-          request.
+          use an address you control. check that the receipt arrives without a
+          confirmation prompt. unsubscribe and verify suppression. separately
+          test a deletion request.
         </li>
         <li>
-          hourly cleanup is scheduled on supabase. requests expire after{' '}
-          {retentionPolicy.unconfirmedDays} days and confirmed entries after{' '}
-          {retentionPolicy.confirmedMonths} months. set closed_at when closing
-          the waitlist to cap retention at {retentionPolicy.closedWaitlistDays}{' '}
-          more days. two hourly runs succeeded on december 20 with no failures.
-          keep monitoring the schedule.
+          hourly cleanup is scheduled on supabase. legacy pending requests
+          expire after {retentionPolicy.unconfirmedDays} days and joined entries
+          after {retentionPolicy.joinedMonths} months. set closed_at when
+          closing the waitlist to cap retention at{' '}
+          {retentionPolicy.closedWaitlistDays} more days. two hourly runs
+          succeeded on december 20 with no failures. keep monitoring the
+          schedule.
         </li>
         <li>
           separate permanent deletion from blocklisting. verify a minimal,

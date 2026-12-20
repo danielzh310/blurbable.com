@@ -57,8 +57,8 @@ export function ProviderReview() {
             <tr>
               <th scope="row">resend</th>
               <td>
-                proposed for plain-text confirmation email. the server prepares
-                a message with signed links. retries were tested with simulated
+                sends plain-text waitlist receipts. the server prepares
+                a signed unsubscribe link. retries were tested with simulated
                 responses only.
               </td>
               <td>

@@ -1,8 +1,9 @@
 import {
   applyEmailAction,
-  savePendingSignup,
+  joinWaitlist,
+  recordReceipt,
 } from '../server/waitlist-store.js';
-import { confirmationMail, sendConfirmation } from '../server/waitlist-mail.js';
+import { waitlistReceipt, sendReceipt } from '../server/waitlist-mail.js';
 import {
   acceptsOrigin,
   deploymentMode,
@@ -151,8 +152,8 @@ async function handleWaitlist(request: Request): Promise<Response> {
     email = inbox;
   }
 
-  // Silently discard automated submissions that filled the hidden field.
-  if ('website' in data && data.website !== '') return pendingResponse();
+  if ('website' in data && data.website !== '')
+    return reply(422, 'signup_unavailable');
 
   if (
     (process.env.WAITLIST_LINK_SECRET?.length ?? 0) < 32 ||
@@ -162,35 +163,28 @@ async function handleWaitlist(request: Request): Promise<Response> {
   }
 
   try {
-    const signup = await savePendingSignup(request, email);
+    const signup = await joinWaitlist(request, email);
     if (signup.retry_after > 0) {
       const response = reply(429, 'rate_limited');
       response.headers.set('Retry-After', String(signup.retry_after));
       return response;
     }
-    if (signup.signup_id && signup.challenge_id && signup.recipient) {
-      const message = confirmationMail(
-        linkOrigin,
-        signup.signup_id,
-        signup.challenge_id,
-      );
-      if (preview) {
-        return Response.json(
-          { status: 'pending', preview: message },
-          {
-            status: 202,
-            headers: { 'Cache-Control': 'no-store' },
-          },
-        );
-      }
+    if (signup.outcome === 'closed') return reply(503, 'signup_paused');
+    if (signup.outcome !== 'joined') return reply(422, 'signup_unavailable');
+    if (signup.receipt_id && signup.recipient) {
+      const message = waitlistReceipt(linkOrigin, signup.receipt_id);
+      if (preview) return joinedResponse(message);
+      // Membership is already durable. A delivery outage must not undo it.
       try {
-        await sendConfirmation(
+        await sendReceipt(
           mode === 'verify' ? email : signup.recipient,
-          signup.challenge_id,
+          signup.receipt_id,
           message,
         );
+        await recordReceipt(signup.receipt_id);
       } catch {
-        return reply(503, 'delivery_unavailable');
+        console.error('Waitlist receipt delivery or recording failed');
+        return joinedResponse(undefined, true);
       }
     }
   } catch {
@@ -198,14 +192,16 @@ async function handleWaitlist(request: Request): Promise<Response> {
     return reply(503, 'storage_unavailable');
   }
 
-  return pendingResponse();
+  return joinedResponse();
 }
 
-// A new entry and a duplicate receive exactly the same response.
-function pendingResponse() {
+function joinedResponse(
+  preview?: ReturnType<typeof waitlistReceipt>,
+  receiptFailed?: boolean,
+) {
   return Response.json(
-    { status: 'pending' },
-    { status: 202, headers: { 'Cache-Control': 'no-store' } },
+    { status: 'joined', preview, receiptFailed },
+    { headers: { 'Cache-Control': 'no-store' } },
   );
 }
 

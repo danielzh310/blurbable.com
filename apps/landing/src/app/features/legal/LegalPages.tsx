@@ -34,16 +34,15 @@ function WaitlistPrivacy() {
       <p>
         joining is optional. when we accept a request, we use supabase to store
         your email address, your 18+ declaration, your request for beta emails,
-        the consent version, and request and confirmation times. we don’t ask
-        for a birth date. we use this information to manage the waitlist,
-        confirm your email and contact you about the beta.
+        the consent version, when you joined and when we sent your receipt. we
+        don’t ask for a birth date. we use this information to manage the
+        waitlist and email you about beta access.
       </p>
       <p>
-        when we send a confirmation email, resend receives the recipient address
-        and message, including the confirmation and unsubscribe links.
-        confirmation links last up to 24 hours. if you didn’t request an email,
-        you can ignore it or unsubscribe. opening the link alone won’t confirm
-        your address.
+        you join when you submit the form. there’s no second signup step by
+        email. resend receives the email address and message, including an
+        unsubscribe link. if someone used your email without your permission,
+        you can unsubscribe or contact us.
       </p>
       <p>
         to limit repeated requests, we use temporary coded identifiers derived
@@ -53,8 +52,8 @@ function WaitlistPrivacy() {
       </p>
       <h2>leaving the waitlist</h2>
       <p>
-        unconfirmed requests expire after {retentionPolicy.unconfirmedDays}{' '}
-        days. confirmed entries expire after {retentionPolicy.confirmedMonths}{' '}
+        earlier pending requests expire after {retentionPolicy.unconfirmedDays}{' '}
+        days. waitlist entries expire after {retentionPolicy.joinedMonths}{' '}
         months or {retentionPolicy.closedWaitlistDays} days after the waitlist
         closes, whichever comes first. cleanup runs hourly to remove expired
         entries and counters.
@@ -191,9 +190,9 @@ export function LegalPage({ page }: { page: LegalTab }) {
             {!acceptingSignups && 'public signups are paused. '}
             joining is free and optional. use your own email address and confirm
             you’re at least {siteDetails.minimumAge}. by joining, you request a
-            confirmation email and, after confirmation, beta updates and
-            invitations. you can unsubscribe at any time. joining does not
-            guarantee access or a release date.
+            signup receipt and a beta invitation by email if a spot opens for
+            you. you can unsubscribe at any time. joining does not guarantee
+            access or a release date.
           </p>
           <h2>using the demo</h2>
           <p>
