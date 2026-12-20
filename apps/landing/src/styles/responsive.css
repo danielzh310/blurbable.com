@@ -151,19 +151,10 @@
     width: calc(
       100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)
     );
-    max-width: 460px;
+    max-width: 428px;
     max-height: calc(
       100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
     );
-    padding: 30px 24px 16px;
-  }
-  .waitlist-mark {
-    width: 54px;
-    height: 54px;
-    margin-bottom: 18px;
-    border-radius: 17px;
-  }
-  .waitlist-form h2 {
-    font-size: 32px;
+    padding: 22px 20px;
   }
 }

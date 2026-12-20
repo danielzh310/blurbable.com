@@ -27,7 +27,7 @@ export function WaitlistForm({
     import.meta.env.WAITLIST_MODE === 'open' ||
     import.meta.env.WAITLIST_MODE === 'verify'
   )
-    return <SignupSteps open={open} onDismiss={onDismiss} />;
+    return <SignupForm open={open} onDismiss={onDismiss} />;
 
   return (
     <div className="signup-paused">
@@ -44,7 +44,7 @@ export function WaitlistForm({
   );
 }
 
-function SignupSteps({
+function SignupForm({
   open,
   onDismiss,
 }: {
@@ -52,14 +52,15 @@ function SignupSteps({
   onDismiss: () => void;
 }) {
   const [adult, setAdult] = useState(false);
-  const [confirmAge, setConfirmAge] = useState(false);
   const [email, setEmail] = useState('');
+  const [emailError, setEmailError] = useState('');
   const [notice, setNotice] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const pending = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const emailInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -67,7 +68,11 @@ function SignupSteps({
       heading.current?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
-  }, [open, confirmAge, submitted]);
+  }, [open, submitted]);
+
+  useEffect(() => {
+    if (open && emailError) emailInput.current?.focus();
+  }, [open, emailError]);
 
   useEffect(() => {
     if (open) {
@@ -76,7 +81,7 @@ function SignupSteps({
         pending.current = null;
       };
     }
-    setConfirmAge(false);
+    setEmailError('');
     setAdult(false);
     setSubmitted(false);
     setEmail('');
@@ -87,12 +92,8 @@ function SignupSteps({
 
   const submitSignup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!confirmAge) {
-      setAdult(false);
-      setConfirmAge(true);
+    if (!adult || !email.trim() || emailError || submitted || pending.current)
       return;
-    }
-    if (!adult || submitted || pending.current) return;
     const controller = new AbortController();
     pending.current = controller;
     setSending(true);
@@ -124,9 +125,7 @@ function SignupSteps({
         setSubmitted(true);
         setEmail('');
       } else if (result.error === 'preview_recipient') {
-        setConfirmAge(false);
-        setAdult(false);
-        setNotice('this preview only accepts the test email set in vercel.');
+        setEmailError('use the test email set for this preview in vercel.');
       } else if (result.error === 'preview_origin') {
         setNotice(
           'open the latest preview from vercel deployments and try again.',
@@ -150,9 +149,7 @@ function SignupSteps({
       } else if (result.error === 'storage_unavailable') {
         setNotice('couldn’t save your request. please try again later.');
       } else if (result.error === 'invalid_email') {
-        setConfirmAge(false);
-        setAdult(false);
-        setNotice('check your email address and try again.');
+        setEmailError('check your email address and try again.');
       } else {
         setNotice(failure);
       }
@@ -168,7 +165,7 @@ function SignupSteps({
 
   if (submitted) {
     return (
-      <div className="waitlist-form waitlist-heading waitlist-success">
+      <div className="waitlist-form waitlist-success">
         <span className="waitlist-mark" aria-hidden="true">
           <BrandMark />
         </span>
@@ -196,69 +193,67 @@ function SignupSteps({
   }
 
   return (
-    <form
-      className={`waitlist-form${confirmAge ? ' is-confirming-age' : ''}`}
-      onSubmit={submitSignup}
-      onChange={() => {
-        setNotice('');
-        setPreview(null);
-      }}
-      aria-busy={sending}
-    >
-      {/* Keep the decoy mounted across both steps and outside the tab order. */}
+    <form className="waitlist-form" onSubmit={submitSignup} aria-busy={sending}>
+      {/* Keep the spam trap outside the tab order. */}
       <label hidden aria-hidden="true">
         website
         <input type="text" name="website" tabIndex={-1} autoComplete="off" />
       </label>
-      <header className="waitlist-heading">
+      <header>
         <span className="waitlist-mark" aria-hidden="true">
           <BrandMark />
         </span>
         <h2 ref={heading} id="join-title" tabIndex={-1} autoFocus>
-          {confirmAge ? 'confirm your age.' : 'join the waitlist.'}
+          join the waitlist.
         </h2>
-        <p id="join-description">
-          {confirmAge
-            ? 'the beta is for adults.'
-            : 'save your spot for the free beta.'}
-        </p>
+        <p id="join-description">save your spot for the free beta.</p>
       </header>
 
-      {!confirmAge ? (
-        <div className="waitlist-email-field">
-          <label className="waitlist-email-label" htmlFor="waitlist-email">
-            email address
-          </label>
-          <input
-            id="waitlist-email"
-            name="email"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="email"
-            autoCapitalize="none"
-            spellCheck={false}
-            maxLength={254}
-            required
-            placeholder="you@example.com"
-          />
-        </div>
-      ) : (
-        <label className="waitlist-age-confirm">
-          <input
-            type="checkbox"
-            name="adult"
-            checked={adult}
-            disabled={sending}
-            onChange={(event) => setAdult(event.target.checked)}
-            required
-          />
-          <span className="waitlist-age-check" aria-hidden="true">
-            <Check size={14} strokeWidth={2.25} />
-          </span>
-          <span>i’m {siteDetails.minimumAge} or older.</span>
+      <div className="waitlist-email-field">
+        <label className="waitlist-email-label" htmlFor="waitlist-email">
+          email address
         </label>
-      )}
+        <input
+          ref={emailInput}
+          id="waitlist-email"
+          name="email"
+          type="email"
+          value={email}
+          readOnly={sending}
+          aria-invalid={emailError ? true : undefined}
+          aria-describedby={emailError ? 'waitlist-email-error' : undefined}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setEmailError('');
+            setNotice('');
+          }}
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={254}
+          required
+          placeholder="you@example.com"
+        />
+        {emailError && (
+          <p id="waitlist-email-error" className="waitlist-note" role="alert">
+            {emailError}
+          </p>
+        )}
+      </div>
+      <label className="waitlist-age-confirm">
+        <input
+          type="checkbox"
+          name="adult"
+          checked={adult}
+          disabled={sending}
+          onChange={(event) => setAdult(event.target.checked)}
+          required
+        />
+        <span className="waitlist-age-check" aria-hidden="true">
+          <Check size={14} strokeWidth={2.25} />
+        </span>
+        <span>i’m {siteDetails.minimumAge} or older.</span>
+      </label>
       {notice && (
         <p className="waitlist-note" role="alert">
           {notice}
@@ -267,26 +262,11 @@ function SignupSteps({
       <button
         type="submit"
         className="primary-button"
-        disabled={sending || (confirmAge && !adult)}
+        disabled={sending || !adult || !email.trim() || !!emailError}
         aria-describedby="waitlist-email-consent"
       >
-        {sending ? 'joining…' : confirmAge ? 'join the waitlist' : 'continue'}
+        {sending ? 'joining…' : 'join the waitlist'}
       </button>
-      {confirmAge && (
-        <button
-          type="button"
-          className="waitlist-edit-email text-link"
-          disabled={sending}
-          onClick={() => {
-            setConfirmAge(false);
-            setAdult(false);
-            setNotice('');
-            setPreview(null);
-          }}
-        >
-          edit email
-        </button>
-      )}
       <p id="waitlist-email-consent" className="waitlist-email-consent">
         join for beta emails. unsubscribe anytime.
       </p>
