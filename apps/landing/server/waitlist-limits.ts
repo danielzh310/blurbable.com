@@ -1,0 +1,34 @@
+import { createHmac } from 'node:crypto';
+import { isIP } from 'node:net';
+import ipaddr from 'ipaddr.js';
+
+function digest(value: string) {
+  const secret = process.env.WAITLIST_RATE_LIMIT_SECRET;
+  if (!secret || secret.length < 32)
+    throw new Error('Missing rate limit secret');
+  return createHmac('sha256', secret).update(value).digest();
+}
+
+export function emailBucket(email: string) {
+  return digest('email:' + email.toLowerCase());
+}
+
+// Vercel supplies the client address. Vite sets this same header from the
+// socket and discards any forwarding headers submitted by the browser.
+export function signupBuckets(request: Request, email: string) {
+  const address = request.headers.get('x-vercel-forwarded-for');
+  if (!address || !isIP(address)) {
+    throw new Error('Waitlist limits unavailable');
+  }
+
+  // Treat mapped IPv4 as IPv4. Group temporary IPv6 addresses within one /64.
+  const ip = ipaddr.process(address);
+  const network =
+    ip.kind() === 'ipv6'
+      ? ip.toByteArray().slice(0, 8).join(':')
+      : ip.toString();
+  return {
+    networkKey: digest('network:' + network),
+    emailKey: emailBucket(email),
+  };
+}

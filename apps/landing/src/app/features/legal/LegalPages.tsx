@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { siteDetails } from '../../siteDetails';
+import { retentionPolicy, siteDetails } from '../../siteDetails';
 import { ContactForm } from './ContactForm';
 import { CreditsPage } from './CreditsPage';
 
@@ -24,7 +24,52 @@ const titles: Record<LegalTab, string> = {
   credits: 'licenses & credits',
 };
 
-/** Notices for the current website demo. A future signup service needs a new review. */
+// Existing subscribers still need the disclosures when new requests are paused.
+const acceptingSignups = import.meta.env.WAITLIST_MODE === 'open';
+
+function WaitlistPrivacy() {
+  return (
+    <>
+      <h2>joining the free beta</h2>
+      <p>
+        joining is optional. when we accept a request, we use supabase to store
+        your email address, your 18+ declaration, your request for beta emails,
+        the consent version, and request and confirmation times. we don’t ask
+        for a birth date. we use this information to manage the waitlist,
+        confirm your email and contact you about the beta.
+      </p>
+      <p>
+        when we send a confirmation email, resend receives the recipient address
+        and message, including the confirmation and unsubscribe links.
+        confirmation links last up to 24 hours. if you didn’t request an email,
+        you can ignore it or unsubscribe. opening the link alone won’t confirm
+        your address.
+      </p>
+      <p>
+        to limit repeated requests, we use temporary coded identifiers derived
+        from your email and network address. the email counter expires after one
+        hour. the network counter expires after ten minutes. the counters don’t
+        store the original addresses.
+      </p>
+      <h2>leaving the waitlist</h2>
+      <p>
+        unconfirmed requests expire after {retentionPolicy.unconfirmedDays}{' '}
+        days. confirmed entries expire after {retentionPolicy.confirmedMonths}{' '}
+        months or {retentionPolicy.closedWaitlistDays} days after the waitlist
+        closes, whichever comes first. cleanup runs hourly to remove expired
+        entries and counters.
+      </p>
+      <p>
+        use the unsubscribe link or <a href="#contact">contact us</a> to stop
+        beta emails. we remove your waitlist entry and keep a coded identifier
+        of the address and the opt-out date for as long as needed to prevent
+        further beta emails. you can also ask us to delete your data. provider
+        logs and backups may follow separate retention schedules.
+      </p>
+    </>
+  );
+}
+
 export function LegalPage({ page }: { page: LegalTab }) {
   const [reset, setReset] = useState(false);
 
@@ -33,7 +78,12 @@ export function LegalPage({ page }: { page: LegalTab }) {
   return (
     <article className="text-page legal-page">
       <h1 className="page-title">{titles[page]}</h1>
-      <p className="small-copy">updated: {siteDetails.policyDate}</p>
+      <p className="small-copy">
+        updated:{' '}
+        {page === 'privacy' || page === 'terms'
+          ? 'december 20, 2026'
+          : siteDetails.policyDate}
+      </p>
       {import.meta.env.DEV && <p className="small-copy">local preview</p>}
 
       {page === 'privacy' && (
@@ -41,8 +91,9 @@ export function LegalPage({ page }: { page: LegalTab }) {
           <h2>about this demo</h2>
           <p>
             blurbable is an independently run project. this notice covers our
-            website and interactive demo. signups are paused, and the demo has
-            no real social accounts or payments. contact us at{' '}
+            website, interactive demo and beta waitlist.{' '}
+            {!acceptingSignups && 'public signups are paused. '}
+            the demo has no real social accounts or payments. contact us at{' '}
             <a href={'mailto:' + siteDetails.contactEmail}>
               {siteDetails.contactEmail}
             </a>
@@ -81,6 +132,7 @@ export function LegalPage({ page }: { page: LegalTab }) {
             .
           </p>
 
+          <WaitlistPrivacy />
           <h2>when you email us</h2>
           <p>
             the contact form prepares an editable draft in your email app. this
@@ -119,8 +171,8 @@ export function LegalPage({ page }: { page: LegalTab }) {
             and older. we do not knowingly collect personal information from
             children under 13. contact us if you believe a child has sent us
             personal data so we can investigate and take appropriate action. we
-            will update this notice before introducing signup or materially
-            different data uses.
+            will update this notice before introducing materially different data
+            uses.
           </p>
         </>
       )}
@@ -131,8 +183,17 @@ export function LegalPage({ page }: { page: LegalTab }) {
           <p>
             blurbable is a free, experimental website demo intended for adults
             aged {siteDetails.minimumAge} and older. its profiles, posts,
-            counts, and activity are fictional. signups are paused. the demo
-            takes no payments, requires no card, and starts no subscription.
+            counts, and activity are fictional. the demo takes no payments,
+            requires no card, and starts no subscription.
+          </p>
+          <h2>beta waitlist</h2>
+          <p>
+            {!acceptingSignups && 'public signups are paused. '}
+            joining is free and optional. use your own email address and confirm
+            you’re at least {siteDetails.minimumAge}. by joining, you request a
+            confirmation email and, after confirmation, beta updates and
+            invitations. you can unsubscribe at any time. joining does not
+            guarantee access or a release date.
           </p>
           <h2>using the demo</h2>
           <p>
@@ -244,9 +305,8 @@ export function LegalPage({ page }: { page: LegalTab }) {
           <p>
             use tab and shift+tab to move between controls, enter or space to
             activate buttons, and escape to dismiss menus and supported
-            overlays. the
-            site respects reduced-motion settings and includes visible keyboard
-            focus and labeled controls.
+            overlays. the site respects reduced-motion settings and includes
+            visible keyboard focus and labeled controls.
           </p>
           <p>
             accessibility is ongoing work. real-device screen-reader testing

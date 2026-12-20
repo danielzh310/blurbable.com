@@ -1,0 +1,189 @@
+import {
+  applyEmailAction,
+  savePendingSignup,
+} from '../server/waitlist-store.js';
+import { confirmationMail, sendConfirmation } from '../server/waitlist-mail.js';
+import { deploymentMode, deploymentOrigin } from '../server/waitlist-config.js';
+
+// Same-origin Vercel Function. The browser can request beta emails only after
+// the visitor confirms the adult declaration in the second step.
+const maxBodyBytes = 1024;
+
+function reply(status: number, error: string) {
+  const headers = new Headers({ 'Cache-Control': 'no-store' });
+  if (status === 405) headers.set('Allow', 'POST');
+  return Response.json({ error }, { status, headers });
+}
+
+function isEmail(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length > 254) return false;
+  const parts = value.split('@');
+  if (parts.length !== 2) return false;
+  const [local, domain] = parts;
+  if (
+    !local ||
+    local.length > 64 ||
+    local.startsWith('.') ||
+    local.endsWith('.') ||
+    local.includes('..') ||
+    !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/i.test(local)
+  )
+    return false;
+
+  const labels = domain.split('.');
+  return (
+    labels.length >= 2 &&
+    labels.every((label) =>
+      /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label),
+    )
+  );
+}
+
+async function handleWaitlist(request: Request): Promise<Response> {
+  if (request.method !== 'POST') return reply(405, 'method_not_allowed');
+  if (request.headers.get('origin') !== new URL(request.url).origin) {
+    return reply(403, 'invalid_origin');
+  }
+  const type = request.headers.get('content-type')?.split(';')[0].trim();
+  if (type?.toLowerCase() !== 'application/json')
+    return reply(415, 'json_required');
+  if (!request.body) return reply(400, 'invalid_request');
+
+  // Bound the actual stream even when the client omits Content-Length.
+  const reader = request.body.getReader();
+  const buffer = new Uint8Array(maxBodyBytes);
+  let size = 0;
+  let data: unknown;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (size + value.length > maxBodyBytes) {
+        await reader.cancel();
+        return reply(413, 'request_too_large');
+      }
+      buffer.set(value, size);
+      size += value.length;
+    }
+    const decoder = new TextDecoder('utf-8', { fatal: true });
+    data = JSON.parse(decoder.decode(buffer.subarray(0, size)));
+  } catch {
+    return reply(400, 'invalid_request');
+  }
+
+  if (!data || typeof data !== 'object') return reply(400, 'invalid_request');
+  const url = new URL(request.url);
+  const localTest =
+    process.env.WAITLIST_TEST_MODE === '1' &&
+    ['127.0.0.1', 'localhost'].includes(url.hostname) &&
+    !process.env.VERCEL &&
+    process.env.NODE_ENV !== 'production';
+
+  // Link actions stay independent of new registrations so an opt-out still
+  // works if intake is paused. Only an explicit POST consumes a link.
+  if ('action' in data) {
+    if (
+      (data.action !== 'confirm' && data.action !== 'unsubscribe') ||
+      !('token' in data) ||
+      typeof data.token !== 'string' ||
+      Object.keys(data).length !== 2
+    )
+      return reply(400, 'invalid_request');
+    if (!localTest && url.origin !== deploymentOrigin()) {
+      return reply(403, 'invalid_origin');
+    }
+    try {
+      const applied = await applyEmailAction(data.action, data.token);
+      if (!applied) return reply(410, 'link_unavailable');
+      return Response.json(
+        { status: 'done' },
+        { headers: { 'Cache-Control': 'no-store' } },
+      );
+    } catch {
+      return reply(503, 'storage_unavailable');
+    }
+  }
+  if (
+    Object.keys(data).some(
+      (key) => !['email', 'adult', 'betaEmails', 'website'].includes(key),
+    ) ||
+    !('email' in data) ||
+    !('adult' in data) ||
+    !('betaEmails' in data)
+  ) {
+    return reply(400, 'invalid_request');
+  }
+  if (data.adult !== true || data.betaEmails !== true) {
+    return reply(422, 'confirmation_required');
+  }
+  if (!isEmail(data.email)) return reply(422, 'invalid_email');
+
+  // Local fixtures are the only requests allowed to receive links directly.
+  const preview =
+    localTest && data.email.toLowerCase().endsWith('@example.com');
+  const mode = localTest ? 'verify' : deploymentMode();
+  if (
+    mode === 'paused' ||
+    (!localTest && url.origin !== deploymentOrigin()) ||
+    (mode === 'verify' &&
+      !preview &&
+      data.email !== process.env.WAITLIST_TEST_RECIPIENT)
+  ) {
+    return reply(503, 'signup_paused');
+  }
+
+  // Silently discard automated submissions that filled the hidden field.
+  if ('website' in data && data.website !== '') return pendingResponse();
+
+  if (
+    (process.env.WAITLIST_LINK_SECRET?.length ?? 0) < 32 ||
+    (!preview && (!process.env.RESEND_API_KEY || !process.env.WAITLIST_FROM))
+  ) {
+    return reply(503, 'signup_paused');
+  }
+
+  try {
+    const signup = await savePendingSignup(request, data.email);
+    if (signup.retry_after > 0) {
+      const response = reply(429, 'rate_limited');
+      response.headers.set('Retry-After', String(signup.retry_after));
+      return response;
+    }
+    if (signup.signup_id && signup.challenge_id && signup.recipient) {
+      const message = confirmationMail(
+        url.origin,
+        signup.signup_id,
+        signup.challenge_id,
+      );
+      if (preview) {
+        return Response.json(
+          { status: 'pending', preview: message },
+          {
+            status: 202,
+            headers: { 'Cache-Control': 'no-store' },
+          },
+        );
+      }
+      try {
+        await sendConfirmation(signup.recipient, signup.challenge_id, message);
+      } catch {
+        return reply(503, 'delivery_unavailable');
+      }
+    }
+  } catch {
+    // Database errors can include addresses or credentials.
+    return reply(503, 'storage_unavailable');
+  }
+
+  return pendingResponse();
+}
+
+// A new entry and a duplicate receive exactly the same response.
+function pendingResponse() {
+  return Response.json(
+    { status: 'pending' },
+    { status: 202, headers: { 'Cache-Control': 'no-store' } },
+  );
+}
+
+export default { fetch: handleWaitlist };

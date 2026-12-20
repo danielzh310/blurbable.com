@@ -1,3 +1,42 @@
+.email-action {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: max(24px, env(safe-area-inset-top)) 20px
+    max(24px, env(safe-area-inset-bottom));
+  text-align: center;
+  color: #274337;
+}
+.email-action article {
+  width: min(100%, 390px);
+}
+.email-action h1 {
+  font-size: clamp(28px, 6vw, 36px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.email-action p {
+  max-width: 32ch;
+  margin: 10px auto 22px;
+  color: #45574e;
+  line-height: 1.5;
+}
+.waitlist-preview-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 12px;
+}
+.waitlist-preview-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-brand);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 /* Native modal: the page and demo remain mounted underneath. */
 .join-dialog {
   position: fixed;
@@ -76,7 +115,7 @@
   min-height: 48px;
   font-weight: 500;
 }
-/* Development-only signup preview; the public dialog remains paused. */
+/* Email, age declaration and confirmation steps in the Join dialog. */
 .waitlist-form {
   padding-top: 10px;
 }

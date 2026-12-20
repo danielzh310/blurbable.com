@@ -9,28 +9,13 @@ export const siteDetails = {
   betaPrice: 0,
   minimumAge: 18,
   agePolicyConfirmed: true,
-  signupBackendReady: false,
-  emailConsentReviewed: false,
-  emailFooterReviewed: false,
-  // Keep false until the provider workflows and deletion process are tested.
-  retentionReviewed: false,
   policyDate: 'November 4, 2026',
 };
 
-/** Policy limits, not a deletion scheduler. The future backend must enforce these. */
+/** Keep these limits in sync with the waitlist migrations and confirmation query. */
 export const retentionPolicy = {
   unconfirmedDays: 30,
   confirmedMonths: 12,
   closedWaitlistDays: 30,
   requestTargetDays: 30,
 };
-
-export const signupReady = Boolean(
-  siteDetails.contactEmail &&
-    siteDetails.operatorLabel &&
-    siteDetails.agePolicyConfirmed &&
-    siteDetails.signupBackendReady &&
-    siteDetails.emailConsentReviewed &&
-    siteDetails.emailFooterReviewed &&
-    siteDetails.retentionReviewed,
-);

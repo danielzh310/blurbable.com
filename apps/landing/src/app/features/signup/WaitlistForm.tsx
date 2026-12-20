@@ -14,7 +14,7 @@ import { Check } from 'lucide-react';
 import { siteDetails } from '../../siteDetails';
 import { BrandMark } from '../../shell/BrandMark';
 
-/** Local form review only. Production stays paused until collection is ready. */
+/** The API independently enforces the allowed origin, mode and recipient. */
 export function WaitlistForm({
   open,
   onDismiss,
@@ -22,8 +22,12 @@ export function WaitlistForm({
   open: boolean;
   onDismiss: () => void;
 }) {
-  if (import.meta.env.DEV)
-    return <WaitlistPreview open={open} onDismiss={onDismiss} />;
+  if (
+    import.meta.env.DEV ||
+    import.meta.env.WAITLIST_MODE === 'open' ||
+    import.meta.env.WAITLIST_MODE === 'verify'
+  )
+    return <SignupSteps open={open} onDismiss={onDismiss} />;
 
   return (
     <div className="signup-paused">
@@ -40,7 +44,7 @@ export function WaitlistForm({
   );
 }
 
-function WaitlistPreview({
+function SignupSteps({
   open,
   onDismiss,
 }: {
@@ -50,7 +54,14 @@ function WaitlistPreview({
   const [adult, setAdult] = useState(false);
   const [confirmAge, setConfirmAge] = useState(false);
   const [email, setEmail] = useState('');
-  const [unavailable, setUnavailable] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [preview, setPreview] = useState<{
+    confirm: string;
+    unsubscribe: string;
+  } | null>(null);
+  const [sending, setSending] = useState(false);
+  const pending = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -59,34 +70,126 @@ function WaitlistPreview({
       heading.current?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
-  }, [open, confirmAge]);
+  }, [open, confirmAge, submitted]);
 
   useEffect(() => {
-    if (open) return;
+    if (open) {
+      return () => {
+        pending.current?.abort();
+        pending.current = null;
+      };
+    }
     setConfirmAge(false);
     setAdult(false);
-    setUnavailable(false);
+    setSubmitted(false);
+    setEmail('');
+    setSending(false);
+    setNotice('');
+    setPreview(null);
   }, [open]);
 
-  const submitSignup = (event: FormEvent<HTMLFormElement>) => {
+  const submitSignup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!confirmAge) {
       setAdult(false);
       setConfirmAge(true);
       return;
     }
-    // The eventual API must independently validate eligibility and consent.
-    if (!adult) return;
-    // Never fetch, persist, or claim registration while there is no backend.
-    setUnavailable(true);
+    if (!adult || submitted || pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setSending(true);
+    setNotice('');
+    setPreview(null);
+    const failure = 'couldn’t reach signup. please try again.';
+    try {
+      const response = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email.trim(),
+          adult,
+          betaEmails: true,
+          website: new FormData(event.currentTarget).get('website'),
+        }),
+        signal: controller.signal,
+      });
+      const result = await response.json();
+      if (controller.signal.aborted) return;
+      if (response.status === 202 && result.status === 'pending') {
+        if (import.meta.env.DEV && result.preview) {
+          setPreview(result.preview);
+          setNotice('test signup received. no email was sent.');
+        } else {
+          setSubmitted(true);
+          setEmail('');
+        }
+      } else if (result.error === 'delivery_unavailable') {
+        setNotice('couldn’t deliver the confirmation. please try again.');
+      } else if (response.status === 429) {
+        const minutes = Math.max(
+          1,
+          Math.ceil(Number(response.headers.get('Retry-After')) / 60),
+        );
+        setNotice(
+          `too many attempts. try again in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`,
+        );
+      } else if (result.error === 'signup_paused') {
+        setNotice('signups aren’t open yet. please check back soon.');
+      } else if (result.error === 'storage_unavailable') {
+        setNotice('couldn’t save your request. please try again later.');
+      } else if (result.error === 'invalid_email') {
+        setConfirmAge(false);
+        setAdult(false);
+        setNotice('check your email address and try again.');
+      } else {
+        setNotice(failure);
+      }
+    } catch {
+      if (!controller.signal.aborted) setNotice(failure);
+    } finally {
+      if (pending.current === controller) {
+        pending.current = null;
+        setSending(false);
+      }
+    }
   };
+
+  if (submitted) {
+    return (
+      <div className="waitlist-form waitlist-heading">
+        <span className="waitlist-mark" aria-hidden="true">
+          <BrandMark />
+        </span>
+        <h2 ref={heading} id="join-title" tabIndex={-1}>
+          check your inbox.
+        </h2>
+        <p id="join-description">
+          if this is a new request, follow the link in your email to join the
+          waitlist. it’s valid for up to 24 hours.
+        </p>
+        <button type="button" className="primary-button" onClick={onDismiss}>
+          done
+        </button>
+      </div>
+    );
+  }
 
   return (
     <form
       className={`waitlist-form${confirmAge ? ' is-confirming-age' : ''}`}
       onSubmit={submitSignup}
-      onChange={() => setUnavailable(false)}
+      onChange={() => {
+        setNotice('');
+        setPreview(null);
+      }}
+      aria-busy={sending}
     >
+      {/* Keep the decoy mounted across both steps and outside the tab order. */}
+      <label hidden aria-hidden="true">
+        website
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+      </label>
       <header className="waitlist-heading">
         <span className="waitlist-mark" aria-hidden="true">
           <BrandMark />
@@ -126,6 +229,7 @@ function WaitlistPreview({
             type="checkbox"
             name="adult"
             checked={adult}
+            disabled={sending}
             onChange={(event) => setAdult(event.target.checked)}
             required
           />
@@ -138,7 +242,7 @@ function WaitlistPreview({
       <button
         type="submit"
         className="primary-button"
-        disabled={confirmAge && !adult}
+        disabled={sending || (confirmAge && !adult)}
         aria-describedby="waitlist-email-consent"
       >
         {confirmAge ? 'confirm' : 'join'}
@@ -147,10 +251,12 @@ function WaitlistPreview({
         <button
           type="button"
           className="waitlist-edit-email text-link"
+          disabled={sending}
           onClick={() => {
             setConfirmAge(false);
             setAdult(false);
-            setUnavailable(false);
+            setNotice('');
+            setPreview(null);
           }}
         >
           edit email
@@ -170,10 +276,20 @@ function WaitlistPreview({
         </a>
         .
       </p>
-      {unavailable && (
+      {notice && (
         <p className="waitlist-note" role="alert">
-          signups aren’t open yet. please check back soon.
+          {notice}
         </p>
+      )}
+      {import.meta.env.DEV && preview && (
+        <div className="waitlist-preview-links">
+          <a href={preview.confirm} target="_blank" rel="noreferrer">
+            confirm email
+          </a>
+          <a href={preview.unsubscribe} target="_blank" rel="noreferrer">
+            unsubscribe
+          </a>
+        </div>
       )}
     </form>
   );

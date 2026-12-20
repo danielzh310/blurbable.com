@@ -2,7 +2,7 @@
 export function ProviderReview() {
   return (
     <section aria-labelledby="provider-review-title">
-      <h2 id="provider-review-title">provider review · november 4, 2026</h2>
+      <h2 id="provider-review-title">provider review · december 20, 2026</h2>
       <p>
         reviewed source code, production dependencies, provider documentation,
         and public website behavior. account dashboards are not connected here;
@@ -38,6 +38,36 @@ export function ProviderReview() {
               <td>
                 account mfa, collaborators, integrations, log drains, analytics
                 settings, and actual log retention/access.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">supabase</th>
+              <td>
+                row-level security is enabled and both browser roles are
+                blocked. the local endpoint connected to the hosted table over
+                verified tls. signup, confirmation, duplicate handling,
+                concurrent limits, suppression and manual cleanup passed. hourly
+                cleanup ran successfully twice on december 20.
+              </td>
+              <td>
+                verify the deployed function’s connection, project access, log
+                retention and backups. keep monitoring scheduled runs.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">resend</th>
+              <td>
+                proposed for plain-text confirmation email. the server prepares
+                a message with signed links. retries were tested with simulated
+                responses only.
+              </td>
+              <td>
+                verify the sending domain, restrict the sending key, keep open
+                and click tracking off, check message retention and test
+                delivery to an inbox you control.{' '}
+                <a href="https://resend.com/docs/dashboard/domains/introduction">
+                  domain setup
+                </a>
               </td>
             </tr>
             <tr>
@@ -86,10 +116,9 @@ export function ProviderReview() {
       <p>
         react, lucide icons, source sans 3, and the sample photo are bundled
         locally. viewing them does not require requests to their upstream hosts.
-        production dependency audit: zero known advisories at review time. no
-        signup database, submission endpoint, payment processor, or marketing
-        delivery service is configured. brevo account closure was confirmed by
-        the owner; erasure of any earlier records is not independently verified.
+        no payment processor or marketing delivery service is configured. brevo
+        account closure was confirmed by the owner; erasure of any earlier
+        records is not independently verified.
       </p>
       <h2>handling an email request</h2>
       <ol>
@@ -102,8 +131,11 @@ export function ProviderReview() {
           necessary.
         </li>
         <li>
-          check relevant inbox records and any earlier signup records you can
-          access.
+          verify the requester controls the address. in a private terminal in
+          apps/landing, run <code>npm run waitlist:request</code>. enter the
+          verified address at the prompt. press enter to leave it unchanged. for
+          a removal request, type <code>REMOVE</code> to remove the signup and
+          stop beta emails. check inbox and provider records separately.
         </li>
         <li>
           explain the outcome within applicable deadlines. remove unneeded data,
@@ -113,9 +145,9 @@ export function ProviderReview() {
         </li>
       </ol>
       <p>
-        manual workflow still needs a practice run. no automatic mailbox
-        cleanup, server-side deletion, or email-submission rate limiting is
-        implemented.
+        the waitlist has server-side rate limits. contact drafts still use a
+        browser cooldown. practice the mailbox workflow and review the hourly
+        cleanup history before opening signups.
       </p>
     </section>
   );

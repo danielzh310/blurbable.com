@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/waitlist.ts": {
+      "includeFiles": "server/supabase-root-2021.crt"
+    }
+  },
   "redirects": [
     {
       "source": "/:path*",

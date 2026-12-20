@@ -4,22 +4,31 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
+    "test:waitlist": "node --experimental-strip-types --test tests/waitlist.test.mjs",
+    "waitlist:request": "node --experimental-strip-types --env-file=.env.local scripts/waitlist-request.mjs",
     "icons:build": "node scripts/build-icons.mjs",
     "format:web": "prettier --config ../web/.prettierrc.json --write \"../web/**/*.{html,css,js,json}\" \"scripts/*.{mjs,css}\"",
     "check:web": "prettier --config ../web/.prettierrc.json --check \"../web/**/*.{html,css,js,json}\" \"scripts/*.{mjs,css}\"",
     "demo:sync": "node scripts/sync-demo.mjs",
     "dev": "vite",
+    "dev:waitlist": "node --env-file=.env.local ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5184 --strictPort",
     "dev:mobile": "vite --host 0.0.0.0 --port 5174 --strictPort",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "ipaddr.js": "^2.5.0",
     "lucide-react": "1.66.0",
+    "pg": "^8.23.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4",
     "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.7.0",
