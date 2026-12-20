@@ -194,6 +194,7 @@ test('waitlist lifecycle', async (t) => {
     const { default: handler } = await vite.ssrLoadModule('/api/waitlist.ts');
     const live = 'https://www.blurbable.com';
     const preview = 'https://blurbable-test.vercel.app';
+    const branch = 'https://blurbable-git-waitlist-preview-test.vercel.app';
     const { closeDatabase } = await vite.ssrLoadModule(
       '/server/waitlist-db.ts',
     );
@@ -212,31 +213,49 @@ test('waitlist lifecycle', async (t) => {
       const result = await response.json();
       assert.equal(response.status, status, result.error);
       if (status === 202) assert.deepEqual(result, { status: 'pending' });
+      return result;
     };
     try {
       Object.assign(process.env, {
         VERCEL: '1',
         VERCEL_ENV: 'preview',
         VERCEL_URL: new URL(preview).host,
+        VERCEL_BRANCH_URL: new URL(branch).host,
         WAITLIST_MODE: 'verify',
         WAITLIST_TEST_RECIPIENT: 'owner@example.org',
       });
       const owner = signup('owner@example.org');
       const visitor = signup('visitor@example.com');
-      await client(preview, owner, 503);
+      assert.deepEqual(await client(preview, owner, 503), {
+        error: 'preview_unconfigured',
+      });
       delete process.env.WAITLIST_TEST_MODE;
-      await client(preview, visitor, 503);
-      await client(live, owner, 503);
       const initialCount = deliveries.length;
-      await client(preview, owner, 202);
+      const beforeAttempts = await count('rate_limits');
+      assert.deepEqual(await client(preview, visitor, 422), {
+        error: 'preview_recipient',
+      });
+      assert.deepEqual(await client(live, owner, 403), {
+        error: 'preview_origin',
+      });
+      await client('https://unrelated.vercel.app', owner, 403);
+      assert.equal(await count('rate_limits'), beforeAttempts);
+      assert.equal(deliveries.length, initialCount);
+      process.env.WAITLIST_TEST_RECIPIENT = '  owner@example.org\r\n';
+      await client(branch, signup('Owner@EXAMPLE.org'), 202);
       const testMail = JSON.parse(deliveries.at(-1).body);
       assert.deepEqual(testMail.to, ['owner@example.org']);
       assert.ok(testMail.text.includes(preview + '/#confirm/'));
+      const confirmPreview = action(testMail.text.split('\n\n')[1]);
+      await client('https://unrelated.vercel.app', confirmPreview, 403);
+      await client(preview, confirmPreview, 200);
+      await client(branch, confirmPreview, 410);
       process.env.WAITLIST_MODE = 'open';
       await client(preview, owner, 503);
       process.env.VERCEL_ENV = 'production';
       await client(live, visitor, 503);
       delete process.env.WAITLIST_TEST_RECIPIENT;
+      await client(branch, visitor, 503);
       await client(preview, visitor, 503);
       for (const key of [
         'POSTGRES_URL',
@@ -269,6 +288,7 @@ test('waitlist lifecycle', async (t) => {
         'VERCEL',
         'VERCEL_ENV',
         'VERCEL_URL',
+        'VERCEL_BRANCH_URL',
         'WAITLIST_MODE',
       ])
         delete process.env[name];

@@ -124,6 +124,18 @@ function SignupSteps({
           setSubmitted(true);
           setEmail('');
         }
+      } else if (result.error === 'preview_recipient') {
+        setConfirmAge(false);
+        setAdult(false);
+        setNotice('this preview only accepts the test email set in vercel.');
+      } else if (result.error === 'preview_origin') {
+        setNotice(
+          'open the latest preview from vercel deployments and try again.',
+        );
+      } else if (result.error === 'preview_unconfigured') {
+        setNotice(
+          'preview signup is missing a setting. check the preview variables in vercel.',
+        );
       } else if (result.error === 'delivery_unavailable') {
         setNotice('couldn’t deliver the confirmation. please try again.');
       } else if (response.status === 429) {
@@ -239,13 +251,18 @@ function SignupSteps({
           <span>i’m {siteDetails.minimumAge} or older.</span>
         </label>
       )}
+      {notice && !preview && (
+        <p className="waitlist-note" role="alert">
+          {notice}
+        </p>
+      )}
       <button
         type="submit"
         className="primary-button"
         disabled={sending || (confirmAge && !adult)}
         aria-describedby="waitlist-email-consent"
       >
-        {confirmAge ? 'confirm' : 'join'}
+        {sending ? 'sending…' : confirmAge ? 'confirm' : 'join'}
       </button>
       {confirmAge && (
         <button
@@ -276,8 +293,8 @@ function SignupSteps({
         </a>
         .
       </p>
-      {notice && (
-        <p className="waitlist-note" role="alert">
+      {notice && preview && (
+        <p className="waitlist-note" role="status">
           {notice}
         </p>
       )}

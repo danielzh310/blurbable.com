@@ -2,17 +2,28 @@
 // independently on every request, including the actual deployment origin.
 const publicOrigin = 'https://www.blurbable.com';
 
+function previewOrigin(host: string | undefined) {
+  if (!host || !/^[a-z0-9-]+\.vercel\.app$/i.test(host)) return null;
+  return 'https://' + host.toLowerCase();
+}
+
 export function deploymentOrigin() {
   if (process.env.VERCEL_ENV === 'production') return publicOrigin;
-  const host = process.env.VERCEL_URL;
-  if (
-    process.env.VERCEL_ENV === 'preview' &&
-    host &&
-    /^[a-z0-9-]+\.vercel\.app$/i.test(host)
-  ) {
-    return 'https://' + host;
-  }
+  if (process.env.VERCEL_ENV === 'preview')
+    return previewOrigin(process.env.VERCEL_URL);
   return null;
+}
+
+// Vercel's Visit button can open the branch alias instead of the build URL.
+// Accept only the two exact Vercel-provided hosts. Sign links for the build.
+export function acceptsOrigin(origin: string) {
+  const canonical = deploymentOrigin();
+  if (!canonical) return false;
+  return (
+    origin === canonical ||
+    (process.env.VERCEL_ENV === 'preview' &&
+      origin === previewOrigin(process.env.VERCEL_BRANCH_URL))
+  );
 }
 
 export function deploymentMode() {

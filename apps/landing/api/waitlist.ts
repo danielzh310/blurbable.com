@@ -3,7 +3,11 @@ import {
   savePendingSignup,
 } from '../server/waitlist-store.js';
 import { confirmationMail, sendConfirmation } from '../server/waitlist-mail.js';
-import { deploymentMode, deploymentOrigin } from '../server/waitlist-config.js';
+import {
+  acceptsOrigin,
+  deploymentMode,
+  deploymentOrigin,
+} from '../server/waitlist-config.js';
 
 // Same-origin Vercel Function. The browser can request beta emails only after
 // the visitor confirms the adult declaration in the second step.
@@ -89,7 +93,7 @@ async function handleWaitlist(request: Request): Promise<Response> {
       Object.keys(data).length !== 2
     )
       return reply(400, 'invalid_request');
-    if (!localTest && url.origin !== deploymentOrigin()) {
+    if (!localTest && !acceptsOrigin(url.origin)) {
       return reply(403, 'invalid_origin');
     }
     try {
@@ -122,14 +126,29 @@ async function handleWaitlist(request: Request): Promise<Response> {
   const preview =
     localTest && data.email.toLowerCase().endsWith('@example.com');
   const mode = localTest ? 'verify' : deploymentMode();
-  if (
-    mode === 'paused' ||
-    (!localTest && url.origin !== deploymentOrigin()) ||
-    (mode === 'verify' &&
-      !preview &&
-      data.email !== process.env.WAITLIST_TEST_RECIPIENT)
-  ) {
-    return reply(503, 'signup_paused');
+  const onPreview = process.env.VERCEL_ENV === 'preview';
+  const linkOrigin = localTest ? url.origin : deploymentOrigin();
+  if (mode === 'paused' || !linkOrigin) {
+    return reply(503, onPreview ? 'preview_unconfigured' : 'signup_paused');
+  }
+  if (!localTest && !acceptsOrigin(url.origin)) {
+    return onPreview
+      ? reply(403, 'preview_origin')
+      : reply(503, 'signup_paused');
+  }
+  let email = data.email;
+  if (mode === 'verify' && !preview) {
+    const inbox = process.env.WAITLIST_TEST_RECIPIENT?.trim();
+    if (!isEmail(inbox)) {
+      return reply(503, onPreview ? 'preview_unconfigured' : 'signup_paused');
+    }
+    if (email.toLowerCase() !== inbox.toLowerCase()) {
+      return onPreview
+        ? reply(422, 'preview_recipient')
+        : reply(503, 'signup_paused');
+    }
+    // Always send to the configured spelling of the one allowed address.
+    email = inbox;
   }
 
   // Silently discard automated submissions that filled the hidden field.
@@ -143,7 +162,7 @@ async function handleWaitlist(request: Request): Promise<Response> {
   }
 
   try {
-    const signup = await savePendingSignup(request, data.email);
+    const signup = await savePendingSignup(request, email);
     if (signup.retry_after > 0) {
       const response = reply(429, 'rate_limited');
       response.headers.set('Retry-After', String(signup.retry_after));
@@ -151,7 +170,7 @@ async function handleWaitlist(request: Request): Promise<Response> {
     }
     if (signup.signup_id && signup.challenge_id && signup.recipient) {
       const message = confirmationMail(
-        url.origin,
+        linkOrigin,
         signup.signup_id,
         signup.challenge_id,
       );
@@ -165,7 +184,11 @@ async function handleWaitlist(request: Request): Promise<Response> {
         );
       }
       try {
-        await sendConfirmation(signup.recipient, signup.challenge_id, message);
+        await sendConfirmation(
+          mode === 'verify' ? email : signup.recipient,
+          signup.challenge_id,
+          message,
+        );
       } catch {
         return reply(503, 'delivery_unavailable');
       }
