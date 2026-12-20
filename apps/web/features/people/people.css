@@ -1,0 +1,330 @@
+/* People/likes sheets and discoverable profile cards. */
+.people-viewer {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  display: flex;
+  align-items: flex-end;
+  padding-top: calc(var(--safe-top) + 48px);
+  background: var(--backdrop);
+  backdrop-filter: blur(8px);
+  outline: none;
+}
+.people-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  padding: 10px 20px calc(var(--safe-bottom) + 16px);
+  border-radius: 24px 24px 0 0;
+  background: var(--surface);
+  animation: arrive 0.22s ease;
+}
+.people-handle {
+  width: 32px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  margin: 0 auto 18px;
+  flex: none;
+}
+.people-sheet h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  outline: none;
+}
+.people-filters {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 18px 0 12px;
+  border-radius: 14px;
+  background: var(--paper);
+  flex: none;
+}
+.people-filters button {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.people-filters button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+}
+#people-list {
+  overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.people-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  padding: 8px 0;
+}
+.people-row .request-person {
+  gap: 8px;
+}
+.people-row .request-person strong {
+  font-size: 14px;
+}
+.people-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.people-name strong {
+  min-width: 0;
+  flex-shrink: 1;
+}
+.relationship-label {
+  font-size: 9px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.relationship-label:empty {
+  display: none;
+}
+.follow-button {
+  flex: none;
+  min-width: 80px;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-size: 12px;
+}
+.follow-button[data-follow-state='following'],
+.follow-button[data-follow-state='requested'] {
+  background: var(--paper);
+  color: var(--muted);
+}
+.request-card.is-accepted {
+  background: color-mix(in srgb, var(--paper) 65%, var(--surface));
+}
+.request-actions .follow-button {
+  width: auto;
+  min-width: 80px;
+}
+.profile-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.profile-actions button {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: 13px;
+  color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .profile-actions button:enabled:hover {
+    background: var(--badge);
+  }
+}
+.profile-actions button:enabled:active {
+  background: var(--avatar);
+}
+.profile-actions .profile-settings {
+  flex: 0 0 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.profile-settings svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#discover-people-toggle[aria-expanded='true'] {
+  background: var(--badge);
+  color: var(--green);
+}
+.discover-people {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s,
+    visibility 0.26s;
+}
+.discover-people.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+.discover-people-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.discover-people h2 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.suggested-people {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(128px, 42%);
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 0 0 18px;
+}
+.suggested-person {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 16px 10px 10px;
+  border-radius: 18px;
+  background: var(--paper);
+  text-align: center;
+}
+.suggested-profile-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+}
+.suggested-profile-open:focus-visible {
+  outline-offset: -3px;
+}
+.suggested-person .avatar {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 9px;
+  border-radius: 50%;
+  font-size: 18px;
+}
+.suggested-person strong {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.suggested-person small {
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.suggested-person .suggestion-context {
+  margin: 6px 0 10px;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.suggested-person .follow-button {
+  position: relative;
+  z-index: 2;
+  width: auto;
+  min-width: 64px;
+  min-height: 32px;
+  margin-top: auto;
+  padding: 6px 12px;
+  background: var(--surface);
+  color: var(--green);
+  border-radius: 999px;
+  font-size: 11px;
+}
+.suggested-person .follow-button[data-follow-state='following'],
+.suggested-person .follow-button[data-follow-state='requested'] {
+  color: var(--muted);
+  background: transparent;
+}
+#person-viewer {
+  z-index: 24;
+}
+.person-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  padding: 4px 0 12px;
+}
+.person-summary > .avatar {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 18px;
+  font-size: 20px;
+}
+.person-identity {
+  flex: 1;
+  min-width: 0;
+}
+#person-title {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+#person-handle {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+#person-meta {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+#person-posts {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1px 14px 4px;
+}
+#person-posts .blurb-card {
+  padding: 16px;
+  margin: 0 0 14px;
+}
+.person-post-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink);
+}
+.person-post-open .prose {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}

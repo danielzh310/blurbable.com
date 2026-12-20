@@ -1,0 +1,166 @@
+/* Blurbable © 2025–2026 Daniel Zhu. Subject to the repository LICENSE. */
+
+/* Header heart and unread count. */
+.activity-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+.activity-toggle svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.activity-badge {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: 0;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-size: 10px;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 600;
+}
+/* Center the printed digit, independent of the pill padding or digit count. */
+@supports (text-box: trim-both cap alphabetic) {
+  #activity-count {
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+/* Activity: request actions and unread/read contrast in both themes. */
+.activity-group {
+  margin-top: 24px;
+}
+.activity-group h2 {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.request-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  background: var(--paper);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.request-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.request-person .avatar {
+  flex: none;
+}
+.request-person > div {
+  min-width: 0;
+}
+.request-person strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+.request-person small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.request-person strong,
+.request-person small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.request-actions {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.request-actions button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 14px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.request-accept {
+  background: var(--button-bg);
+  color: var(--button-ink);
+}
+.request-dismiss {
+  background: transparent;
+  color: var(--muted);
+}
+.activity-like {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  text-align: left;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  transition:
+    background 0.35s ease,
+    color 0.35s ease;
+}
+.activity-like strong {
+  font-weight: 600;
+}
+.activity-like.is-seen {
+  background: color-mix(in srgb, var(--paper) 40%, var(--surface));
+  color: var(--muted);
+}
+.activity-like.is-seen strong {
+  font-weight: 500;
+}
+[data-theme='dark'] .activity-like {
+  background: var(--badge);
+}
+[data-theme='dark'] .activity-like.is-seen {
+  background: var(--paper);
+}
+.activity-like p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.activity-empty {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.profile-empty {
+  margin: 28px 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}

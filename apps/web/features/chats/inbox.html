@@ -1,0 +1,23 @@
+<!-- Chats: header button here; inbox rows and composer in chats.js, layout in chats.css. -->
+<section class="view" id="friends" aria-label="chats">
+  <div class="chat-heading">
+    <h1 id="friends-title" tabindex="-1">chats</h1>
+    <button class="chat-new-button" id="new-chat" type="button">
+      <svg data-icon="square-pen" aria-hidden="true"></svg>
+      <span>new blurb</span>
+    </button>
+  </div>
+  <div id="chat-content"></div>
+  <template id="chat-thread-pending">
+    <div class="chat-thread chat-thread-pending" role="status">
+      <span class="sr-only">loading messages…</span>
+      <div class="pending-turn" aria-hidden="true">
+        <span class="loading-avatar"></span><span class="loading-bar"></span>
+      </div>
+      <div class="pending-turn mine" aria-hidden="true">
+        <span class="loading-avatar"></span><span class="loading-bar"></span>
+      </div>
+    </div>
+  </template>
+  <p id="chat-status" class="sr-only" role="status"></p>
+</section>

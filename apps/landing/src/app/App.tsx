@@ -10,12 +10,13 @@
 */
 
 import { useEffect, useRef, useState } from 'react';
-import { Header, Tab } from './components/Header';
-import { AppDemo } from './components/AppDemo';
-import { JoinDialog } from './components/JoinDialog';
-import { LegalPage, legalTabs, type LegalTab } from './components/LegalPages';
-import { SiteFooter } from './components/SiteFooter';
-import { LaunchChecklist } from './components/LaunchChecklist';
+import { Header, Tab } from './shell/Header';
+import { HomePage } from './features/home/HomePage';
+import { UpdatesPage } from './features/updates/UpdatesPage';
+import { JoinDialog } from './features/signup/JoinDialog';
+import { LegalPage, legalTabs, type LegalTab } from './features/legal/LegalPages';
+import { SiteFooter } from './shell/SiteFooter';
+import { LaunchChecklist } from './features/checklist/LaunchChecklist';
 
 type Page = Exclude<Tab, 'join'>;
 function currentPage(): Page {
@@ -96,20 +97,6 @@ export default function App() {
     }
   }, [visibleTab]);
 
-  // Newest-first list (reverse chronological: most recent at top)
-  const updates = [
-    {
-      date: 'july 2026',
-      title: 'building in public',
-      body: "we're currently in development, creating a space that prioritizes authentic human connection over metrics and engagement.",
-    },
-    {
-      date: 'coming soon',
-      title: 'early access launch',
-      body: 'beta signup is on hold while we get things ready. try the demo in the meantime.',
-    },
-  ];
-
   return (
     <div className="site-shell">
       <a
@@ -139,57 +126,9 @@ export default function App() {
           key={visibleTab}
           className={`page-panel ${leaving ? 'page-leaving' : 'page-entering'}`}
         >
-          {visibleTab === 'home' && (
-            <div className="home-layout">
-              <div className="w-full">
-                <div className="hero-grid">
-                  {/* Hero */}
-                  <div className="w-full min-w-0">
-                    <div className="hero-copy">
-                      <h1 className="hero-title reveal-first">
-                        <span>your thoughts,</span>
-                        <span>unfiltered</span>
-                      </h1>
+          {visibleTab === 'home' && <HomePage onJoin={() => navigate('join')} />}
 
-                      <p className="hero-description reveal-second">
-                        share everyday moments with your people.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => navigate('join')}
-                        className="primary-button hero-cta reveal-third"
-                        aria-haspopup="dialog"
-                        aria-controls="join-dialog"
-                      >
-                        join the beta
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Interactive app preview */}
-                  <div className="preview-stage w-full min-w-0 reveal-third">
-                    <div className="w-full">
-                      <AppDemo onJoin={() => navigate('join')} />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {visibleTab === 'updates' && (
-            <section className="text-page updates-page">
-              <h1 className="page-title">updates</h1>
-
-              {updates.map((u) => (
-                <article key={u.title} className="update-entry">
-                  <p className="text-sm text-gray-500">{u.date}</p>
-                  <h2 className="update-title">{u.title}</h2>
-                  <p className="mt-2 text-gray-600 leading-relaxed">{u.body}</p>
-                </article>
-              ))}
-            </section>
-          )}
+          {visibleTab === 'updates' && <UpdatesPage />}
 
           {legalTabs.includes(visibleTab as LegalTab) && (
             <LegalPage page={visibleTab as LegalTab} />

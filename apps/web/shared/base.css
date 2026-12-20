@@ -1,0 +1,426 @@
+/* Blurbable © 2025–2026 Daniel Zhu. Subject to the repository LICENSE. */
+
+/* Theme tokens. theme.js switches data-theme; change palette values here. */
+:root {
+  color-scheme: light;
+  --green: #0a4b39;
+  --paper: #f3f9f7;
+  --page: #f3f9f7;
+  --surface: #fff;
+  --own: #fcfdfc;
+  --ink: #173d32;
+  --muted: #5d7168;
+  --line: #dbe6df;
+  --bubble-line: #cbdcd2;
+  --prose: #274337;
+  --avatar: #e4efe8;
+  --badge: #edf4f0;
+  --placeholder: #60756c;
+  --scroll: #a8bbb0;
+  --nav: #ffffffed;
+  --button-bg: #0a4b39;
+  --button-ink: #fff;
+  --phone-shadow: #0a4b390c;
+  --card-shadow: #0a4b3908;
+  --backdrop: #173d3240;
+  /* Shared motion and depth; keep the original light/dark palette. */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --control-shadow: 0 2px 8px var(--card-shadow);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --green: #94d2b4;
+  --paper: #192f27;
+  --page: #0b1712;
+  --surface: #10221b;
+  --own: #254137;
+  --ink: #e8f1ec;
+  --muted: #a7bcb0;
+  --line: #304b3e;
+  --bubble-line: #3c5b4a;
+  --prose: #dce9e1;
+  --avatar: #294439;
+  --badge: #304e40;
+  --placeholder: #97afa0;
+  --scroll: #607c6c;
+  --nav: #10221bed;
+  --button-bg: #95d3b5;
+  --button-ink: #10251c;
+  --phone-shadow: #00000030;
+  --card-shadow: #00000020;
+  --backdrop: #00000070;
+}
+/* Base elements and shared controls. Feature rules below refine these defaults. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 14px;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  text-transform: lowercase;
+}
+button {
+  cursor: pointer;
+}
+button,
+a,
+input,
+textarea {
+  touch-action: manipulation;
+}
+button {
+  color: inherit;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+a {
+  color: var(--green);
+}
+[hidden] {
+  display: none !important;
+}
+/* Local workbench and explanatory notes. Landing overrides live in demo-embed.css. */
+.workbench {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 424px;
+  gap: 80px;
+  align-items: start;
+}
+.eyebrow {
+  text-transform: lowercase;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  color: var(--muted);
+}
+.notes {
+  max-width: 380px;
+}
+.notes h1 {
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin: 16px 0;
+}
+.notes p {
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 15px;
+}
+.notes small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.preview-settings {
+  margin-top: 28px;
+}
+.demo-tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.demo-tools button {
+  background: var(--surface);
+  border: 0;
+  padding: 10px 15px;
+  border-radius: 999px;
+  min-height: 44px;
+  font-size: 12px;
+}
+.phone {
+  background: var(--surface);
+  min-height: 800px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px var(--phone-shadow);
+  position: relative;
+}
+.topbar {
+  padding: 24px 24px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  color: var(--green);
+}
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--avatar);
+  display: grid;
+  place-items: center;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+}
+.avatar > span {
+  transform: translateY(-1px);
+}
+.view {
+  padding: 28px 24px 24px;
+  min-height: 654px;
+  animation: arrive 0.24s var(--ease-settle);
+}
+.view h1 {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+  margin: 6px 0 10px;
+  font-weight: 600;
+}
+.sub {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 13px;
+  margin-top: 0;
+}
+.window {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 14px;
+  padding: 15px;
+  margin: 22px 0 28px;
+}
+.window strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.dot {
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.window p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 7px 0 12px;
+}
+.primary {
+  background: var(--button-bg);
+  color: var(--button-ink);
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 16px;
+  min-height: 44px;
+  font-weight: 500;
+  font-size: 13px;
+  transition:
+    background-color var(--feedback-time) ease-out,
+    opacity var(--feedback-time) ease-out;
+  box-shadow: var(--control-shadow);
+}
+
+.full {
+  width: 100%;
+}
+.hour {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 18px 0 12px;
+}
+.blurb-card {
+  margin-bottom: 18px;
+  padding: 24px;
+  background: var(--paper);
+  border: 1px solid #0a4b3908;
+  border-radius: 28px 28px 28px 10px;
+  box-shadow: 0 5px 16px var(--card-shadow);
+}
+.byline {
+  font-size: 14px;
+  color: var(--green);
+}
+.byline strong {
+  font-weight: 600;
+}
+.handle {
+  color: var(--muted);
+  font-size: 11px;
+}
+.prose {
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--prose);
+  margin: 10px 0 0;
+}
+.end {
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  padding: 12px 0 22px;
+}
+.end:before {
+  content: '✳';
+  display: block;
+  color: var(--green);
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+.bottom-nav {
+  position: sticky;
+  bottom: 0;
+  background: var(--nav);
+  backdrop-filter: blur(12px);
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+}
+.bottom-nav button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  padding: 6px 8px;
+  border-radius: 22px;
+  min-height: 52px;
+  font-size: 11px;
+  line-height: 14px;
+  transition:
+    color var(--feedback-time) ease-out,
+    background-color var(--feedback-time) ease-out;
+}
+.bottom-nav button[aria-current='page'] {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.bottom-nav svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 22px 0 8px;
+}
+input,
+textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 13px;
+  color: var(--ink);
+}
+textarea {
+  resize: vertical;
+  min-height: 190px;
+  font-family: inherit;
+  font-size: 18px;
+  line-height: 1.65;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--placeholder);
+}
+.optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+.compose-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 0 22px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.compose-footer button {
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  min-height: 44px;
+}
+.status {
+  min-height: 24px;
+  margin: 12px 0;
+  color: var(--green);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.profile-mark {
+  font-family: inherit;
+  font-size: 28px;
+  line-height: 1;
+  background: var(--paper);
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 0 22px;
+}
+.profile-mark > span {
+  transform: translateY(-2px);
+}
+.profile-bio {
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1.6;
+  margin: 20px 0;
+  color: var(--muted);
+}
+.privacy {
+  font-size: 11px;
+  color: var(--muted);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

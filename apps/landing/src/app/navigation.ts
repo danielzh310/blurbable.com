@@ -1,4 +1,4 @@
-import type { LegalTab } from './components/LegalPages';
+import type { LegalTab } from './features/legal/LegalPages';
 
 /** Keep the footer and mobile navigation pointed at the same policy pages. */
 export const policyLinks = [

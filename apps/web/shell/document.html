@@ -1,0 +1,241 @@
+<!doctype html>
+<!-- Blurbable © 2025–2026 Daniel Zhu. Subject to the repository LICENSE. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>blurbable — first app sketch</title>
+    <!-- Apply the theme before styles paint to avoid a light/dark flash. -->
+    <script src="./shell/theme.js"></script>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./features/chats/chats.css" />
+    <link rel="stylesheet" href="./shell/loading.css" />
+    <link rel="stylesheet" href="./preview/device-frame.css" />
+  </head>
+  <body>
+    <!-- Feature markup is assembled here by the landing demo sync script. -->
+    <div class="workbench">
+      <!-- Local development notes; hidden in the landing-page demo. -->
+      <aside class="notes">
+        <div class="eyebrow">blurbable / local preview</div>
+        <h1>a little of your day.</h1>
+        <p>
+          little blurbs, here for a day. a photo if you feel like it. yours stay
+          in your private journal.
+        </p>
+        <div class="preview-settings">
+          <div class="demo-tools">
+            <button
+              id="next-slot"
+              type="button"
+              aria-label="give the demo a fresh posting moment"
+            >
+              fresh moment
+            </button>
+          </div>
+        </div>
+      </aside>
+      <!-- Phone shell. shell/navigation.js and shell/viewport.js set data-view and data-keyboard on this element. -->
+      <div class="device-preview">
+        <div class="device-frame" data-device="iphone">
+          <div class="phone device-screen">
+            <!-- Visible only during real app startup; theme.js owns the failure timeout. -->
+            <div class="demo-boot" role="status">
+              <span class="sr-only boot-message">opening blurbable…</span>
+              <div class="loading-shell" aria-hidden="true">
+                <div class="loading-row">
+                  <span class="loading-avatar"></span>
+                  <span class="loading-bar"></span>
+                </div>
+                <div class="loading-chats">
+                  <div class="loading-row">
+                    <span class="loading-avatar"></span>
+                    <span class="loading-bar"></span>
+                  </div>
+                  <div class="loading-row">
+                    <span class="loading-avatar"></span>
+                    <span class="loading-bar"></span>
+                  </div>
+                  <div class="loading-row">
+                    <span class="loading-avatar"></span>
+                    <span class="loading-bar"></span>
+                  </div>
+                </div>
+                <div class="loading-tabs">
+                  <span class="loading-bar"></span>
+                  <span class="loading-bar"></span>
+                  <span class="loading-bar"></span>
+                </div>
+              </div>
+              <div class="boot-error">
+                <p>the demo couldn’t open.</p>
+                <a href="./index.html">try again</a>
+              </div>
+            </div>
+            <noscript>
+              <p class="demo-noscript">turn on javascript to try this demo.</p>
+            </noscript>
+            <div class="phone-system" aria-hidden="true">
+              <span class="system-time">9:41</span>
+              <span class="system-island"></span>
+              <span class="system-indicators">
+                <svg
+                  width="18"
+                  height="13"
+                  viewBox="0 0 18 13"
+                  focusable="false"
+                >
+                  <rect x="0" y="9" width="3" height="4" rx=".7" />
+                  <rect x="5" y="6" width="3" height="7" rx=".7" />
+                  <rect x="10" y="3" width="3" height="10" rx=".7" />
+                  <rect x="15" width="3" height="13" rx=".7" />
+                </svg>
+                <svg
+                  width="17"
+                  height="13"
+                  viewBox="0 0 20 15"
+                  focusable="false"
+                >
+                  <path
+                    d="M1 4a14 14 0 0 1 18 0M4 7.5a9.3 9.3 0 0 1 12 0M7.3 11a4.2 4.2 0 0 1 5.4 0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="10" cy="14" r="1" />
+                </svg>
+                <svg
+                  width="27"
+                  height="13"
+                  viewBox="0 0 27 13"
+                  focusable="false"
+                >
+                  <rect
+                    x=".5"
+                    y=".5"
+                    width="23"
+                    height="12"
+                    rx="3"
+                    fill="none"
+                    stroke="currentColor"
+                    opacity=".5"
+                  />
+                  <rect x="2.5" y="2.5" width="17" height="8" rx="1.2" />
+                  <path d="M25 4v5c2-1 2-4 0-5" opacity=".5" />
+                </svg>
+              </span>
+            </div>
+            <div class="system-home" aria-hidden="true"></div>
+            <!-- Header actions change by view; setView() controls the matching CSS. -->
+            <header class="topbar">
+              <button
+                id="journal-write"
+                class="quiet-button"
+                type="button"
+                aria-label="write a blurb"
+                aria-controls="write"
+              >
+                <svg data-icon="plus" aria-hidden="true"></svg>
+              </button>
+              <span class="brand">blurbable</span>
+              <span id="journal-username">@jamie</span>
+              <div class="top-actions">
+                <button
+                  class="quiet-button activity-toggle"
+                  id="activity-toggle"
+                  type="button"
+                  aria-label="activity"
+                  aria-controls="activity"
+                  aria-expanded="false"
+                >
+                  <svg data-icon="heart" aria-hidden="true"></svg>
+                  <span
+                    class="activity-badge"
+                    id="activity-badge"
+                    aria-hidden="true"
+                    hidden
+                  >
+                    <span id="activity-count"></span>
+                  </span>
+                </button>
+                <button
+                  class="quiet-button profile-shortcut"
+                  id="open-profile"
+                  type="button"
+                  aria-label="your profile"
+                  aria-controls="journal"
+                >
+                  <span class="avatar" aria-hidden="true"><span>j</span></span>
+                </button>
+                <button
+                  class="quiet-button profile-settings"
+                  id="open-settings"
+                  type="button"
+                  aria-label="profile settings"
+                  title="settings"
+                >
+                  <svg data-icon="settings" aria-hidden="true"></svg>
+                </button>
+              </div>
+            </header>
+            <main>
+              <!-- include features/chats/inbox.html -->
+              <!-- include features/explore/explore.html -->
+              <!-- include features/write/composer.html -->
+              <!-- include features/journal/journal.html -->
+              <!-- include features/journal/archive.html -->
+              <!-- include features/journal/edit-profile.html -->
+              <!-- include features/settings/settings.html -->
+              <!-- include features/activity/activity.html -->
+            </main>
+            <!-- data-view buttons are wired to setView() in shell/navigation.js. -->
+            <nav class="bottom-nav" aria-label="app navigation">
+              <button data-view="friends" aria-current="page">
+                <svg data-icon="users-round" aria-hidden="true"></svg>
+                <span>chats</span>
+              </button>
+              <button data-view="explore">
+                <svg data-icon="compass" aria-hidden="true"></svg>
+                <span>explore</span>
+              </button>
+              <button data-view="journal">
+                <svg data-icon="notebook-text" aria-hidden="true"></svg>
+                <span>journal</span>
+              </button>
+            </nav>
+            <!-- include features/reactions/likes.html -->
+            <!-- include features/people/profile.html -->
+            <!-- include features/people/friends-list.html -->
+            <!-- include features/replies/thread.html -->
+            <!-- include features/photos/viewer.html -->
+          </div>
+        </div>
+        <div class="device-switch" role="group" aria-label="preview device">
+          <button
+            type="button"
+            data-preview-device="iphone"
+            aria-pressed="true"
+          >
+            iphone
+          </button>
+          <button
+            type="button"
+            data-preview-device="android"
+            aria-pressed="false"
+          >
+            android
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Wire controls after all view containers exist. -->
+    <script src="./shared/icons.js"></script>
+    <script type="module" src="./app.js"></script>
+    <script src="./preview/device-frame.js"></script>
+    <script src="./preview/keyboard.js"></script>
+  </body>
+</html>

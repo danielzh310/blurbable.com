@@ -1,0 +1,260 @@
+import { useState } from 'react';
+import { siteDetails } from '../../siteDetails';
+import { ContactForm } from './ContactForm';
+import { CreditsPage } from './CreditsPage';
+
+export const legalTabs = [
+  'privacy',
+  'terms',
+  'refunds',
+  'cookies',
+  'contact',
+  'accessibility',
+  'credits',
+] as const;
+export type LegalTab = (typeof legalTabs)[number];
+
+const titles: Record<LegalTab, string> = {
+  privacy: 'privacy policy',
+  terms: 'terms of service',
+  refunds: 'refund policy',
+  cookies: 'cookies & storage',
+  contact: 'contact & data requests',
+  accessibility: 'accessibility',
+  credits: 'licenses & credits',
+};
+
+/** Notices for the current website demo. A future signup service needs a new review. */
+export function LegalPage({ page }: { page: LegalTab }) {
+  const [reset, setReset] = useState(false);
+
+  if (page === 'credits') return <CreditsPage />;
+
+  return (
+    <article className="text-page legal-page">
+      <h1 className="page-title">{titles[page]}</h1>
+      <p className="small-copy">updated: {siteDetails.policyDate}</p>
+      {import.meta.env.DEV && <p className="small-copy">local preview</p>}
+
+      {page === 'privacy' && (
+        <>
+          <h2>about this demo</h2>
+          <p>
+            blurbable is an independently run project. this notice covers our
+            website and interactive demo. signups are paused, and the demo has
+            no real social accounts or payments. contact us at{' '}
+            <a href={'mailto:' + siteDetails.contactEmail}>
+              {siteDetails.contactEmail}
+            </a>
+            .
+          </p>
+
+          <h2>what stays on your device</h2>
+          <p>
+            demo profiles, posts, and activity are fictional. text, profile
+            edits, and photos you add stay in browser memory and reset when the
+            demo reloads. the demo does not upload them. your chosen theme can
+            stay in browser storage until you clear it. please avoid entering
+            sensitive information or other people’s personal details.
+          </p>
+
+          <h2>hosting and providers</h2>
+          <p>
+            vercel hosts the site and processes connection information such as
+            your ip address, approximate location derived from it, browser
+            details, requested pages, and request times to deliver, maintain,
+            and protect the service. the current demo includes no advertising
+            trackers, analytics scripts, or external signup embeds.
+          </p>
+          <p>
+            google provides our gmail contact inbox. these providers may process
+            information outside your country. their handling of service data,
+            including logs and backups, follows their applicable terms and
+            retention practices. read{' '}
+            <a href="https://vercel.com/legal/privacy-notice">
+              vercel’s privacy notice
+            </a>{' '}
+            and{' '}
+            <a href="https://policies.google.com/privacy">
+              google’s privacy policy
+            </a>
+            .
+          </p>
+
+          <h2>when you email us</h2>
+          <p>
+            the contact form prepares an editable draft in your email app. this
+            website does not send or persist that message. if you send it, our
+            gmail inbox receives your address, message, and any attachments you
+            choose to include. we use correspondence to answer questions and
+            handle requests, not to subscribe you to marketing. please do not
+            send passwords or identity documents.
+          </p>
+
+          <h2>retention and your choices</h2>
+          <p>
+            we keep support correspondence only as needed to resolve the
+            request, handle necessary follow-up, or meet a legal obligation. we
+            do not sell personal information or use it for targeted advertising.
+            we may disclose information when legally required or necessary to
+            protect rights and security.
+          </p>
+          <p>
+            depending on applicable law, you may request access, a copy,
+            correction, deletion, objection to processing, withdrawal of
+            consent, or an appeal of a response. email the address above. we
+            will respond within applicable deadlines and explain any necessary
+            verification or reason a request cannot be fulfilled. you may also
+            contact your relevant privacy regulator. to clear the demo and its
+            theme, visit <a href="#contact">contact &amp; data requests</a>.
+          </p>
+          <p>
+            if you joined an earlier waitlist, use the same contact address for
+            deletion requests or questions about that signup.
+          </p>
+
+          <h2>age and changes</h2>
+          <p>
+            this project is intended for adults aged {siteDetails.minimumAge}{' '}
+            and older. we do not knowingly collect personal information from
+            children under 13. contact us if you believe a child has sent us
+            personal data so we can investigate and take appropriate action. we
+            will update this notice before introducing signup or materially
+            different data uses.
+          </p>
+        </>
+      )}
+
+      {page === 'terms' && (
+        <>
+          <h2>trying blurbable</h2>
+          <p>
+            blurbable is a free, experimental website demo intended for adults
+            aged {siteDetails.minimumAge} and older. its profiles, posts,
+            counts, and activity are fictional. signups are paused. the demo
+            takes no payments, requires no card, and starts no subscription.
+          </p>
+          <h2>using the demo</h2>
+          <p>
+            you may explore the controls and create temporary demo content. do
+            not attack the service, misuse personal information, or infringe
+            others’ rights. content resets when the demo reloads; do not use it
+            to store anything important. features and availability may change,
+            and no launch date or beta access is guaranteed.
+          </p>
+          <h2>your content and our work</h2>
+          <p>
+            you retain your rights to content you create. the demo does not
+            publish it to other users. blurbable’s original code, branding, and
+            design remain protected under the repository license. reuse requires
+            written permission and credit where that license requires it; credit
+            alone is not permission. third-party materials retain their own
+            licenses, listed in <a href="#credits">credits</a>.
+          </p>
+          <h2>privacy and questions</h2>
+          <p>
+            see our <a href="#privacy">privacy policy</a> for data handling and{' '}
+            <a href="#contact">contact us</a> with questions. these terms do not
+            exclude rights or liabilities that applicable law does not allow us
+            to exclude. we will update this page when these terms change.
+          </p>
+        </>
+      )}
+
+      {page === 'refunds' && (
+        <p>
+          this demo is free. we collect no payments and create no subscriptions,
+          so there is no demo payment to refund. any future paid offer will have
+          its own pricing and refund terms before purchase. your statutory
+          rights are unaffected.
+        </p>
+      )}
+
+      {page === 'cookies' && (
+        <>
+          <h2>what this site stores</h2>
+          <p>
+            the current demo sets no advertising or analytics cookies. it uses
+            local storage for the theme you choose, under the key
+            “blurbable-theme,” until you clear it. demo posts, edits, and
+            selected photos stay in temporary browser memory until the demo
+            reloads.
+          </p>
+          <h2>your choices</h2>
+          <p>
+            clear site storage in your browser or use the reset on our{' '}
+            <a href="#contact">contact page</a>. the landing page also removes
+            an obsolete signup preference when browser storage is available.
+            opening an external link or email app is subject to that service’s
+            own storage practices. we will review consent requirements before
+            adding optional tracking or new integrations.
+          </p>
+        </>
+      )}
+
+      {page === 'contact' && (
+        <>
+          <p>
+            blurbable is an independently run demo project. for questions,
+            accessibility feedback, or personal-data requests, email{' '}
+            <a href={'mailto:' + siteDetails.contactEmail}>
+              {siteDetails.contactEmail}
+            </a>
+            .
+          </p>
+          <ContactForm />
+          <h2>personal-data requests</h2>
+          <p>
+            tell us what you need: access, correction, deletion, withdrawal, or
+            an appeal. where possible, write from the email address your request
+            concerns. do not send passwords or identity documents. any
+            additional verification should be proportionate to your request.
+            opening a draft does not send a request; send the email from your
+            email app.
+          </p>
+          <h2>clear this device’s demo</h2>
+          <p>
+            reloading the demo clears its temporary content. this button also
+            removes its saved theme. it does not delete emails or earlier
+            waitlist records; request those separately by email.
+          </p>
+          <button
+            className="secondary-button"
+            onClick={() => {
+              try {
+                localStorage.removeItem('blurbable-theme');
+              } catch {}
+              window.dispatchEvent(new Event('blurbable-reset-demo'));
+              setReset(true);
+            }}
+          >
+            reset local demo and theme
+          </button>
+          {reset && (
+            <p role="status">
+              the embedded demo and saved theme have been reset. reload any
+              separately opened demo tabs too.
+            </p>
+          )}
+        </>
+      )}
+
+      {page === 'accessibility' && (
+        <>
+          <p>
+            use tab and shift+tab to move between controls, enter or space to
+            activate buttons, and escape to dismiss menus and supported
+            overlays. the
+            site respects reduced-motion settings and includes visible keyboard
+            focus and labeled controls.
+          </p>
+          <p>
+            accessibility is ongoing work. real-device screen-reader testing
+            remains to be completed. if something prevents you from using the
+            site, <a href="#contact">let us know</a>.
+          </p>
+        </>
+      )}
+    </article>
+  );
+}

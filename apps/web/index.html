@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Generated from shell/document.html and features/. Edit those sources. -->
 <!-- Blurbable © 2025–2026 Daniel Zhu. Subject to the repository LICENSE. -->
 <html lang="en">
   <head>
@@ -9,17 +10,14 @@
     />
     <title>blurbable — first app sketch</title>
     <!-- Apply the theme before styles paint to avoid a light/dark flash. -->
-    <script src="./theme.js"></script>
+    <script src="./shell/theme.js"></script>
     <link rel="stylesheet" href="./styles.css" />
-    <link rel="stylesheet" href="./loading.css" />
-    <link rel="stylesheet" href="./device-frame.css" />
+    <link rel="stylesheet" href="./features/chats/chats.css" />
+    <link rel="stylesheet" href="./shell/loading.css" />
+    <link rel="stylesheet" href="./preview/device-frame.css" />
   </head>
   <body>
-    <!--
-      Source map: styles.css owns appearance; theme.js owns theme selection;
-      app.js owns sample data, renderers, interactions, and view navigation.
-      The landing page publishes a separate copy via npm run demo:sync.
-    -->
+    <!-- Feature markup is assembled here by the landing demo sync script. -->
     <div class="workbench">
       <!-- Local development notes; hidden in the landing-page demo. -->
       <aside class="notes">
@@ -41,7 +39,7 @@
           </div>
         </div>
       </aside>
-      <!-- Phone shell. app.js sets data-view and data-keyboard on this element. -->
+      <!-- Phone shell. shell/navigation.js and shell/viewport.js set data-view and data-keyboard on this element. -->
       <div class="device-preview">
         <div class="device-frame" data-device="iphone">
           <div class="phone device-screen">
@@ -53,16 +51,19 @@
                   <span class="loading-avatar"></span>
                   <span class="loading-bar"></span>
                 </div>
-                <div class="loading-deck">
-                  <div class="loading-edge"></div>
-                  <div class="loading-bubble">
-                    <span class="loading-bar"></span>
-                    <span class="loading-bar"></span>
-                    <span class="loading-bar"></span>
+                <div class="loading-chats">
+                  <div class="loading-row">
+                    <span class="loading-avatar"></span>
                     <span class="loading-bar"></span>
                   </div>
-                  <span class="loading-bar loading-meta"></span>
-                  <div class="loading-edge"></div>
+                  <div class="loading-row">
+                    <span class="loading-avatar"></span>
+                    <span class="loading-bar"></span>
+                  </div>
+                  <div class="loading-row">
+                    <span class="loading-avatar"></span>
+                    <span class="loading-bar"></span>
+                  </div>
                 </div>
                 <div class="loading-tabs">
                   <span class="loading-bar"></span>
@@ -158,7 +159,9 @@
                     id="activity-badge"
                     aria-hidden="true"
                     hidden
-                  ></span>
+                  >
+                    <span id="activity-count"></span>
+                  </span>
                 </button>
                 <button
                   class="quiet-button profile-shortcut"
@@ -181,77 +184,82 @@
               </div>
             </header>
             <main>
-              <!-- Friends rolodex. renderFeed() creates cards; paintDeck() positions them. -->
-              <section
-                class="view"
-                id="friends"
-                aria-labelledby="friends-title"
-              >
-                <div class="feed-heading">
-                  <h1 id="friends-title" tabindex="-1">your people.</h1>
-                  <button class="primary" id="write-cta">write a blurb</button>
+              <!-- Chats: header button here; inbox rows and composer in chats.js, layout in chats.css. -->
+              <section class="view" id="friends" aria-label="chats">
+                <div class="chat-heading">
+                  <h1 id="friends-title" tabindex="-1">chats</h1>
+                  <button class="chat-new-button" id="new-chat" type="button">
+                    <svg data-icon="square-pen" aria-hidden="true"></svg>
+                    <span>new blurb</span>
+                  </button>
                 </div>
-                <p class="feed-window" id="feed-window-title"></p>
-                <div class="deck-shell">
-                  <div
-                    id="feed-posts"
-                    tabindex="0"
-                    role="region"
-                    aria-roledescription="carousel"
-                    aria-label="Friends' blurbs. Swipe vertically or use the up and down arrow keys."
-                  ></div>
-                </div>
-                <div class="deck-footer">
-                  <p id="deck-hint" class="sr-only"></p>
-                  <div
-                    id="deck-pace"
-                    class="deck-pace"
-                    role="status"
-                    aria-label="a three-second pause after three blurbs"
-                    hidden
-                  >
-                    <svg viewBox="0 0 20 20" aria-hidden="true">
-                      <circle class="meter-track" cx="10" cy="10" r="8" />
-                      <circle
-                        id="deck-pace-ring"
-                        class="meter-progress"
-                        cx="10"
-                        cy="10"
-                        r="8"
-                        pathLength="1"
-                      />
-                    </svg>
-                    <span>a little pause</span>
+                <div id="chat-content"></div>
+                <template id="chat-thread-pending">
+                  <div class="chat-thread chat-thread-pending" role="status">
+                    <span class="sr-only">loading messages…</span>
+                    <div class="pending-turn" aria-hidden="true">
+                      <span class="loading-avatar"></span><span class="loading-bar"></span>
+                    </div>
+                    <div class="pending-turn mine" aria-hidden="true">
+                      <span class="loading-avatar"></span><span class="loading-bar"></span>
+                    </div>
                   </div>
-                  <span
-                    id="deck-position"
-                    role="status"
-                    aria-live="polite"
-                    aria-atomic="true"
-                  ></span>
-                </div>
+                </template>
+                <p id="chat-status" class="sr-only" role="status"></p>
               </section>
-              <!-- Explore grid. renderExplore() filters and appends public sample blurbs. -->
-              <section
-                class="view"
-                id="explore"
-                aria-labelledby="explore-title"
-                hidden
-              >
-                <h1 id="explore-title" class="sr-only" tabindex="-1">
-                  explore
-                </h1>
+              <!-- Explore grid. renderExplore() filters and appends blurbs shared by friends. -->
+              <section class="view" id="explore" aria-labelledby="explore-title" hidden>
+                <h1 id="explore-title" class="sr-only" tabindex="-1">explore</h1>
                 <p id="explore-results" class="sr-only" role="status"></p>
-                <div id="explore-scroll">
+                <div id="explore-gate" class="explore-gate">
+                  <div id="explore-glimpse" aria-hidden="true" inert></div>
+                  <div id="explore-invitation" class="explore-invitation">
+                    <svg data-icon="square-pen" aria-hidden="true"></svg>
+                    <h2>a thought from you.</h2>
+                    <p>share a blurb with friends to open explore for four hours.</p>
+                    <button
+                      type="button"
+                      id="explore-write"
+                      class="primary"
+                      aria-controls="explore-check-in"
+                      aria-expanded="false"
+                    >
+                      check in
+                    </button>
+                  </div>
+                  <form id="explore-check-in" aria-labelledby="check-in-title" hidden>
+                    <div class="check-in-heading">
+                      <label id="check-in-title" for="check-in-thought">a thought for friends</label>
+                      <span id="check-in-count" aria-label="characters remaining">140</span>
+                    </div>
+                    <textarea
+                      id="check-in-thought"
+                      rows="2"
+                      maxlength="140"
+                      placeholder="what's on your mind?"
+                      required
+                    ></textarea>
+                    <div class="check-in-actions">
+                      <button type="button" id="check-in-cancel" class="quiet-button">
+                        cancel
+                      </button>
+                      <button type="submit" id="check-in-share" class="primary" disabled>
+                        share
+                      </button>
+                    </div>
+                    <p id="check-in-status" role="status"></p>
+                  </form>
+                </div>
+                <div id="explore-scroll" hidden>
                   <label class="discover-search" for="explore-search">
                     <svg data-icon="search" aria-hidden="true"></svg>
                     <span class="sr-only">
-                      search public blurbs by name or username
+                      search blurbs from friends by name or username
                     </span>
                     <input
                       id="explore-search"
                       type="search"
-                      placeholder="name or @username"
+                      placeholder="search friends by name"
                       autocomplete="off"
                       autocapitalize="off"
                       spellcheck="false"
@@ -262,12 +270,7 @@
                 </div>
               </section>
               <!-- Compose. updateComposer() controls audience, posting limits, and send state. -->
-              <section
-                class="view"
-                id="write"
-                aria-labelledby="write-title"
-                hidden
-              >
+              <section class="view" id="write" aria-labelledby="write-title" hidden>
                 <header class="write-header">
                   <h1 id="write-title" tabindex="-1">what's the blurb?</h1>
                   <p class="write-window" id="write-window-title"></p>
@@ -296,9 +299,7 @@
                             pathLength="1"
                           />
                         </svg>
-                        <span id="characters-remaining" aria-hidden="true">
-                          140
-                        </span>
+                        <span id="characters-remaining" aria-hidden="true">140</span>
                       </div>
                     </div>
                     <span id="character-status" class="sr-only">
@@ -335,11 +336,7 @@
                   </div>
                   <div class="note-meta">
                     <div class="audience-picker" id="audience-picker">
-                      <input
-                        id="entry-audience"
-                        type="hidden"
-                        value="friends"
-                      />
+                      <input id="entry-audience" type="hidden" value="friends" />
                       <button
                         class="audience-toggle"
                         id="audience-toggle"
@@ -369,7 +366,7 @@
                         >
                           <span>
                             <strong>for friends</strong>
-                            <small>public &middot; shared with friends</small>
+                            <small>visible to your friends</small>
                           </span>
                           <svg data-icon="check" aria-hidden="true"></svg>
                         </button>
@@ -399,11 +396,7 @@
                       @ tag friends
                     </button>
                   </div>
-                  <div
-                    class="draft-tags"
-                    id="draft-tags"
-                    aria-label="tagged friends"
-                  ></div>
+                  <div class="draft-tags" id="draft-tags" aria-label="tagged friends"></div>
                   <div class="tag-picker" id="tag-picker" hidden>
                     <label for="tag-search">find a friend</label>
                     <input
@@ -416,8 +409,7 @@
                     />
                     <div id="tag-options" aria-label="friends to tag"></div>
                     <p id="tag-note">
-                      only friends who also follow you. tap a name to add or
-                      remove.
+                      only friends who also follow you. tap a name to add or remove.
                     </p>
                   </div>
                   <div class="note-actions">
@@ -444,18 +436,11 @@
                   </span>
                   <h2 id="sent-title" tabindex="-1">out there.</h2>
                   <p id="sent-copy">shared with your friends.</p>
-                  <button type="button" id="back-to-friends">
-                    back to friends
-                  </button>
+                  <button type="button" id="back-to-friends">view in explore</button>
                 </div>
               </section>
               <!-- Your profile. renderJournal() and selectJournalTab() choose its collection. -->
-              <section
-                class="view"
-                id="journal"
-                aria-labelledby="journal-title"
-                hidden
-              >
+              <section class="view" id="journal" aria-labelledby="journal-title" hidden>
                 <header class="journal-intro">
                   <div class="journal-heading">
                     <div class="profile-mark" aria-hidden="true">
@@ -466,9 +451,7 @@
                       <span class="handle" id="profile-handle">@jamie</span>
                     </div>
                     <dl class="profile-stats">
-                      <div
-                        title="all your blurbs, including private and archived"
-                      >
+                      <div title="all your blurbs, including private and archived">
                         <dt>blurbs</dt>
                         <dd id="profile-blurbs">0</dd>
                       </div>
@@ -484,9 +467,7 @@
                             aria-controls="people-viewer"
                           >
                             <span id="profile-friends">0</span>
-                            <span class="friends-label" aria-hidden="true">
-                              friends
-                            </span>
+                            <span class="friends-label" aria-hidden="true">friends</span>
                           </button>
                         </dd>
                       </div>
@@ -496,12 +477,8 @@
                     Usually reading something. Sometimes finishing it.
                   </p>
                   <div class="profile-actions">
-                    <button id="edit-profile" type="button">
-                      edit profile
-                    </button>
-                    <button id="view-archive" type="button">
-                      view archive
-                    </button>
+                    <button id="edit-profile" type="button">edit profile</button>
+                    <button id="view-archive" type="button">view archive</button>
                     <button
                       class="profile-settings"
                       id="discover-people-toggle"
@@ -532,11 +509,7 @@
                   </div>
                 </section>
                 <p id="discovery-status" class="sr-only" role="status"></p>
-                <div
-                  class="journal-tabs"
-                  role="tablist"
-                  aria-label="journal posts"
-                >
+                <div class="journal-tabs" role="tablist" aria-label="journal posts">
                   <button
                     id="journal-feed-tab"
                     type="button"
@@ -613,21 +586,14 @@
                 <p id="profile-pin-status" class="sr-only" role="status"></p>
               </section>
               <!-- Archive. Retains your own past blurbs after they leave the live feed. -->
-              <section
-                class="view"
-                id="archive"
-                aria-labelledby="archive-title"
-                hidden
-              >
+              <section class="view" id="archive" aria-labelledby="archive-title" hidden>
                 <header class="profile-subheader">
                   <h1 id="archive-title" tabindex="-1">your archive</h1>
-                  <button class="profile-back" id="archive-back" type="button">
-                    back
-                  </button>
+                  <button class="profile-back" id="archive-back" type="button">back</button>
                 </header>
                 <p class="sub">
-                  older moments. only you can open this archive. pinned blurbs
-                  also stay on your profile.
+                  older moments. only you can open this archive. pinned blurbs also stay on
+                  your profile.
                 </p>
                 <div id="archive-posts"></div>
                 <p id="archive-pin-status" class="sr-only" role="status"></p>
@@ -641,11 +607,7 @@
               >
                 <header class="profile-subheader">
                   <h1 id="profile-edit-title" tabindex="-1">edit profile</h1>
-                  <button
-                    class="profile-back"
-                    id="profile-cancel"
-                    type="button"
-                  >
+                  <button class="profile-back" id="profile-cancel" type="button">
                     cancel
                   </button>
                 </header>
@@ -689,19 +651,11 @@
                 </form>
               </section>
               <!-- Settings. Theme is interactive; planned settings remain placeholders. -->
-              <section
-                class="view"
-                id="settings"
-                aria-labelledby="settings-title"
-                hidden
-              >
+              <section class="view" id="settings" aria-labelledby="settings-title" hidden>
                 <header class="profile-subheader">
                   <h1 id="settings-title" tabindex="-1">settings</h1>
                 </header>
-                <section
-                  class="settings-group"
-                  aria-labelledby="settings-app-title"
-                >
+                <section class="settings-group" aria-labelledby="settings-app-title">
                   <h2 id="settings-app-title">your app</h2>
                   <div class="settings-list">
                     <div class="settings-row">
@@ -715,16 +669,8 @@
                         type="button"
                         aria-label="switch to dark mode"
                       >
-                        <svg
-                          data-icon="moon"
-                          class="theme-moon"
-                          aria-hidden="true"
-                        ></svg>
-                        <svg
-                          data-icon="sun"
-                          class="theme-sun"
-                          aria-hidden="true"
-                        ></svg>
+                        <svg data-icon="moon" class="theme-moon" aria-hidden="true"></svg>
+                        <svg data-icon="sun" class="theme-sun" aria-hidden="true"></svg>
                       </button>
                     </div>
                     <button class="settings-row" type="button" disabled>
@@ -737,10 +683,7 @@
                     </button>
                   </div>
                 </section>
-                <section
-                  class="settings-group"
-                  aria-labelledby="settings-privacy-title"
-                >
+                <section class="settings-group" aria-labelledby="settings-privacy-title">
                   <h2 id="settings-privacy-title">privacy &amp; friends</h2>
                   <div class="settings-list">
                     <button class="settings-row" type="button" disabled>
@@ -753,17 +696,10 @@
                     </button>
                   </div>
                 </section>
-                <section
-                  class="settings-group"
-                  aria-labelledby="settings-account-title"
-                >
+                <section class="settings-group" aria-labelledby="settings-account-title">
                   <h2 id="settings-account-title">account &amp; help</h2>
                   <div class="settings-list">
-                    <button
-                      class="settings-row"
-                      id="settings-edit-profile"
-                      type="button"
-                    >
+                    <button class="settings-row" id="settings-edit-profile" type="button">
                       <strong>edit profile</strong>
                       <svg
                         data-icon="chevron-right"
@@ -780,10 +716,7 @@
                     </a>
                   </div>
                 </section>
-                <section
-                  class="settings-group"
-                  aria-labelledby="settings-data-title"
-                >
+                <section class="settings-group" aria-labelledby="settings-data-title">
                   <h2 id="settings-data-title">privacy &amp; storage</h2>
                   <nav class="demo-policy-links" aria-label="website policies">
                     <a href="/#privacy" target="_top">privacy</a>
@@ -791,30 +724,18 @@
                     <a href="/#cookies" target="_top">cookies &amp; choices</a>
                     <a href="/#credits" target="_top">credits</a>
                   </nav>
-                  <button
-                    id="reset-local-demo"
-                    class="settings-row"
-                    type="button"
-                  >
+                  <button id="reset-local-demo" class="settings-row" type="button">
                     clear local data
                   </button>
                 </section>
               </section>
               <!-- Activity. renderActivity() displays requests and read/unread notifications. -->
-              <section
-                class="view"
-                id="activity"
-                aria-labelledby="activity-title"
-                hidden
-              >
+              <section class="view" id="activity" aria-labelledby="activity-title" hidden>
                 <header class="profile-subheader">
                   <h1 id="activity-title" tabindex="-1">activity</h1>
                 </header>
                 <p id="activity-status" class="sr-only" role="status"></p>
-                <section
-                  class="activity-group"
-                  aria-labelledby="requests-title"
-                >
+                <section class="activity-group" aria-labelledby="requests-title">
                   <h2 id="requests-title">friend requests</h2>
                   <div id="request-list"></div>
                 </section>
@@ -824,11 +745,11 @@
                 </section>
               </section>
             </main>
-            <!-- data-view buttons are wired to setView() in app.js. -->
+            <!-- data-view buttons are wired to setView() in shell/navigation.js. -->
             <nav class="bottom-nav" aria-label="app navigation">
               <button data-view="friends" aria-current="page">
                 <svg data-icon="users-round" aria-hidden="true"></svg>
-                <span>friends</span>
+                <span>chats</span>
               </button>
               <button data-view="explore">
                 <svg data-icon="compass" aria-hidden="true"></svg>
@@ -894,11 +815,7 @@
               <section class="people-sheet">
                 <div class="people-handle" aria-hidden="true"></div>
                 <div class="person-summary">
-                  <span
-                    id="person-avatar"
-                    class="avatar"
-                    aria-hidden="true"
-                  ></span>
+                  <span id="person-avatar" class="avatar" aria-hidden="true"></span>
                   <div class="person-identity">
                     <h2 id="person-title" tabindex="-1"></h2>
                     <span id="person-handle"></span>
@@ -930,30 +847,14 @@
               <section class="people-sheet">
                 <div class="people-handle" aria-hidden="true"></div>
                 <h2 id="people-title" tabindex="-1">friends</h2>
-                <div
-                  class="people-filters"
-                  role="group"
-                  aria-label="show people"
-                >
-                  <button
-                    type="button"
-                    data-people-filter="all"
-                    aria-pressed="true"
-                  >
+                <div class="people-filters" role="group" aria-label="show people">
+                  <button type="button" data-people-filter="all" aria-pressed="true">
                     all
                   </button>
-                  <button
-                    type="button"
-                    data-people-filter="following"
-                    aria-pressed="false"
-                  >
+                  <button type="button" data-people-filter="following" aria-pressed="false">
                     following
                   </button>
-                  <button
-                    type="button"
-                    data-people-filter="followers"
-                    aria-pressed="false"
-                  >
+                  <button type="button" data-people-filter="followers" aria-pressed="false">
                     follows you
                   </button>
                 </div>
@@ -998,16 +899,8 @@
                   </section>
                 </div>
                 <form id="reply-form" class="reply-composer" novalidate>
-                  <div
-                    class="reply-emojis"
-                    role="group"
-                    aria-label="add an emoji"
-                  >
-                    <button
-                      type="button"
-                      data-reply-emoji="❤️"
-                      aria-label="add a heart"
-                    >
+                  <div class="reply-emojis" role="group" aria-label="add an emoji">
+                    <button type="button" data-reply-emoji="❤️" aria-label="add a heart">
                       ❤️
                     </button>
                     <button
@@ -1031,18 +924,10 @@
                     >
                       🙌
                     </button>
-                    <button
-                      type="button"
-                      data-reply-emoji="✨"
-                      aria-label="add sparkles"
-                    >
+                    <button type="button" data-reply-emoji="✨" aria-label="add sparkles">
                       ✨
                     </button>
-                    <button
-                      type="button"
-                      data-reply-emoji="🔥"
-                      aria-label="add fire"
-                    >
+                    <button type="button" data-reply-emoji="🔥" aria-label="add fire">
                       🔥
                     </button>
                   </div>
@@ -1069,11 +954,7 @@
                       </button>
                       <div id="reply-target" class="reply-target" hidden>
                         <span id="reply-target-name" class="sr-only"></span>
-                        <button
-                          id="cancel-reply"
-                          type="button"
-                          aria-label="cancel reply"
-                        >
+                        <button id="cancel-reply" type="button" aria-label="cancel reply">
                           <svg data-icon="x" aria-hidden="true"></svg>
                         </button>
                       </div>
@@ -1100,27 +981,19 @@
                   <span id="viewer-username"></span>
                 </header>
                 <img id="viewer-image" alt="photo attached to this blurb" />
-                <div
-                  id="photo-load-status"
-                  class="photo-load-status"
-                  role="status"
-                  hidden
-                >
+                <div id="photo-load-status" class="photo-load-status" role="status" hidden>
                   <div class="photo-loading-shape" aria-hidden="true">
                     <span class="loading-avatar"></span>
                     <span class="loading-bar"></span>
                   </div>
-                  <span id="photo-load-message" class="sr-only">
-                    loading photo…
-                  </span>
+                  <span id="photo-load-message" class="sr-only">loading photo…</span>
                 </div>
                 <div id="viewer-reaction"></div>
                 <div id="viewer-blurb" class="blurb-card">
                   <p id="viewer-caption"></p>
                 </div>
                 <p id="viewer-help" class="sr-only">
-                  tap the photo again, tap outside the panel, or press escape to
-                  close.
+                  tap the photo again, tap outside the panel, or press escape to close.
                 </p>
                 <button
                   id="close-photo"
@@ -1152,8 +1025,9 @@
       </div>
     </div>
     <!-- Wire controls after all view containers exist. -->
-    <script src="./icons.js"></script>
-    <script src="./app.js"></script>
-    <script src="./device-frame.js"></script>
+    <script src="./shared/icons.js"></script>
+    <script type="module" src="./app.js"></script>
+    <script src="./preview/device-frame.js"></script>
+    <script src="./preview/keyboard.js"></script>
   </body>
 </html>

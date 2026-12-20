@@ -1,0 +1,227 @@
+/* Blurbable © 2025–2026 Daniel Zhu. Subject to the repository LICENSE. */
+
+/* Phone shell, system chrome, and view-dependent header controls. */
+/* Desktop simulates a 402 x 874 phone, including space for system controls. */
+html,
+body {
+  min-height: 100%;
+  text-transform: lowercase;
+}
+.eyebrow,
+input::placeholder,
+textarea::placeholder {
+  text-transform: lowercase;
+}
+.workbench {
+  min-height: 100dvh;
+  padding-block: 24px;
+  align-items: center;
+}
+.notes {
+  position: static;
+}
+.phone {
+  --safe-top: 59px;
+  --safe-bottom: 34px;
+  --safe-left: 0px;
+  --safe-right: 0px;
+  --frame-height: 874px;
+  width: 402px;
+  height: var(--frame-height);
+  min-height: 0;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.phone-system {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--safe-top);
+  z-index: 40;
+  color: var(--muted);
+  pointer-events: none;
+  user-select: none;
+}
+.system-time {
+  position: absolute;
+  top: 20px;
+  left: 30px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  font-variant-numeric: tabular-nums;
+}
+.system-island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 35px;
+  border-radius: 999px;
+  background: var(--line);
+}
+.system-indicators {
+  position: absolute;
+  top: 23px;
+  right: 26px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 14px;
+}
+.system-indicators svg {
+  display: block;
+  flex: none;
+  fill: currentColor;
+}
+.system-home {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 134px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--muted);
+  opacity: 0.5;
+  z-index: 40;
+  pointer-events: none;
+}
+.topbar {
+  flex: none;
+  padding: calc(var(--safe-top) + 8px) 20px 8px;
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+#journal-username {
+  display: none;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+#journal-write {
+  display: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  color: var(--ink);
+}
+#journal-write svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.phone[data-view='journal'] .topbar {
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr) 94px;
+  align-items: center;
+}
+.phone[data-view='journal'] #journal-write {
+  display: grid;
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+}
+.phone[data-view='journal'] .top-actions {
+  grid-column: 3;
+  grid-row: 1;
+}
+.topbar #open-settings {
+  display: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  color: var(--ink);
+}
+.phone[data-view='journal'] .topbar :is(.brand, #open-profile) {
+  display: none;
+}
+.phone[data-view='journal'] #journal-username {
+  display: block;
+  grid-column: 2;
+  grid-row: 1;
+  text-align: center;
+}
+.phone[data-view='journal'] .topbar #open-settings {
+  display: grid;
+}
+.profile-shortcut {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  color: var(--ink);
+}
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 44px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle:hover {
+    background: var(--paper);
+  }
+}
+.theme-toggle svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.theme-sun {
+  display: none;
+}
+[data-theme='dark'] .theme-sun {
+  display: block;
+}
+[data-theme='dark'] .theme-moon {
+  display: none;
+}
+.quiet-button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  border-radius: 12px;
+}
+main {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  margin-left: var(--safe-left);
+  margin-right: var(--safe-right);
+}
+.view {
+  padding: 24px 20px;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#friends {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 16px 18px 8px;
+  animation: none;
+}

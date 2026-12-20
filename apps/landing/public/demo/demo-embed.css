@@ -1,4 +1,3 @@
-/* Generated from apps/web by npm run demo:sync. Edit the source, not this copy. */
 /* The landing preview owns the frame; preserve the app's phone safe areas. */
 html,
 body {

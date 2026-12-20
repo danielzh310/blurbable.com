@@ -1,0 +1,52 @@
+<!-- Edit profile. The profile-form submit handler updates local identity. -->
+<section
+  class="view"
+  id="profile-edit"
+  aria-labelledby="profile-edit-title"
+  hidden
+>
+  <header class="profile-subheader">
+    <h1 id="profile-edit-title" tabindex="-1">edit profile</h1>
+    <button class="profile-back" id="profile-cancel" type="button">
+      cancel
+    </button>
+  </header>
+  <form id="profile-form" novalidate>
+    <div class="profile-field">
+      <label for="profile-name-input">name</label>
+      <input
+        id="profile-name-input"
+        maxlength="50"
+        autocomplete="name"
+        aria-describedby="profile-status"
+        required
+      />
+    </div>
+    <div class="profile-field">
+      <label for="profile-username-input">
+        username · your unique identifier
+      </label>
+      <input
+        id="profile-username-input"
+        maxlength="24"
+        autocomplete="username"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-describedby="profile-status"
+        required
+      />
+    </div>
+    <div class="profile-field">
+      <label for="profile-bio-input">a little about you</label>
+      <textarea
+        id="profile-bio-input"
+        maxlength="160"
+        aria-describedby="profile-status"
+      ></textarea>
+    </div>
+    <p id="profile-status" role="status"></p>
+    <button class="primary full" id="profile-save" type="submit">
+      save changes
+    </button>
+  </form>
+</section>

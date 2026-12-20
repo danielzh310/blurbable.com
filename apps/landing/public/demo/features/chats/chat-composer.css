@@ -1,0 +1,72 @@
+/* Keep feedback inside the capsule. The field and button retain their hit areas. */
+.chat-compose {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  margin: 4px 2px 6px;
+  padding: 2px;
+  border: 2px solid var(--line);
+  transition: border-color var(--feedback-time) ease-out;
+  border-radius: 999px;
+  background: var(--paper);
+}
+.chat-compose:focus-within {
+  border-color: var(--green);
+}
+.chat-compose input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0 0 14px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+}
+.chat-compose input:focus-visible {
+  outline: none; /* The capsule carries the field's focus indicator. */
+}
+.chat-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--button-ink);
+}
+.chat-send svg {
+  pointer-events: none;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--button-bg);
+}
+.chat-send:focus-visible {
+  outline-offset: -3px;
+}
+.chat-send:disabled {
+  opacity: 1;
+  color: var(--muted);
+}
+.chat-send:disabled svg {
+  background: var(--avatar);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chat-compose:hover:not(:focus-within) {
+    border-color: var(--muted);
+  }
+  .chat-send:enabled:hover svg {
+    background: color-mix(in srgb, var(--button-bg) 88%, var(--button-ink));
+  }
+}
+.chat-send:enabled:active svg {
+  opacity: 0.8;
+}

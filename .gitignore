@@ -6,6 +6,11 @@ build
 **/build
 .vercel
 
+# Database and service credentials stay local or in Vercel settings.
+.env
+.env.*
+!.env.example
+
 # Local planning notes; visual app prototypes belong in apps/web.
 /docs/
 

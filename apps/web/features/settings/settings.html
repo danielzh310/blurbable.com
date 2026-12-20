@@ -1,0 +1,79 @@
+<!-- Settings. Theme is interactive; planned settings remain placeholders. -->
+<section class="view" id="settings" aria-labelledby="settings-title" hidden>
+  <header class="profile-subheader">
+    <h1 id="settings-title" tabindex="-1">settings</h1>
+  </header>
+  <section class="settings-group" aria-labelledby="settings-app-title">
+    <h2 id="settings-app-title">your app</h2>
+    <div class="settings-list">
+      <div class="settings-row">
+        <div>
+          <strong>appearance</strong>
+          <small id="theme-state">light mode</small>
+        </div>
+        <button
+          class="quiet-button theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label="switch to dark mode"
+        >
+          <svg data-icon="moon" class="theme-moon" aria-hidden="true"></svg>
+          <svg data-icon="sun" class="theme-sun" aria-hidden="true"></svg>
+        </button>
+      </div>
+      <button class="settings-row" type="button" disabled>
+        <strong>notifications</strong>
+        <span class="settings-planned">planned</span>
+      </button>
+      <button class="settings-row" type="button" disabled>
+        <strong>accessibility</strong>
+        <span class="settings-planned">planned</span>
+      </button>
+    </div>
+  </section>
+  <section class="settings-group" aria-labelledby="settings-privacy-title">
+    <h2 id="settings-privacy-title">privacy &amp; friends</h2>
+    <div class="settings-list">
+      <button class="settings-row" type="button" disabled>
+        <strong>who can find you</strong>
+        <span class="settings-planned">planned</span>
+      </button>
+      <button class="settings-row" type="button" disabled>
+        <strong>muted &amp; blocked accounts</strong>
+        <span class="settings-planned">planned</span>
+      </button>
+    </div>
+  </section>
+  <section class="settings-group" aria-labelledby="settings-account-title">
+    <h2 id="settings-account-title">account &amp; help</h2>
+    <div class="settings-list">
+      <button class="settings-row" id="settings-edit-profile" type="button">
+        <strong>edit profile</strong>
+        <svg
+          data-icon="chevron-right"
+          class="settings-chevron"
+          aria-hidden="true"
+        ></svg>
+      </button>
+      <button class="settings-row" type="button" disabled>
+        <strong>account &amp; security</strong>
+        <span class="settings-planned">planned</span>
+      </button>
+      <a class="settings-row" href="/#contact" target="_top">
+        <strong>contact &amp; data requests</strong>
+      </a>
+    </div>
+  </section>
+  <section class="settings-group" aria-labelledby="settings-data-title">
+    <h2 id="settings-data-title">privacy &amp; storage</h2>
+    <nav class="demo-policy-links" aria-label="website policies">
+      <a href="/#privacy" target="_top">privacy</a>
+      <a href="/#terms" target="_top">terms</a>
+      <a href="/#cookies" target="_top">cookies &amp; choices</a>
+      <a href="/#credits" target="_top">credits</a>
+    </nav>
+    <button id="reset-local-demo" class="settings-row" type="button">
+      clear local data
+    </button>
+  </section>
+</section>

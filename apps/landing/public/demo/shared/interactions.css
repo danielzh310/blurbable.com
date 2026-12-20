@@ -1,0 +1,40 @@
+/* Shared control states. Feature-specific surfaces and controls keep their own styles. */
+:root {
+  --feedback-time: 140ms;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+
+/* Pointer feedback never changes a control's size or its position. */
+@media (hover: hover) and (pointer: fine) {
+  .primary:enabled:hover {
+    background-color: color-mix(in srgb, var(--button-bg) 90%, var(--button-ink));
+  }
+  .bottom-nav button:not([aria-current='page']):hover,
+  .topbar .quiet-button:enabled:hover {
+    background-color: var(--paper);
+    color: var(--green);
+  }
+}
+.primary:enabled:active {
+  opacity: .83;
+}
+.bottom-nav button:active,
+.topbar .quiet-button:enabled:active {
+  background-color: var(--avatar);
+}
+
+/* Reduce Motion preserves the color and focus changes at their final values. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

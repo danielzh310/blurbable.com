@@ -1,0 +1,146 @@
+<!-- Your profile. renderJournal() and selectJournalTab() choose its collection. -->
+<section class="view" id="journal" aria-labelledby="journal-title" hidden>
+  <header class="journal-intro">
+    <div class="journal-heading">
+      <div class="profile-mark" aria-hidden="true">
+        <span id="profile-initial">j</span>
+      </div>
+      <div class="profile-identity">
+        <h1 id="journal-title" tabindex="-1">jamie</h1>
+        <span class="handle" id="profile-handle">@jamie</span>
+      </div>
+      <dl class="profile-stats">
+        <div title="all your blurbs, including private and archived">
+          <dt>blurbs</dt>
+          <dd id="profile-blurbs">0</dd>
+        </div>
+        <div>
+          <dt class="sr-only">friends</dt>
+          <dd>
+            <button
+              class="friends-stat"
+              id="open-people"
+              type="button"
+              aria-label="view friends"
+              aria-haspopup="dialog"
+              aria-controls="people-viewer"
+            >
+              <span id="profile-friends">0</span>
+              <span class="friends-label" aria-hidden="true">friends</span>
+            </button>
+          </dd>
+        </div>
+      </dl>
+    </div>
+    <p class="profile-bio" id="profile-bio">
+      Usually reading something. Sometimes finishing it.
+    </p>
+    <div class="profile-actions">
+      <button id="edit-profile" type="button">edit profile</button>
+      <button id="view-archive" type="button">view archive</button>
+      <button
+        class="profile-settings"
+        id="discover-people-toggle"
+        type="button"
+        aria-label="discover people"
+        aria-expanded="false"
+        aria-controls="discover-people"
+      >
+        <svg data-icon="user-round-plus" aria-hidden="true"></svg>
+      </button>
+    </div>
+  </header>
+  <section
+    id="discover-people"
+    class="discover-people"
+    aria-label="suggested profiles"
+    aria-hidden="true"
+    inert
+  >
+    <div class="discover-people-inner">
+      <h2>people to know</h2>
+      <div
+        id="suggested-people"
+        class="suggested-people"
+        role="list"
+        aria-label="profiles to discover"
+      ></div>
+    </div>
+  </section>
+  <p id="discovery-status" class="sr-only" role="status"></p>
+  <div class="journal-tabs" role="tablist" aria-label="journal posts">
+    <button
+      id="journal-feed-tab"
+      type="button"
+      role="tab"
+      aria-selected="true"
+      aria-controls="journal-posts"
+      data-journal-tab="feed"
+    >
+      feed
+    </button>
+    <button
+      id="journal-liked-tab"
+      type="button"
+      role="tab"
+      aria-selected="false"
+      aria-controls="journal-liked-posts"
+      tabindex="-1"
+      data-journal-tab="liked"
+    >
+      liked
+    </button>
+    <button
+      id="journal-tagged-tab"
+      type="button"
+      role="tab"
+      aria-selected="false"
+      aria-controls="journal-tagged-posts"
+      tabindex="-1"
+      data-journal-tab="tagged"
+    >
+      tagged
+    </button>
+    <button
+      id="journal-private-tab"
+      type="button"
+      role="tab"
+      aria-selected="false"
+      aria-controls="journal-private-posts"
+      tabindex="-1"
+      data-journal-tab="private"
+    >
+      private
+    </button>
+  </div>
+  <div class="journal-panels">
+    <div
+      id="journal-posts"
+      role="tabpanel"
+      aria-labelledby="journal-feed-tab"
+      tabindex="0"
+    ></div>
+    <div
+      id="journal-liked-posts"
+      role="tabpanel"
+      aria-labelledby="journal-liked-tab"
+      tabindex="0"
+      hidden
+    ></div>
+    <div
+      id="journal-tagged-posts"
+      role="tabpanel"
+      aria-labelledby="journal-tagged-tab"
+      tabindex="0"
+      hidden
+    ></div>
+    <div
+      id="journal-private-posts"
+      role="tabpanel"
+      aria-labelledby="journal-private-tab"
+      tabindex="0"
+      hidden
+    ></div>
+  </div>
+  <p id="profile-pin-status" class="sr-only" role="status"></p>
+</section>

@@ -1,0 +1,514 @@
+/* Inbox header: title and the new blurb button from index.html. */
+.chat-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.chat-heading h1,
+.chat-detail h1,
+.chat-event-form h1 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+.chat-back,
+.chat-parent {
+  color: var(--green);
+}
+.chat-new-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--avatar);
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.chat-new-button span {
+  line-height: 1;
+}
+.chat-new-button svg {
+  width: 17px;
+  height: 17px;
+}
+.chat-new-button:active {
+  opacity: 0.78;
+}
+
+/* Page stack: chats.js animates these surfaces during navigation. */
+#chat-content {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  flex: 1;
+  min-height: 0;
+}
+.chat-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+.chat-page[inert] {
+  pointer-events: none;
+}
+.chat-list,
+.chat-event-form,
+.chat-thread {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Inbox rows: avatar, name and timestamp, then message preview. */
+.chat-list {
+  padding-block: 16px 8px;
+}
+.chat-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  text-align: start;
+  min-height: 48px;
+  padding: 11px 7px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink);
+}
+/* Fade a wash behind the content without shifting the avatar, text or event branch. */
+.chat-row::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2px 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, var(--avatar), var(--paper) 72%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .chat-row:enabled:hover::before {
+    opacity: .85;
+  }
+  .chat-back:hover {
+    background-color: var(--paper);
+  }
+  .chat-new-button:hover,
+  .chat-action:hover,
+  .chat-parent:hover {
+    background-color: var(--badge);
+  }
+}
+.chat-back,
+.chat-new-button,
+.chat-action,
+.chat-parent {
+  transition: background-color var(--feedback-time) ease-out;
+}
+.chat-row:enabled:active::before,
+.chat-row:focus-visible::before {
+  opacity: 1;
+}
+.chat-row:focus-visible {
+  outline-offset: -2px;
+}
+.chat-mark {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 15px 15px 15px 5px;
+  background: var(--avatar);
+  color: var(--green);
+  font-weight: 600;
+}
+.chat-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.chat-row-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.chat-row-title strong {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Unread status occupies the avatar corner so names and times keep their alignment. */
+.chat-unread-count {
+  position: absolute;
+  inset: -3px -4px auto auto;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 4px;
+  border-radius: 99px;
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.chat-row.is-unread .chat-preview {
+  color: var(--ink);
+}
+.chat-row.is-unread strong {
+  font-weight: 650;
+}
+.chat-row-title time {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.chat-preview {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+.chat-detail small,
+.chat-detail p {
+  color: var(--muted);
+}
+.chat-row svg,
+.chat-back svg {
+  width: 15px;
+  height: 15px;
+}
+.chat-section + .chat-section {
+  margin-top: 22px;
+}
+.chat-section h2 {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.chat-mark svg {
+  width: 20px;
+  height: 20px;
+}
+.chat-row[data-kind='direct'] .chat-mark {
+  border-radius: 50%;
+}
+.chat-initial {
+  font-size: 18px;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+@supports (text-box: trim-both ex alphabetic) {
+  .chat-initial {
+    text-box: trim-both ex alphabetic;
+    transform: none;
+  }
+}
+.chat-branches {
+  margin-inline-start: 26px;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--line);
+}
+.chat-row[data-kind='event'] .chat-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+/* Open conversation: header, messages, and send field. */
+.chat-detail {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+  padding-bottom: 8px;
+  max-height: 45%;
+  overflow: auto;
+  flex: none;
+}
+.chat-detail p,
+.chat-bubble p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.chat-detail p,
+.chat-detail small,
+.chat-back {
+  font-size: 13px;
+}
+.chat-action,
+.chat-parent,
+.chat-back {
+  border: 0;
+  min-height: 44px;
+  background: transparent;
+  padding: 4px;
+}
+.chat-action,
+.chat-parent {
+  border-radius: 14px;
+  padding-inline: 12px;
+  background: var(--paper);
+}
+.chat-action {
+  color: var(--green);
+  font-weight: 600;
+}
+.chat-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.chat-back svg {
+  transform: rotate(180deg);
+}
+.chat-thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  padding: 14px 0;
+}
+.pending-turn {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  opacity: 0;
+  animation: show-pending-turn 140ms ease-out 120ms forwards;
+}
+.pending-turn.mine {
+  flex-direction: row-reverse;
+}
+.pending-turn .loading-bar {
+  width: 54%;
+  height: 2.5rem;
+  border-radius: 18px 18px 18px 6px;
+}
+.pending-turn.mine .loading-bar {
+  width: 39%;
+  border-radius: 18px 18px 6px 18px;
+}
+@keyframes show-pending-turn {
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pending-turn { opacity: 1; }
+}
+.chat-unread-boundary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-block: 4px;
+}
+.chat-unread-boundary::before,
+.chat-unread-boundary::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+/* Speaker turns: the avatar sits beside the last line, with the name above the stack. */
+.chat-turn {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  align-self: flex-start;
+  max-width: 92%;
+}
+.chat-turn.mine {
+  flex-direction: row-reverse;
+  align-self: flex-end;
+}
+.chat-turn-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--avatar);
+  color: var(--green);
+  font-weight: 600;
+  line-height: 1;
+}
+.chat-turn-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 3px;
+}
+.mine .chat-turn-stack {
+  align-items: flex-end;
+}
+.chat-byline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 7px;
+  padding-inline: 3px;
+  font-size: .8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.chat-byline strong {
+  font-weight: 600;
+}
+.chat-byline time {
+  color: var(--muted);
+  font-size: .75rem;
+}
+.chat-bubble {
+  max-width: 100%;
+  padding: 8px 13px;
+  border-radius: 18px;
+  background: var(--paper);
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+.chat-bubble:last-child {
+  border-end-start-radius: 6px;
+}
+.chat-turn.mine .chat-bubble {
+  background: var(--avatar);
+}
+.chat-turn.mine .chat-bubble:last-child {
+  border-end-start-radius: 18px;
+  border-end-end-radius: 6px;
+}
+.chat-event-form input:not([type='checkbox']) {
+  min-width: 0;
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 14px;
+  font: inherit;
+}
+/* Event and recipient forms share field sizing and selection controls. */
+.chat-event-form {
+  display: grid;
+  gap: 14px;
+  padding: 2px 3px 12px;
+}
+.chat-event-form > label {
+  display: grid;
+  gap: 4px;
+}
+.chat-event-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.chat-event-form fieldset label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 5px;
+  margin-right: 14px;
+}
+.chat-error:empty {
+  display: none;
+}
+
+.chat-event-form label {
+  margin: 0;
+}
+.chat-event-form input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+}
+/* A single scroll surface keeps actions and contacts reachable on short screens. */
+.contact-picker {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px 16px;
+}
+.contact-picker h1 {
+  margin: 0 0 12px;
+  font-size: 26px;
+  letter-spacing: -0.04em;
+}
+.contact-picker h2 {
+  margin: 16px 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+}
+.contact-picker .contact-search {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+}
+.contact-row {
+  min-height: 52px;
+  padding: 6px 4px;
+  border-radius: 10px;
+}
+.contact-row strong {
+  font-size: 16px;
+  font-weight: 550;
+}
+.contact-row small {
+  font-size: 13px;
+}
+.contact-row .chat-mark {
+  border-radius: 50%;
+}
+.contact-row[aria-pressed='true'] {
+  background: var(--paper);
+}
+.contact-row[aria-pressed='true'] .chat-mark {
+  background: var(--button-bg);
+  color: var(--button-ink);
+}
+.contact-row[aria-pressed='true']::after {
+  content: 'added';
+  color: var(--green);
+  font-size: 13px;
+}
+.contact-picker > .primary {
+  margin-top: 12px;
+}
+.public-blurb .chat-back {
+  justify-self: start;
+}
+.public-blurb textarea {
+  font-size: 16px;
+}

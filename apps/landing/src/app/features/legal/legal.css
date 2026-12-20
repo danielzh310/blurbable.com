@@ -1,0 +1,162 @@
+.text-page.legal-page {
+  max-width: 760px;
+  line-height: 1.7;
+}
+.legal-page h2 {
+  color: #34594d;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin: 32px 0 10px;
+}
+.legal-page p {
+  margin-block: 12px;
+}
+.legal-page a {
+  color: #0a4b39;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.legal-page ul,
+.legal-page ol {
+  padding-left: 24px;
+}
+.legal-page li {
+  margin-block: 8px;
+}
+.legal-page ul {
+  list-style: disc;
+}
+.legal-page ol {
+  list-style: decimal;
+}
+.policy-draft {
+  margin-block: 20px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #eaf1ed;
+  color: #374b41;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+/* Contact drafts stay in memory until the visitor opens their mail app. */
+.contact-form {
+  margin-block: 28px 40px;
+  padding: clamp(18px, 4vw, 28px);
+  border-radius: 24px;
+  background: #ffffffa8;
+  box-shadow: 0 4px 24px rgb(10 75 57 / 5%);
+}
+.contact-form h2 {
+  margin-top: 0;
+}
+.contact-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 20px;
+  padding: 0;
+  border: 0;
+}
+.contact-topic {
+  position: relative;
+  cursor: pointer;
+}
+.contact-topic input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.contact-topic span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #e8f0ec;
+  color: #34594d;
+  font-size: 15px;
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+.contact-topic input:checked + span {
+  background: var(--color-brand);
+  color: #fff;
+}
+.contact-topic input:focus-visible + span {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+.contact-message-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #34594d;
+  font-size: 15px;
+}
+.contact-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 180px;
+  padding: 16px;
+  resize: vertical;
+  border: 1px solid #637d70;
+  border-radius: 16px;
+  background: #fff;
+  color: #274337;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  text-transform: none;
+}
+.contact-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 20px;
+}
+.contact-actions .primary-button {
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.contact-actions .primary-button:disabled {
+  cursor: default;
+  opacity: 0.65;
+  transform: none;
+  box-shadow: none;
+}
+.contact-copy {
+  min-height: 44px;
+  padding: 8px 4px;
+  color: var(--color-brand);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.contact-status {
+  min-height: 1.6em;
+}
+.legal-page table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+.legal-page caption {
+  text-align: left;
+  padding: 8px;
+}
+.legal-page th,
+.legal-page td {
+  text-align: left;
+  vertical-align: top;
+  padding: 10px;
+  border-bottom: 1px solid #70867b;
+}

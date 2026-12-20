@@ -1,0 +1,32 @@
+<!-- openPerson()/closePerson(): selected profile and its visible blurbs. Layer/focus coordination lives in syncOverlays(). -->
+<div
+  id="person-viewer"
+  class="people-viewer"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="person-title"
+  tabindex="-1"
+  hidden
+>
+  <button
+    class="quiet-button sr-only read-dismiss"
+    id="close-person"
+    type="button"
+  >
+    close profile
+  </button>
+  <section class="people-sheet">
+    <div class="people-handle" aria-hidden="true"></div>
+    <div class="person-summary">
+      <span id="person-avatar" class="avatar" aria-hidden="true"></span>
+      <div class="person-identity">
+        <h2 id="person-title" tabindex="-1"></h2>
+        <span id="person-handle"></span>
+      </div>
+      <div id="person-follow"></div>
+    </div>
+    <p id="person-meta"></p>
+    <div id="person-posts"></div>
+    <p id="person-status" class="sr-only" role="status"></p>
+  </section>
+</div>

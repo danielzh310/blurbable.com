@@ -1,0 +1,66 @@
+/* Settings rows and planned feature placeholders. */
+.settings-group {
+  margin-top: 24px;
+}
+.settings-group h2 {
+  margin: 0 0 10px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.settings-list {
+  background: var(--paper);
+  border-radius: 22px;
+  overflow: hidden;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+.settings-row strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+.settings-row small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.settings-row:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.settings-planned {
+  flex: none;
+  padding: 4px 7px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+.settings-chevron {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (hover: hover) {
+  button.settings-row:not(:disabled):hover {
+    background: var(--badge);
+  }
+}

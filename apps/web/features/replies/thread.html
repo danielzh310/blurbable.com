@@ -1,0 +1,102 @@
+<!-- openRead()/closeRead(): root blurb, reply tree, and a single reusable composer. Layer/focus coordination lives in syncOverlays(). -->
+<div
+  id="read-viewer"
+  class="read-viewer"
+  role="dialog"
+  aria-modal="true"
+  aria-label="blurb"
+  tabindex="-1"
+  hidden
+>
+  <button
+    class="quiet-button sr-only read-dismiss"
+    id="close-read"
+    type="button"
+  >
+    close blurb
+  </button>
+  <div class="read-sheet">
+    <div id="read-scroll" class="read-scroll">
+      <div id="read-content"></div>
+      <div
+        id="read-topics"
+        class="read-topics"
+        role="list"
+        aria-label="topics"
+        hidden
+      ></div>
+      <section class="reply-thread" aria-labelledby="reply-title">
+        <h2 id="reply-title" class="sr-only">replies</h2>
+        <div
+          id="reply-list"
+          role="list"
+          aria-label="replies to this blurb"
+        ></div>
+      </section>
+    </div>
+    <form id="reply-form" class="reply-composer" novalidate>
+      <div class="reply-emojis" role="group" aria-label="add an emoji">
+        <button type="button" data-reply-emoji="❤️" aria-label="add a heart">
+          ❤️
+        </button>
+        <button
+          type="button"
+          data-reply-emoji="😂"
+          aria-label="add laughing face"
+        >
+          😂
+        </button>
+        <button
+          type="button"
+          data-reply-emoji="🥹"
+          aria-label="add teary smile"
+        >
+          🥹
+        </button>
+        <button
+          type="button"
+          data-reply-emoji="🙌"
+          aria-label="add raised hands"
+        >
+          🙌
+        </button>
+        <button type="button" data-reply-emoji="✨" aria-label="add sparkles">
+          ✨
+        </button>
+        <button type="button" data-reply-emoji="🔥" aria-label="add fire">
+          🔥
+        </button>
+      </div>
+      <div class="reply-input-row">
+        <span id="reply-profile" aria-hidden="true">j</span>
+        <div class="reply-entry">
+          <span id="reply-prefix" aria-hidden="true" hidden></span>
+          <label class="sr-only" for="reply-body">your reply</label>
+          <textarea
+            id="reply-body"
+            rows="1"
+            maxlength="500"
+            placeholder="leave a little reply…"
+            autocapitalize="off"
+            aria-describedby="reply-target-name reply-status"
+          ></textarea>
+          <button
+            id="send-reply"
+            type="submit"
+            aria-label="post reply"
+            disabled
+          >
+            post
+          </button>
+          <div id="reply-target" class="reply-target" hidden>
+            <span id="reply-target-name" class="sr-only"></span>
+            <button id="cancel-reply" type="button" aria-label="cancel reply">
+              <svg data-icon="x" aria-hidden="true"></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <p id="reply-status" role="status"></p>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,125 @@
+/* Blurbable © 2025–2026 Daniel Zhu. Subject to the repository LICENSE. */
+
+/* Journal pin controls and profile editing fields. */
+.pin-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+}
+.pin-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pin-button[aria-pressed='true'] {
+  color: var(--green);
+  background: var(--badge);
+}
+.profile-subheader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.profile-subheader h1 {
+  font-size: 20px;
+  line-height: 25px;
+  letter-spacing: -0.3px;
+  margin: 0;
+}
+.profile-back {
+  background: var(--paper);
+  border: 0;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+#profile-form {
+  margin-top: 20px;
+  padding-bottom: 16px;
+}
+.profile-field {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--paper);
+  margin-bottom: 12px;
+}
+.profile-field label {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.profile-field input,
+.profile-field textarea {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 4px 0;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.profile-field textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+#profile-save {
+  border-radius: 999px;
+  font-size: 15px;
+}
+#profile-status {
+  min-height: 18px;
+  margin: 12px 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+#viewer-username {
+  display: block;
+  margin-top: 4px;
+  color: #ffffffb3;
+  font-size: 11px;
+  font-weight: 400;
+}
+#viewer-tags {
+  margin: 8px 0 0;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 6px #0006;
+}
+#journal .profile-bio {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 16px 0 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#journal .privacy {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,264 @@
+/* Native modal: the page and demo remain mounted underneath. */
+.join-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(464px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 40px 36px 28px;
+  border: 1px solid rgb(255 255 255 / 85%);
+  border-radius: 36px;
+  background: #f9fcfa;
+  color: #274337;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgb(255 255 255 / 45%),
+    0 0 0 1px rgb(27 60 46 / 8%),
+    0 12px 32px rgb(13 40 30 / 14%),
+    0 40px 100px rgb(13 40 30 / 26%);
+}
+.join-dialog[open] {
+  animation: join-arrive 280ms var(--motion-ease) both;
+}
+.join-dialog::backdrop {
+  background: rgb(17 36 28 / 40%);
+}
+.join-close {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #40594d;
+  background: rgb(232 239 234 / 90%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 85%);
+  transition:
+    background 160ms ease,
+    transform 160ms var(--motion-ease);
+}
+.join-close:hover {
+  background: #dbe7df;
+}
+.join-close:active {
+  transform: scale(0.95);
+}
+.signup-paused {
+  padding-top: 28px;
+  text-align: center;
+}
+.signup-paused h2 {
+  font-size: 28px;
+  font-weight: 450;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.signup-paused h2:focus {
+  outline: none;
+}
+#join-description {
+  max-width: 30ch;
+  margin-top: 12px;
+  margin-inline: auto;
+  color: #45574e;
+  font-size: 16px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.signup-paused .primary-button {
+  width: 100%;
+  margin-top: 24px;
+  min-height: 48px;
+  font-weight: 500;
+}
+/* Development-only signup preview; the public dialog remains paused. */
+.waitlist-form {
+  padding-top: 10px;
+}
+.waitlist-heading {
+  text-align: center;
+}
+.waitlist-mark {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 22px;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 19px;
+  color: #f7fff9;
+  background: linear-gradient(155deg, #397b61, #0a4b39 75%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 40%),
+    inset 0 -2px 3px rgb(4 40 29 / 18%),
+    0 5px 9px rgb(10 75 57 / 10%),
+    0 12px 22px rgb(10 75 57 / 12%);
+}
+.waitlist-mark .brand-mark {
+  width: 22px;
+  height: auto;
+}
+.waitlist-form h2 {
+  color: #173f30;
+  font-size: 34px;
+  font-weight: 550;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.waitlist-form h2:focus {
+  outline: none;
+}
+.waitlist-form #join-description {
+  margin-top: 8px;
+  margin-inline: auto;
+}
+.waitlist-email-field {
+  margin-top: 24px;
+  border-radius: 12px;
+}
+.waitlist-email-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #45574e;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: text;
+}
+.waitlist-form input[type='email'] {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid #637d70;
+  border-radius: inherit;
+  background: #fff;
+  color: #274337;
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  text-transform: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.waitlist-form input[type='email']:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+  border-color: var(--color-brand);
+  box-shadow: inset 0 0 0 1px var(--color-brand);
+}
+.waitlist-form input::placeholder {
+  color: #59656b;
+  opacity: 1;
+}
+.waitlist-age-confirm {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 8px;
+  padding-block: 12px;
+  color: #274337;
+  font-size: 15px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.is-confirming-age .waitlist-age-confirm {
+  margin-top: 24px;
+}
+.waitlist-edit-email {
+  display: block;
+  min-height: 44px;
+  margin: 4px auto 0;
+  padding: 8px;
+  font-size: 14px;
+}
+.waitlist-age-confirm input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.waitlist-age-check {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border: 1px solid #637d70;
+  border-radius: 5px;
+  background: #fff;
+  color: #fff;
+  transition: background 180ms ease;
+}
+.waitlist-age-check svg {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.waitlist-age-confirm input:checked + .waitlist-age-check {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+}
+.waitlist-age-confirm input:checked + .waitlist-age-check svg {
+  opacity: 1;
+}
+.waitlist-age-confirm input:focus-visible + .waitlist-age-check {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 4px;
+}
+.waitlist-email-consent {
+  margin-top: 12px;
+  color: #45574e;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.waitlist-privacy {
+  margin: 6px 0 0;
+  max-width: none;
+  color: #45574e;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.waitlist-privacy a {
+  text-decoration-thickness: 1px;
+}
+.waitlist-form .primary-button {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  font-weight: 550;
+  background: linear-gradient(180deg, #126348, #0a4b39);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 22%),
+    0 3px 6px rgb(10 75 57 / 10%),
+    0 8px 18px rgb(10 75 57 / 16%);
+}
+.waitlist-form .primary-button:active {
+  transform: scale(0.98);
+}
+.waitlist-form .primary-button:disabled {
+  background: #d7e5dc;
+  color: #45574e;
+  box-shadow: none;
+  cursor: default;
+  transform: none;
+}
+.waitlist-note {
+  margin-top: 12px;
+  color: #45574e;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}

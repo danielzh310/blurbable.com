@@ -4,50 +4,49 @@
  * Normal landing builds use the snapshot; they never copy unfinished app work.
  */
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import './build-icons.mjs';
 
 const source = new URL('../../web/', import.meta.url);
 const destination = new URL('../public/demo/', import.meta.url);
-const files = [
-  'index.html',
-  'theme.js',
-  'app.js',
-  'icons.js',
-  'styles.css',
-  'loading.css',
-  'device-frame.css',
-  'device-frame.js',
+// Only these runtime folders are published. Workspace config and local tooling stay private.
+const folders = [
+  'data',
+  'features',
+  'preview',
+  'shared',
+  'shell',
+  'assets',
+  'licenses',
 ];
-const contents = Object.fromEntries(
-  await Promise.all(
-    files.map(async (name) => [
-      name,
-      await readFile(new URL(name, source), 'utf8'),
-    ]),
-  ),
+// Assemble static HTML at sync time so opening the demo never fetches partials.
+const template = await readFile(new URL('shell/document.html', source), 'utf8');
+let html = template;
+for (const [marker, indent, file] of template.matchAll(
+  /^( *)<!-- include (features\/[\w/-]+\.html) -->$/gm,
+)) {
+  const fragment = await readFile(new URL(file, source), 'utf8');
+  html = html.replace(marker, () =>
+    fragment
+      .trimEnd()
+      .split(/\r?\n/)
+      .map((line) => indent + line)
+      .join('\n'),
+  );
+}
+html = html.replace(
+  '<!doctype html>',
+  '<!doctype html>\n<!-- Generated from shell/document.html and features/. Edit those sources. -->',
 );
+await writeFile(new URL('index.html', source), html);
 const embedStyles = await readFile(
   new URL('demo-embed.css', import.meta.url),
   'utf8',
 );
 
-// The public demo must retain external scripts/styles for the strict CSP.
-for (const reference of [
-  'src="./theme.js"',
-  'src="./app.js"',
-  'src="./icons.js"',
-  'href="./styles.css"',
-]) {
-  if (!contents['index.html'].includes(reference)) {
-    throw new Error(
-      `Missing demo reference: ${reference}. Review the snapshot before publishing.`,
-    );
-  }
-}
-
 const generatedNotice =
   'Generated from apps/web by npm run demo:sync. Edit the source, not this copy.';
-contents['index.html'] = contents['index.html']
+let snapshot = html
   .replace('<!doctype html>', `<!doctype html>\n<!-- ${generatedNotice} -->`)
   .replace(
     /<title>.*?<\/title>/,
@@ -58,24 +57,36 @@ contents['index.html'] = contents['index.html']
     '    <link rel="stylesheet" href="./demo-embed.css">\n',
   );
 
-// Embed-only overrides hide development notes and distinguish a preview frame
-// from the full-page mobile demo. The app source keeps its own local workbench.
-contents['theme.js'] =
-  'document.documentElement.dataset.embedded = String(window.self !== window.top);\n' +
-  contents['theme.js'];
 await mkdir(destination, { recursive: true });
-for (const name of files) {
-  const notice = name.endsWith('.html') ? '' : `/* ${generatedNotice} */\n`;
-  await writeFile(new URL(name, destination), notice + contents[name]);
+for (const folder of folders) {
+  await cp(new URL(folder + '/', source), new URL(folder + '/', destination), {
+    recursive: true,
+    filter: (path) => !String(path).endsWith('.html'),
+  });
 }
+
+// Only the published preview hides the workbench and uses the landing's outer bezel.
+const theme = await readFile(new URL('shell/theme.js', source), 'utf8');
 await writeFile(
-  new URL('demo-embed.css', destination),
-  `/* ${generatedNotice} */\n` + embedStyles,
+  new URL('shell/theme.js', destination),
+  'document.documentElement.dataset.embedded = String(window.self !== window.top);\n' +
+    theme,
 );
-await cp(new URL('assets/', source), new URL('assets/', destination), {
-  recursive: true,
-});
-await cp(new URL('licenses/', source), new URL('licenses/', destination), {
-  recursive: true,
-});
+await writeFile(new URL('demo-embed.css', destination), embedStyles);
+for (const file of ['app.js', 'styles.css']) {
+  await cp(new URL(file, source), new URL(file, destination));
+}
+
+// Version the HTML entry assets so a cached script cannot initialize an old layout.
+for (const [, file] of snapshot.matchAll(
+  /(?:src|href)="\.\/([^"?]+\.(?:js|css))"/g,
+)) {
+  const bytes = await readFile(new URL(file, destination));
+  const revision = createHash('sha256')
+    .update(bytes)
+    .digest('hex')
+    .slice(0, 12);
+  snapshot = snapshot.replace(`"./${file}"`, `"./${file}?v=${revision}"`);
+}
+await writeFile(new URL('index.html', destination), snapshot);
 console.log('Landing demo snapshot updated. Run npm run build to preview it.');

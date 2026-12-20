@@ -1,0 +1,419 @@
+/* Blurbable © 2025–2026 Daniel Zhu. Subject to the repository LICENSE. */
+
+/* Explore: compact columns, search, card/photo flip, and view counts. */
+.phone[data-view='explore'] .topbar {
+  display: none;
+}
+#explore {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: calc(var(--safe-top) + 8px) 10px 0;
+}
+.explore-gate {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+}
+/* Fade the feed itself, leaving the centered invitation on the page surface. */
+#explore-glimpse {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.42;
+  filter: blur(3px);
+  mask-image: linear-gradient(
+    transparent,
+    #000 12%,
+    #0004 42%,
+    #0004 58%,
+    #000 88%,
+    transparent
+  );
+}
+#explore-glimpse > div:last-child {
+  padding-top: 24px;
+}
+.glimpse-blurb {
+  margin-bottom: 8px;
+  padding: 14px;
+  border-radius: 20px 20px 20px 5px;
+  background: var(--avatar);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+#explore-glimpse > div:last-child .glimpse-blurb {
+  border-radius: 20px 20px 5px 20px;
+}
+.glimpse-blurb p {
+  margin: 5px 0 0;
+  line-height: 1.4;
+}
+.explore-invitation {
+  margin: auto;
+  padding: 22px 20px;
+  max-width: 19rem;
+  text-align: center;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #explore-glimpse {
+    visibility: hidden;
+  }
+}
+.explore-invitation > svg {
+  width: 28px;
+  height: 28px;
+  color: var(--green);
+}
+.explore-invitation h2 {
+  margin: 12px 0 6px;
+  font-size: 23px;
+  font-weight: 600;
+}
+.explore-invitation p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+/* A local sheet sits above the tab bar, inside the phone's available height. */
+#explore-check-in {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 22rem);
+  max-height: 100%;
+  overflow-y: auto;
+  margin: auto auto 0;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 6px 22px var(--phone-shadow);
+}
+.check-in-heading,
+.check-in-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.check-in-heading {
+  align-items: baseline;
+}
+#check-in-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+#check-in-thought {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  height: 4.25rem;
+  resize: none;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.4;
+}
+#check-in-thought:focus-visible {
+  outline-offset: -2px;
+}
+.check-in-actions {
+  align-items: center;
+}
+.check-in-actions button {
+  font-size: .9375rem;
+}
+#check-in-cancel {
+  padding-inline: 0;
+  text-align: start;
+  color: var(--green);
+}
+#check-in-count,
+#check-in-status {
+  color: var(--muted);
+  font-size: 12px;
+}
+#check-in-count {
+  font-variant-numeric: tabular-nums;
+}
+#check-in-status {
+  margin: 0;
+}
+#check-in-status:empty {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #explore-check-in {
+    animation: check-in-arrive 180ms var(--ease-settle);
+  }
+  @keyframes check-in-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+.discover-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: var(--paper);
+}
+.discover-search svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.discover-search input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+.discover-search:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+.discover-search input:focus-visible {
+  outline: none;
+}
+#explore-scroll {
+  --fade-top: 0px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 -10px;
+  padding: 0 10px 16px;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--fade-top),
+    #000
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--fade-top),
+    #000
+  );
+}
+/* Each column stacks its own cards; one gutter controls both axes. */
+#explore-posts {
+  --explore-gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--explore-gap);
+}
+.explore-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--explore-gap);
+  min-width: 0;
+}
+#explore-posts .blurb-card {
+  margin: 0;
+  padding: 9px 9px 9px 15px;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+#explore-posts [data-side='right'] .blurb-card {
+  padding: 9px 15px 9px 9px;
+}
+#explore-posts .bubble-outline {
+  left: 0;
+  width: 100%;
+  stroke: none;
+}
+#explore-posts [data-side='right'] .bubble-outline {
+  transform: scaleX(-1);
+}
+.discover-tile {
+  min-width: 0;
+  perspective: 1200px;
+}
+.discover-flipper {
+  position: relative;
+  transform: rotateY(0deg);
+  transform-style: preserve-3d;
+  transition: transform 0.56s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.discover-tile.has-photo .discover-flipper {
+  will-change: transform;
+}
+.discover-tile.is-flipped .discover-flipper {
+  transform: rotateY(180deg);
+}
+.discover-front,
+.discover-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.discover-front {
+  transform: translateZ(0.1px);
+}
+#explore-posts .discover-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg) translateZ(0.1px);
+}
+.discover-photo-return {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  padding: 0;
+  background: var(--paper);
+  -webkit-mask-image: var(--photo-mask);
+  mask-image: var(--photo-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.discover-photo-return img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.discover-photo-return .explore-photo-placeholder {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  border-radius: 0;
+}
+.discover-photo-return .photo-unavailable {
+  color: var(--muted);
+  font-size: .875rem;
+}
+.discover-photo-return [hidden] {
+  display: none;
+}
+.discover-photo-return::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0005, transparent 30%, transparent 65%, #0006);
+  pointer-events: none;
+}
+.discover-back .discover-photo-like {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  margin: 0;
+  color: #fff;
+  background: transparent;
+}
+.discover-photo-like svg {
+  filter: drop-shadow(0 1px 3px #0008);
+}
+#explore-posts .activity-empty {
+  grid-column: 1/-1;
+}
+.discover-open {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 8px;
+}
+.discover-open .author-identity {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--muted);
+}
+.discover-open .author-identity strong {
+  flex: none;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--ink);
+}
+.discover-open .handle {
+  min-width: 0;
+  font-size: 10px;
+}
+.discover-open .prose {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--preview-lines, 4);
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 6px 0 0;
+}
+.discover-reactions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -3px -7px 0;
+}
+.discover-reactions .like-button {
+  font-size: 10px;
+}
+.discover-reactions .like-button svg,
+.discover-reactions .photo-button svg {
+  width: 17px;
+  height: 17px;
+}
+.view-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.view-count svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#explore-more {
+  min-height: 2px;
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}

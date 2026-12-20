@@ -6,11 +6,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { format } from 'prettier';
 import {
   ArrowUp,
+  CalendarDays,
   Check,
   ChevronDown,
   ChevronRight,
   Compass,
   Eye,
+  Globe,
   Heart,
   Image,
   Moon,
@@ -19,6 +21,7 @@ import {
   Plus,
   Search,
   Settings,
+  SquarePen,
   Sun,
   UserRoundPlus,
   UsersRound,
@@ -32,11 +35,13 @@ const { version } = JSON.parse(
 const license = await readFile(new URL('LICENSE', packageRoot), 'utf8');
 const icons = {
   'arrow-up': ArrowUp,
+  'calendar-days': CalendarDays,
   check: Check,
   'chevron-down': ChevronDown,
   'chevron-right': ChevronRight,
   compass: Compass,
   eye: Eye,
+  globe: Globe,
   heart: Heart,
   image: Image,
   moon: Moon,
@@ -45,6 +50,7 @@ const icons = {
   plus: Plus,
   search: Search,
   settings: Settings,
+  'square-pen': SquarePen,
   sun: Sun,
   'user-round-plus': UserRoundPlus,
   'users-round': UsersRound,
@@ -90,7 +96,7 @@ const formatOptions = JSON.parse(
   ),
 );
 await writeFile(
-  new URL('../../web/icons.js', import.meta.url),
+  new URL('../../web/shared/icons.js', import.meta.url),
   await format(runtime, { ...formatOptions, parser: 'babel' }),
 );
 for (const directory of ['../../web/licenses/', '../public/licenses/']) {

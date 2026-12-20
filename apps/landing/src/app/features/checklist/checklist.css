@@ -1,0 +1,27 @@
+.checklist-page .audit-list {
+  padding: 0;
+  list-style: none;
+}
+.audit-list > li {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid #70867b;
+  border-radius: 16px;
+}
+.audit-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.audit-heading h2 {
+  font-size: 19px;
+  margin: 0;
+}
+.audit-status {
+  font-size: 12px;
+  color: #0a4b39;
+  background: #e4efe8;
+  padding: 3px 10px;
+  border-radius: 12px;
+}

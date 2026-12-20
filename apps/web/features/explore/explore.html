@@ -1,0 +1,62 @@
+<!-- Explore grid. renderExplore() filters and appends blurbs shared by friends. -->
+<section class="view" id="explore" aria-labelledby="explore-title" hidden>
+  <h1 id="explore-title" class="sr-only" tabindex="-1">explore</h1>
+  <p id="explore-results" class="sr-only" role="status"></p>
+  <div id="explore-gate" class="explore-gate">
+    <div id="explore-glimpse" aria-hidden="true" inert></div>
+    <div id="explore-invitation" class="explore-invitation">
+      <svg data-icon="square-pen" aria-hidden="true"></svg>
+      <h2>a thought from you.</h2>
+      <p>share a blurb with friends to open explore for four hours.</p>
+      <button
+        type="button"
+        id="explore-write"
+        class="primary"
+        aria-controls="explore-check-in"
+        aria-expanded="false"
+      >
+        check in
+      </button>
+    </div>
+    <form id="explore-check-in" aria-labelledby="check-in-title" hidden>
+      <div class="check-in-heading">
+        <label id="check-in-title" for="check-in-thought">a thought for friends</label>
+        <span id="check-in-count" aria-label="characters remaining">140</span>
+      </div>
+      <textarea
+        id="check-in-thought"
+        rows="2"
+        maxlength="140"
+        placeholder="what's on your mind?"
+        required
+      ></textarea>
+      <div class="check-in-actions">
+        <button type="button" id="check-in-cancel" class="quiet-button">
+          cancel
+        </button>
+        <button type="submit" id="check-in-share" class="primary" disabled>
+          share
+        </button>
+      </div>
+      <p id="check-in-status" role="status"></p>
+    </form>
+  </div>
+  <div id="explore-scroll" hidden>
+    <label class="discover-search" for="explore-search">
+      <svg data-icon="search" aria-hidden="true"></svg>
+      <span class="sr-only">
+        search blurbs from friends by name or username
+      </span>
+      <input
+        id="explore-search"
+        type="search"
+        placeholder="search friends by name"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+    </label>
+    <div id="explore-posts"></div>
+    <p id="explore-more"></p>
+  </div>
+</section>

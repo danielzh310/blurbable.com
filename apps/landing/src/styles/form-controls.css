@@ -1,0 +1,28 @@
+.signup-paused {
+  text-align: center;
+}
+.signup-paused p {
+  margin-top: 16px;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #0a4b39;
+  outline-offset: 4px;
+}
+.skip-link {
+  position: absolute;
+  z-index: 100;
+  top: 8px;
+  left: 8px;
+  padding: 12px 20px;
+  background: #fff;
+  color: #0a4b39;
+  transform: translateY(-150%);
+}
+.skip-link:focus {
+  transform: none;
+}
+.desktop-nav:not([data-active='home']):not([data-active='updates'])
+  .nav-indicator {
+  display: none;
+}

@@ -1,0 +1,183 @@
+.blurb-reactions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.photo-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--green);
+}
+.photo-button svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Photo viewer: story layout, independent heart, and masked glass caption. */
+.photo-viewer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: var(--backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--safe-top) + 12px)
+    max(20px, calc(var(--safe-right) + 12px)) calc(var(--safe-bottom) + 12px)
+    max(20px, calc(var(--safe-left) + 12px));
+  backdrop-filter: blur(8px);
+  outline: none;
+}
+.photo-sheet {
+  position: relative;
+  isolation: isolate;
+  width: min(
+    100%,
+    calc(
+      (var(--frame-height) - var(--safe-top) - var(--safe-bottom) - 28px) *
+        0.5625
+    )
+  );
+  aspect-ratio: 9/16;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--paper);
+  animation: arrive 0.2s ease;
+}
+.photo-sheet header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  padding: 20px 20px 48px;
+  background: linear-gradient(#0009, transparent);
+  pointer-events: none;
+}
+.photo-sheet h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  text-shadow: 0 1px 6px #0006;
+}
+#viewer-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--paper);
+  cursor: pointer;
+}
+#viewer-reaction {
+  position: absolute;
+  bottom: 20px;
+  right: 12px;
+  z-index: 2;
+}
+#viewer-like {
+  margin: 0;
+  color: #fff;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+}
+#viewer-like svg {
+  filter: drop-shadow(0 1px 3px #0009);
+}
+#viewer-like:focus-visible {
+  outline-color: #fff;
+}
+.photo-dismiss:focus-visible {
+  position: absolute;
+  z-index: 2;
+  top: 64px;
+  right: 14px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 10px 14px;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  background: var(--surface);
+}
+#viewer-blurb {
+  position: absolute;
+  inset: auto auto 22px 24px;
+  z-index: 1;
+  width: fit-content;
+  min-width: 48px;
+  max-width: calc(100% - 116px);
+  margin: 0;
+  padding: 10px 14px;
+}
+#viewer-blurb.is-own {
+  left: auto;
+  right: 92px;
+}
+#viewer-blurb::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 0;
+  width: calc(100% + 28px);
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+  -webkit-mask-image: var(
+    --glass-mask,
+    linear-gradient(transparent, transparent)
+  );
+  mask-image: var(--glass-mask, linear-gradient(transparent, transparent));
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  background: linear-gradient(135deg, #ffffff1f, #ffffff05);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  backdrop-filter: blur(10px) saturate(1.3);
+}
+#viewer-blurb.is-own::before {
+  transform: scaleX(-1);
+}
+#viewer-blurb .bubble-outline {
+  fill: #10221b;
+  fill-opacity: 0.88;
+  stroke: #fff;
+  stroke-opacity: 0.38;
+}
+[data-theme='dark'] #viewer-blurb::before {
+  background: linear-gradient(135deg, #173d3240, #0a1b141a);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+}
+[data-theme='dark'] #viewer-blurb .bubble-outline {
+  fill-opacity: 0.88;
+  stroke-opacity: 0.24;
+}
+[data-theme='dark'] #viewer-caption {
+  color: var(--ink);
+}
+#viewer-caption {
+  margin: 0;
+  color: #fff;
+  text-shadow: 0 1px 4px #000a;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  max-height: 120px;
+  overflow-y: auto;
+}

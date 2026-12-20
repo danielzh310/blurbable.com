@@ -1,0 +1,82 @@
+/* Flex reserves the keybed's actual height inside the device frame. */
+.preview-keyboard {
+  --key-height: clamp(26px, 5vh, 43px);
+  --keybed: #d1d5da;
+  --keycap: #fff;
+  --modifier: #b2bac4;
+  --key-ink: #23272c;
+  flex: none;
+  position: relative;
+  z-index: 35;
+  padding: 8px 3px max(12px, var(--safe-bottom));
+  background: var(--keybed);
+  color: var(--key-ink);
+  user-select: none;
+}
+:root[data-theme='dark'] .preview-keyboard {
+  --keybed: #292c30;
+  --keycap: #51555a;
+  --modifier: #3b4046;
+  --key-ink: #f2f2f3;
+}
+.phone.preview-typing .bottom-nav { display: none; }
+.phone.preview-typing .read-viewer {
+  bottom: var(--preview-keyboard-height);
+  padding-bottom: 8px;
+}
+.key-row {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+.key-row button {
+  flex: 1;
+  min-width: 0;
+  height: var(--key-height);
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: var(--keycap);
+  box-shadow: 0 1px 0 #0004;
+  color: inherit;
+  font: 21px/1 system-ui, sans-serif;
+  text-transform: none;
+}
+.key-row button:active { filter: brightness(.84); }
+.key-row.home-row { margin-inline: 5%; }
+.key-row [data-key='shift'],
+.key-row [data-key='delete'],
+.key-row [data-key='123'],
+.key-row [data-key='abc'],
+.key-row [data-key='done'],
+.key-row [data-key='return'],
+.key-row [data-key='search'],
+.key-row [data-key='send'] {
+  flex-grow: 1.45;
+  background: var(--modifier);
+  font-size: 15px;
+}
+.key-row [data-key='shift'], .key-row [data-key='delete'] { font-size: 21px; }
+.preview-keyboard[data-shift='true'] [data-key='shift'] { background: var(--keycap); }
+.key-row [data-key='space'] { flex-grow: 5; font-size: 15px; }
+.key-row.dismiss-row { justify-content: flex-end; margin: 0 8px; }
+.key-row [data-key='hide'] {
+  flex: 0 0 44px;
+  height: 26px;
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-device='android'] .preview-keyboard {
+  --key-height: clamp(25px, 4.6vh, 39px);
+  padding-inline: 5px;
+}
+:root[data-device='android'] .key-row { gap: 4px; margin-bottom: 5px; }
+:root[data-device='android'] .key-row button { border-radius: 7px; }
+.number-row button { height: calc(var(--key-height) * .8); font-size: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .preview-keyboard { animation: keyboard-rise 160ms var(--ease-settle); }
+  @keyframes keyboard-rise {
+    from { transform: translateY(16px); opacity: .6; }
+  }
+}

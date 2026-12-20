@@ -1,0 +1,40 @@
+<!-- openPhoto()/closePhoto(): image and independent photo reaction. Layer/focus coordination lives in syncOverlays(). -->
+<div
+  id="photo-viewer"
+  class="photo-viewer"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="viewer-title"
+  aria-describedby="viewer-help"
+  tabindex="-1"
+  hidden
+>
+  <div class="photo-sheet">
+    <header>
+      <h2 id="viewer-title">a little extra.</h2>
+      <span id="viewer-username"></span>
+    </header>
+    <img id="viewer-image" alt="photo attached to this blurb" />
+    <div id="photo-load-status" class="photo-load-status" role="status" hidden>
+      <div class="photo-loading-shape" aria-hidden="true">
+        <span class="loading-avatar"></span>
+        <span class="loading-bar"></span>
+      </div>
+      <span id="photo-load-message" class="sr-only">loading photo…</span>
+    </div>
+    <div id="viewer-reaction"></div>
+    <div id="viewer-blurb" class="blurb-card">
+      <p id="viewer-caption"></p>
+    </div>
+    <p id="viewer-help" class="sr-only">
+      tap the photo again, tap outside the panel, or press escape to close.
+    </p>
+    <button
+      id="close-photo"
+      class="quiet-button sr-only photo-dismiss"
+      type="button"
+    >
+      close photo
+    </button>
+  </div>
+</div>

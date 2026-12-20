@@ -1,0 +1,82 @@
+/* Self-contained app snapshot, sized like a phone without stretching. */
+.app-demo {
+  width: 100%;
+  max-width: 424px;
+  margin-inline: auto;
+}
+.demo-preview-space {
+  width: calc(424px * var(--preview-scale, 0.7));
+  height: calc(896px * var(--preview-scale, 0.7));
+  margin-inline: auto;
+}
+.demo-preview-space > .demo-device {
+  width: 424px;
+  transform: scale(var(--preview-scale, 0.7));
+  transform-origin: top left;
+}
+.demo-controls {
+  padding-top: 8px;
+}
+.demo-controls .device-switch {
+  margin: 0 auto;
+}
+.demo-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  color: var(--color-brand);
+}
+.demo-caption h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.demo-caption span {
+  font-size: 12px;
+  color: var(--color-gray-500);
+}
+.demo-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 402 / 874;
+  overflow: hidden;
+  background: #fff;
+}
+.demo-embed {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+.demo-device[data-loaded='true'] .demo-embed {
+  opacity: 1;
+}
+.demo-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition:
+    opacity 240ms ease,
+    visibility 0s 240ms;
+}
+.demo-device[data-loaded='true'] .demo-loading-overlay {
+  opacity: 0;
+  visibility: hidden;
+}
+.demo-load-error {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: var(--page-background);
+  text-align: center;
+}

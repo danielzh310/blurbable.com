@@ -1,0 +1,44 @@
+.text-page {
+  max-width: 640px;
+  margin-inline: auto;
+  padding-block: clamp(40px, 7svh, 72px) 64px;
+}
+.credits-page {
+  line-height: 1.7;
+}
+.credits-page h2 {
+  margin: 28px 0 8px;
+  color: #34594d;
+  font-size: 20px;
+  font-weight: 500;
+}
+.credits-page p {
+  margin-block: 12px;
+}
+.credits-page a {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.page-title {
+  margin-bottom: 28px;
+  color: #34594d;
+  font-size: clamp(32px, 4vw, 42px);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+}
+.update-entry {
+  margin-top: 32px;
+}
+.update-entry + .update-entry {
+  margin-top: 40px;
+}
+.update-title {
+  margin-top: 8px;
+  color: #34594d;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}

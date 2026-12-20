@@ -1,0 +1,170 @@
+<!-- Compose. updateComposer() controls audience, posting limits, and send state. -->
+<section class="view" id="write" aria-labelledby="write-title" hidden>
+  <header class="write-header">
+    <h1 id="write-title" tabindex="-1">what's the blurb?</h1>
+    <p class="write-window" id="write-window-title"></p>
+  </header>
+  <form id="composer" novalidate>
+    <div class="note-editor">
+      <div class="note-editor-heading">
+        <label for="entry-body">your blurb</label>
+        <div
+          id="character-meter"
+          class="character-meter"
+          role="progressbar"
+          aria-label="blurb length"
+          aria-valuemin="0"
+          aria-valuemax="140"
+          aria-valuenow="0"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle class="meter-track" cx="10" cy="10" r="8" />
+            <circle
+              id="character-ring"
+              class="meter-progress"
+              cx="10"
+              cy="10"
+              r="8"
+              pathLength="1"
+            />
+          </svg>
+          <span id="characters-remaining" aria-hidden="true">140</span>
+        </div>
+      </div>
+      <span id="character-status" class="sr-only">
+        140 characters remaining
+      </span>
+      <textarea
+        id="entry-body"
+        maxlength="140"
+        placeholder="a tiny win, a weird thought, anything."
+        autocapitalize="off"
+        autocomplete="off"
+        aria-describedby="write-window-title character-status compose-status"
+        required
+      ></textarea>
+    </div>
+    <input
+      id="entry-photo"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      aria-label="choose one photo"
+      hidden
+    />
+    <div id="photo-field" hidden>
+      <img id="photo-preview" alt="your attached photo" />
+      <span>a little extra.</span>
+      <button
+        class="photo-remove"
+        type="button"
+        id="remove-photo"
+        aria-label="remove photo"
+      >
+        <svg data-icon="x" aria-hidden="true"></svg>
+      </button>
+    </div>
+    <div class="note-meta">
+      <div class="audience-picker" id="audience-picker">
+        <input id="entry-audience" type="hidden" value="friends" />
+        <button
+          class="audience-toggle"
+          id="audience-toggle"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="audience-menu"
+          aria-label="audience: for friends"
+        >
+          <span id="audience-label">for friends</span>
+          <svg data-icon="chevron-down" aria-hidden="true"></svg>
+        </button>
+        <div
+          class="audience-menu"
+          id="audience-menu"
+          role="menu"
+          aria-label="who can see this blurb"
+          hidden
+        >
+          <button
+            class="audience-option"
+            type="button"
+            role="menuitemradio"
+            aria-checked="true"
+            tabindex="-1"
+            data-audience="friends"
+          >
+            <span>
+              <strong>for friends</strong>
+              <small>visible to your friends</small>
+            </span>
+            <svg data-icon="check" aria-hidden="true"></svg>
+          </button>
+          <button
+            class="audience-option"
+            type="button"
+            role="menuitemradio"
+            aria-checked="false"
+            tabindex="-1"
+            data-audience="private"
+          >
+            <span>
+              <strong>for you</strong>
+              <small>private &middot; only in your journal</small>
+            </span>
+            <svg data-icon="check" aria-hidden="true"></svg>
+          </button>
+        </div>
+      </div>
+      <button
+        class="tag-toggle"
+        id="tag-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="tag-picker"
+      >
+        @ tag friends
+      </button>
+    </div>
+    <div class="draft-tags" id="draft-tags" aria-label="tagged friends"></div>
+    <div class="tag-picker" id="tag-picker" hidden>
+      <label for="tag-search">find a friend</label>
+      <input
+        id="tag-search"
+        type="search"
+        placeholder="name or @username"
+        autocomplete="off"
+        autocapitalize="off"
+        aria-controls="tag-options"
+      />
+      <div id="tag-options" aria-label="friends to tag"></div>
+      <p id="tag-note">
+        only friends who also follow you. tap a name to add or remove.
+      </p>
+    </div>
+    <div class="note-actions">
+      <button
+        class="note-photo"
+        type="button"
+        id="add-photo"
+        aria-pressed="false"
+        aria-controls="photo-field"
+      >
+        <svg data-icon="image" aria-hidden="true"></svg>
+        <span>photo</span>
+      </button>
+      <button id="publish" class="primary" type="submit" disabled>
+        <span id="publish-label">send blurb</span>
+        <svg data-icon="arrow-up" aria-hidden="true"></svg>
+      </button>
+    </div>
+    <p id="compose-status" role="status"></p>
+  </form>
+  <div class="note-sent" id="note-sent" hidden>
+    <span class="sent-mark" aria-hidden="true">
+      <svg data-icon="check" aria-hidden="true"></svg>
+    </span>
+    <h2 id="sent-title" tabindex="-1">out there.</h2>
+    <p id="sent-copy">shared with your friends.</p>
+    <button type="button" id="back-to-friends">view in explore</button>
+  </div>
+</section>
