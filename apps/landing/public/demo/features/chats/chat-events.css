@@ -81,44 +81,80 @@
   text-overflow: ellipsis;
 }
 .chat-schedule {
+  display: grid;
+  grid-template-columns: 21px minmax(0, 1fr);
+  row-gap: 8px;
   margin: 0 13px 8px;
   padding-block: 12px;
 }
 .chat-schedule svg {
-  flex: none;
   width: 21px;
+  height: 21px;
 }
 .chat-schedule strong {
   font-size: 0.875rem;
 }
+.chat-event-location {
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
 
-/* Keep time, expiry and invited people on one scrollable screen. */
+/* Group event details above the schedule. */
 .chat-page .event-editor {
   padding: 0 20px 20px;
   grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: max-content;
-  gap: 13px;
+  gap: 16px;
 }
-.event-editor .chat-back {
-  width: fit-content;
-  max-width: 100%;
-  padding-inline: 0;
-  overflow-wrap: anywhere;
+/* Balance the back control with an empty trailing column so the title stays centered. */
+.event-heading {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  margin-inline: -12px;
+  padding-block: 6px;
+  text-align: center;
 }
-.event-editor .chat-back svg {
-  flex: none;
+.event-heading .chat-back {
+  grid-row: 1 / 3;
+  align-self: center;
+  justify-content: center;
+  border-radius: 50%;
 }
-.event-editor > label,
-.event-editor legend {
+.event-heading .chat-back svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.25;
+}
+.event-heading .chat-back:active {
+  background-color: var(--avatar);
+}
+.event-editor .event-heading h1 {
+  align-self: end;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+.event-heading p {
+  grid-column: 2;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.event-editor > label {
   color: var(--muted);
   font-size: 0.84375rem;
   font-weight: 500;
-}
-.event-editor > label {
   grid-template-columns: minmax(0, 1fr);
 }
 .event-editor select,
-.chat-page .event-editor input:not([type='checkbox']) {
+.chat-page .event-editor input {
   background: var(--paper);
   color: var(--ink);
   border-radius: 14px;
@@ -132,6 +168,27 @@
   border: none;
   text-transform: lowercase;
 }
+/* Keep the native picker tappable across the whole field. */
+.event-close-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+.event-close-picker select {
+  grid-area: 1 / 1;
+  appearance: none;
+  padding-inline-end: 40px;
+  cursor: pointer;
+}
+.event-close-picker svg {
+  grid-area: 1 / 1;
+  justify-self: end;
+  margin-inline-end: 9px;
+  width: 18px;
+  height: 18px;
+  color: var(--ink);
+  pointer-events: none;
+}
 .event-editor .event-expiry,
 .event-editor .chat-error {
   margin: -5px 0 3px;
@@ -141,27 +198,6 @@
 .event-editor .chat-error {
   color: var(--green);
   font-weight: 600;
-}
-.event-editor fieldset {
-  min-width: 0;
-}
-.event-editor legend {
-  padding: 0;
-  margin-bottom: 4px;
-  overflow-wrap: anywhere;
-}
-.chat-page .event-editor fieldset label {
-  display: flex;
-  gap: 10px;
-  font-weight: 500;
-  color: var(--ink);
-  font-size: 1rem;
-  cursor: pointer;
-  margin: 0;
-  padding: 4px;
-}
-.event-editor fieldset input[type='checkbox'] {
-  margin: 0 0 0 auto;
 }
 .event-editor .primary {
   font-size: 1rem;

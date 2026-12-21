@@ -84,9 +84,11 @@ export function LegalPage({ page }: { page: LegalTab }) {
       <h1 className="page-title">{titles[page]}</h1>
       <p className="small-copy">
         updated:{' '}
-        {page === 'privacy' || page === 'terms'
-          ? 'december 20, 2026'
-          : siteDetails.policyDate}
+        {page === 'privacy'
+          ? 'december 21, 2026'
+          : page === 'terms'
+            ? 'december 20, 2026'
+            : siteDetails.policyDate}
       </p>
       {import.meta.env.DEV && <p className="small-copy">local preview</p>}
 
@@ -111,6 +113,15 @@ export function LegalPage({ page }: { page: LegalTab }) {
             demo reloads. the demo does not upload them. your chosen theme can
             stay in browser storage until you clear it. please avoid entering
             sensitive information or other people’s personal details.
+          </p>
+
+          <p>
+            automatic appearance estimates daylight from your browser’s time
+            zone. if you choose “use my location,” the demo asks your browser
+            for one location reading and rounds it to estimate sunrise and
+            sunset. the demo keeps the rounded coordinates in memory only and
+            doesn’t send them to blurbable or a map service. switch back to
+            your time zone, choose light or dark, or reload to clear them.
           </p>
 
           <h2>hosting and providers</h2>

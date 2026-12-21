@@ -6,20 +6,37 @@
   <section class="settings-group" aria-labelledby="settings-app-title">
     <h2 id="settings-app-title">your app</h2>
     <div class="settings-list">
-      <div class="settings-row">
-        <div>
-          <strong>appearance</strong>
-          <small id="theme-state">light mode</small>
+      <div class="appearance-settings">
+        <div class="appearance-heading">
+          <strong id="appearance-title">appearance</strong>
+          <small id="theme-state"></small>
         </div>
-        <button
-          class="quiet-button theme-toggle"
-          id="theme-toggle"
-          type="button"
-          aria-label="switch to dark mode"
+        <div
+          class="appearance-modes"
+          role="group"
+          aria-labelledby="appearance-title"
         >
-          <svg data-icon="moon" class="theme-moon" aria-hidden="true"></svg>
-          <svg data-icon="sun" class="theme-sun" aria-hidden="true"></svg>
-        </button>
+          <button type="button" data-mode="auto">auto</button>
+          <button type="button" data-mode="light">
+            <svg data-icon="sun" aria-hidden="true"></svg>
+            light
+          </button>
+          <button type="button" data-mode="dark">
+            <svg data-icon="moon" aria-hidden="true"></svg>
+            dark
+          </button>
+        </div>
+        <div id="daylight-settings">
+          <p id="daylight-info" role="status"></p>
+          <button
+            type="button"
+            id="daylight-location"
+            aria-describedby="daylight-info"
+          >
+            <svg data-icon="map-pin" aria-hidden="true"></svg>
+            <span>use my location</span>
+          </button>
+        </div>
       </div>
       <button class="settings-row" type="button" disabled>
         <strong>notifications</strong>

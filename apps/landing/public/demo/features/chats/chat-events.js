@@ -1,5 +1,5 @@
 import { createIcon, element } from '../../shared/dom.js';
-import { avatar } from './chat-identity.js';
+import { eventGuests } from './event-people.js';
 
 const day = new Intl.DateTimeFormat('en-US', {
   weekday: 'short',
@@ -57,19 +57,35 @@ export function eventSchedule(event) {
     element('span', '', 'chat closes ' + stamp(event.expires)),
   );
   details.append(createIcon('calendar-days'), text);
+  // Keep the meeting place out of the inbox and parent chat previews.
+  if (event.location) {
+    const place = element('span', 'chat-event-location');
+    place.append(element('span', 'sr-only', 'location: '), event.location);
+    details.append(createIcon('map-pin'), place);
+  }
   return details;
 }
 
-export function eventEditor({ parent, profile, now, back, create }) {
+export function eventEditor({
+  parent,
+  profile,
+  now,
+  back,
+  pickPeople,
+  create,
+}) {
   const form = element('form', 'chat-event-form event-editor');
+  const header = element('header', 'event-heading');
+  back.setAttribute('aria-label', 'back to ' + parent.name);
   const title = element('h1', '', 'new event chat');
   title.tabIndex = -1;
-  form.append(back, title);
-  function field(caption, type) {
+  header.append(back, title, element('p', '', parent.name));
+  form.append(header);
+  function field(caption, type, required = true) {
     const label = element('label', '', caption);
     const input = element('input');
     input.type = type;
-    input.required = true;
+    input.required = required;
     label.append(input);
     form.append(label);
     return input;
@@ -77,6 +93,16 @@ export function eventEditor({ parent, profile, now, back, create }) {
   const name = field('event name', 'text');
   name.placeholder = 'e.g. dinner at mira’s';
   name.maxLength = 48;
+  const error = element('p', 'chat-error');
+  error.setAttribute('role', 'alert');
+  const guests = eventGuests(parent, profile, pickPeople, () => {
+    error.textContent = '';
+  });
+  form.append(guests.trigger);
+  const place = field('location (optional)', 'text', false);
+  place.placeholder = 'place or address';
+  place.maxLength = 160;
+  place.autocomplete = 'off';
   const start = field('starts', 'datetime-local');
   const end = field('ends', 'datetime-local');
   const nextHour = new Date(now());
@@ -95,7 +121,9 @@ export function eventEditor({ parent, profile, now, back, create }) {
     );
   }
   days.value = '2';
-  retention.append(days);
+  const picker = element('span', 'event-close-picker');
+  picker.append(days, createIcon('chevron-down'));
+  retention.append(picker);
   const summary = element('p', 'event-expiry');
   summary.setAttribute('aria-live', 'polite');
   form.append(retention, summary);
@@ -123,43 +151,25 @@ export function eventEditor({ parent, profile, now, back, create }) {
   end.addEventListener('change', updateExpiry);
   days.addEventListener('change', updateExpiry);
 
-  const members = element('fieldset');
-  members.append(element('legend', '', 'invite from ' + parent.name));
-  const invites = new Map();
-  for (const person of parent.members.filter((member) => member !== profile)) {
-    const label = element('label');
-    const check = element('input');
-    check.type = 'checkbox';
-    invites.set(person, check);
-    label.append(avatar(person), person.name, check);
-    members.append(label);
-  }
-  const error = element('p', 'chat-error');
-  error.setAttribute('role', 'alert');
-  form.append(
-    members,
-    error,
-    element('button', 'primary', 'create event chat'),
-  );
+  form.append(error, element('button', 'primary', 'create event chat'));
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const invited = [...invites]
-      .filter(([, check]) => check.checked)
-      .map(([person]) => person);
+    const invited = guests.selected();
     const from = new Date(start.value);
     const until = new Date(end.value);
     if (!name.value.trim()) error.textContent = 'give the event a name.';
     else if (!(until > from && from >= now() - 60000))
       error.textContent = 'choose a start time and a later end time.';
-    else if (!invited.length) error.textContent = 'invite at least one person.';
-    else
-      create(
-        name.value.trim(),
-        [profile, ...invited],
-        from,
-        until,
-        Number(days.value),
-      );
+    else if (!invited.length) {
+      error.textContent = 'invite at least one person.';
+      guests.trigger.focus();
+    } else
+      create(name.value.trim(), [profile, ...invited], {
+        start: from,
+        end: until,
+        days: Number(days.value),
+        location: place.value.trim(),
+      });
   });
   return form;
 }

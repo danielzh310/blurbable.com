@@ -35,7 +35,9 @@ function createChats({ profile, people, now }) {
     const list = previous?.querySelector('.chat-list');
     if (list) inboxScroll = list.scrollTop;
     const phone = content.closest('.phone');
-    const fullScreen = children[0].matches('.chat-detail, .event-editor');
+    const fullScreen = children[0].matches(
+      '.chat-detail, .event-editor, .event-people',
+    );
     // Keep the outgoing inbox aligned when the app bars give way to a chat.
     const enteringChat = fullScreen && !phone.classList.contains('in-chat');
     const oldTop = content.offsetTop;
@@ -83,10 +85,7 @@ function createChats({ profile, people, now }) {
   function room(
     name,
     members,
-    parent = null,
-    end = null,
-    days = 0,
-    start = null,
+    { parent = null, start = null, end = null, days = 0, location = '' } = {},
   ) {
     const close = new Date(end);
     close.setDate(close.getDate() + days);
@@ -97,6 +96,7 @@ function createChats({ profile, people, now }) {
       parent,
       kind: parent ? 'event' : members.length === 2 ? 'direct' : 'group',
       start,
+      location,
       draft: '',
       end,
       days,
@@ -114,14 +114,13 @@ function createChats({ profile, people, now }) {
   start.setHours(12, 30, 0, 0);
   const end = new Date(start);
   end.setHours(15, 0);
-  const picnic = room(
-    'saturday picnic',
-    [profile, people[0], people[1]],
-    group,
-    end,
-    2,
+  const picnic = room('saturday picnic', [profile, people[0], people[1]], {
+    parent: group,
     start,
-  );
+    end,
+    days: 2,
+    location: 'willow park, by the pond',
+  });
   const books = room('book swap', [profile, people[2], people[4]]);
   const mira = room(people[0].name, [profile, people[0]]);
   function message(chat, author, body, at = now()) {
@@ -530,9 +529,19 @@ function createChats({ profile, people, now }) {
       parent,
       profile,
       now,
-      back: back(parent.name, () => openRoom(parent, 'back')),
-      create(name, members, start, end, days) {
-        const branch = room(name, members, parent, end, days, start);
+      back: back('', () => openRoom(parent, 'back')),
+      pickPeople(picker, trigger) {
+        const scroll = form.scrollTop;
+        showPage([picker], 'forward');
+        picker.querySelector('h1').focus({ preventScroll: true });
+        return () => {
+          showPage([form], 'back');
+          form.scrollTop = scroll;
+          trigger.focus({ preventScroll: true });
+        };
+      },
+      create(name, members, details) {
+        const branch = room(name, members, { parent, ...details });
         openRoom(branch, 'forward', true);
         schedule();
       },

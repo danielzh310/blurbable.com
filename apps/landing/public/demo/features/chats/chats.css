@@ -1,5 +1,6 @@
 @import url('./chat-thread.css');
 @import url('./chat-events.css');
+@import url('./event-people.css');
 
 /* Inbox header: title and the new blurb button from index.html. */
 .chat-heading {
@@ -324,16 +325,6 @@
   height: 1px;
   background: var(--line);
 }
-.chat-event-form input:not([type='checkbox']) {
-  min-width: 0;
-  padding: 10px 12px;
-  min-height: 44px;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: 14px;
-  font: inherit;
-}
 /* Event and recipient forms share field sizing and selection controls. */
 .chat-event-form {
   display: grid;
@@ -344,29 +335,12 @@
   display: grid;
   gap: 4px;
 }
-.chat-event-form fieldset {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.chat-event-form fieldset label {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  gap: 5px;
-  margin-right: 14px;
-}
 .chat-error:empty {
   display: none;
 }
 
 .chat-event-form label {
   margin: 0;
-}
-.chat-event-form input[type='checkbox'] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--green);
 }
 /* A single scroll surface keeps actions and contacts reachable on short screens. */
 .contact-picker {

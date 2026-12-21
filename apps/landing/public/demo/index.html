@@ -9,9 +9,11 @@
     />
     <title>blurbable — interactive demo</title>
     <meta name="robots" content="noindex">
-    <script src="/demo/shell/theme.js?v=2145a6d10885"></script>
+    <script src="/demo/data/zone-points.js?v=241460947770"></script>
+    <script src="/demo/shell/daylight.js?v=8c7b4c5f69d6"></script>
+    <script src="/demo/shell/theme.js?v=871280a7f7b7"></script>
     <link rel="stylesheet" href="/demo/styles.css?v=d92511497531" />
-    <link rel="stylesheet" href="/demo/features/chats/chats.css?v=f82657be9cfb" />
+    <link rel="stylesheet" href="/demo/features/chats/chats.css?v=3f14dcbe0385" />
     <link rel="stylesheet" href="/demo/shell/loading.css?v=8a24905ef742" />
     <link rel="stylesheet" href="/demo/preview/device-frame.css?v=77bb822a0d78" />
     <link rel="stylesheet" href="/demo/demo-embed.css?v=7ec0f1a41ffe">
@@ -627,20 +629,37 @@
                 <section class="settings-group" aria-labelledby="settings-app-title">
                   <h2 id="settings-app-title">your app</h2>
                   <div class="settings-list">
-                    <div class="settings-row">
-                      <div>
-                        <strong>appearance</strong>
-                        <small id="theme-state">light mode</small>
+                    <div class="appearance-settings">
+                      <div class="appearance-heading">
+                        <strong id="appearance-title">appearance</strong>
+                        <small id="theme-state"></small>
                       </div>
-                      <button
-                        class="quiet-button theme-toggle"
-                        id="theme-toggle"
-                        type="button"
-                        aria-label="switch to dark mode"
+                      <div
+                        class="appearance-modes"
+                        role="group"
+                        aria-labelledby="appearance-title"
                       >
-                        <svg data-icon="moon" class="theme-moon" aria-hidden="true"></svg>
-                        <svg data-icon="sun" class="theme-sun" aria-hidden="true"></svg>
-                      </button>
+                        <button type="button" data-mode="auto">auto</button>
+                        <button type="button" data-mode="light">
+                          <svg data-icon="sun" aria-hidden="true"></svg>
+                          light
+                        </button>
+                        <button type="button" data-mode="dark">
+                          <svg data-icon="moon" aria-hidden="true"></svg>
+                          dark
+                        </button>
+                      </div>
+                      <div id="daylight-settings">
+                        <p id="daylight-info" role="status"></p>
+                        <button
+                          type="button"
+                          id="daylight-location"
+                          aria-describedby="daylight-info"
+                        >
+                          <svg data-icon="map-pin" aria-hidden="true"></svg>
+                          <span>use my location</span>
+                        </button>
+                      </div>
                     </div>
                     <button class="settings-row" type="button" disabled>
                       <strong>notifications</strong>
@@ -986,7 +1005,7 @@
         </div>
       </div>
     </div>
-    <script src="/demo/shared/icons.js?v=8f8d09eed713"></script>
+    <script src="/demo/shared/icons.js?v=9dede4f91bdf"></script>
     <script type="module" src="/demo/app.js?v=a252f81ef5c9"></script>
     <script src="/demo/preview/device-frame.js?v=31ccfe70892e"></script>
     <script src="/demo/preview/keyboard.js?v=807ec300e2da"></script>
