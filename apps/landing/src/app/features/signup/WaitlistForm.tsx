@@ -87,7 +87,7 @@ function SignupForm({
         { height: formHeight.current + 'px' },
         { height: element.offsetHeight + 'px' },
       ],
-      { duration: 340, easing: 'cubic-bezier(.22, 1, .36, 1)' },
+      { duration: 560, easing: 'cubic-bezier(.32, 0, .2, 1)' },
     );
     return () => resize.cancel();
   }, [open, submitted]);
