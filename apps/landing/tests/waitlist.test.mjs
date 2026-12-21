@@ -230,7 +230,7 @@ test('waitlist lifecycle', async (t) => {
       assert.ok(!mail.html);
     },
   );
-  await t.test('Vercel preview, production and emergency pause', async () => {
+  await t.test('Vercel preview, production and emergency pause', async (t) => {
     // Exercise the deployed handler directly with simulated Vercel URLs.
     // All fetches from the handler are still caught by the mail stub.
     const { default: handler } = await vite.ssrLoadModule('/api/waitlist.ts');
@@ -292,6 +292,11 @@ test('waitlist lifecycle', async (t) => {
       const optout = action(testMail.text.split('\n\n').at(-1));
       await client('https://unrelated.vercel.app', optout, 403);
       await client(preview, owner, 200);
+      assert.equal(
+        deliveries.length,
+        initialCount + 1,
+        'preview can replay the flow without resending mail',
+      );
       await client(branch, optout, 200);
       process.env.WAITLIST_MODE = 'open';
       await client(preview, owner, 503);
@@ -318,6 +323,27 @@ test('waitlist lifecycle', async (t) => {
       await client(live, visitor, 200);
       const message = JSON.parse(deliveries.at(-1).body);
       assert.deepEqual(message.to, [visitor.email]);
+      await t.test(
+        'public repeats keep one spot, one receipt and the original expiry',
+        async () => {
+          const entries = async () =>
+            (
+              await db.query(
+                'select id, joined_at, receipt_sent_at, expires_at from waitlist_private.signups where lower(email) = lower($1)',
+                [visitor.email],
+              )
+            ).rows;
+          const original = await entries();
+          assert.equal(original.length, 1);
+          assert.ok(original[0].receipt_sent_at);
+          await client(live, signup(visitor.email.toUpperCase()), 200);
+          await client(live, visitor, 200);
+          await client(live, visitor, 429);
+          await client(live, { ...visitor, test: true }, 400);
+          assert.deepEqual(await entries(), original);
+          assert.equal(deliveries.length, initialCount + 2);
+        },
+      );
       const unsubscribe = message.text.split('\n\n').at(-1);
       assert.ok(unsubscribe.startsWith(live + '/#unsubscribe/'));
       process.env.WAITLIST_MODE = 'paused';

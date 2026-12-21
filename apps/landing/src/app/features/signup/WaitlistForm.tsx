@@ -20,6 +20,27 @@ import { Check } from 'lucide-react';
 import { siteDetails, waitlistCopy } from '../../siteDetails';
 import { WaitlistMark } from './WaitlistMark';
 
+// Start the animation alongside the request. Only a successful response waits
+// for expansion to finish. Errors can return to the editable form immediately.
+function expandMark(panel: HTMLDivElement | null) {
+  const mark = panel?.querySelector<HTMLElement>('.waitlist-emblem');
+  if (
+    !panel ||
+    !mark?.animate ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+    return;
+
+  const offset = (panel.offsetHeight - mark.offsetHeight) / 2;
+  return mark.animate(
+    [
+      { transform: 'none' },
+      { transform: `translateY(${offset}px) scale(2.25)` },
+    ],
+    { duration: 680, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' },
+  );
+}
+
 /** The API independently enforces the allowed origin, mode and recipient. */
 export function WaitlistForm({
   open,
@@ -68,16 +89,22 @@ function SignupForm({
   const heading = useRef<HTMLHeadingElement>(null);
   const emailInput = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const markMotion = useRef<Animation>();
   const formHeight = useRef(0);
+  // Only remember successful attempts on this page. The database enforces
+  // uniqueness across devices without exposing other people's membership.
+  const joinedHere = useRef(new Set<string>());
+  const isPublic =
+    !import.meta.env.DEV && import.meta.env.WAITLIST_MODE === 'open';
   const hasEmail = Boolean(email.trim());
 
-  // Let the sheet settle to the receipt's natural height without delaying signup.
+  // Shrink the sheet as the mark returns to the top of the receipt.
   useLayoutEffect(() => {
     const element = panel.current;
     if (
       !open ||
       !submitted ||
-      !element ||
+      !element?.animate ||
       !formHeight.current ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     )
@@ -109,6 +136,8 @@ function SignupForm({
       return () => {
         pending.current?.abort();
         pending.current = null;
+        markMotion.current?.cancel();
+        markMotion.current = undefined;
       };
     }
     setEmailError('');
@@ -124,13 +153,22 @@ function SignupForm({
     event.preventDefault();
     if (!adult || !hasEmail || emailError || submitted || pending.current)
       return;
+    const address = email.trim().toLowerCase();
+    if (isPublic && joinedHere.current.has(address)) {
+      setEmailError('you’re already on the waitlist.');
+      return;
+    }
     const controller = new AbortController();
     pending.current = controller;
     setSending(true);
     setNotice('');
     setPreview(null);
+    markMotion.current?.cancel();
     const failure = 'couldn’t reach signup. please try again.';
     try {
+      const expansion = expandMark(panel.current);
+      markMotion.current = expansion;
+      const expanded = expansion?.finished.catch(() => undefined);
       const response = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -145,6 +183,9 @@ function SignupForm({
       const result = await response.json();
       if (controller.signal.aborted) return;
       if (response.ok && result.status === 'joined') {
+        if (isPublic && !result.receiptFailed) joinedHere.current.add(address);
+        await expanded;
+        if (controller.signal.aborted) return;
         if (import.meta.env.DEV)
           setPreview(result.preview?.unsubscribe ?? null);
         if (result.receiptFailed) {
@@ -188,6 +229,12 @@ function SignupForm({
       if (!controller.signal.aborted) setNotice(failure);
     } finally {
       if (pending.current === controller) {
+        const expansion = markMotion.current;
+        if (expansion?.currentTime) {
+          expansion.playbackRate =
+            expansion.playState === 'finished' ? -1.25 : -2;
+          expansion.play();
+        } else expansion?.cancel();
         pending.current = null;
         setSending(false);
       }
@@ -209,6 +256,9 @@ function SignupForm({
       }
     >
       <WaitlistMark />
+      <span className="sr-only" role="status">
+        {sending ? 'joining the waitlist…' : ''}
+      </span>
       {submitted ? (
         <div className="waitlist-success">
           <h2 ref={heading} id="join-title" tabIndex={-1}>
@@ -232,7 +282,13 @@ function SignupForm({
           )}
         </div>
       ) : (
-        <form onSubmit={submitSignup} aria-busy={sending}>
+        <form
+          onSubmit={submitSignup}
+          aria-busy={sending}
+          ref={(element) => {
+            if (element) element.inert = sending;
+          }}
+        >
           {/* Keep the spam trap outside the tab order. */}
           <label hidden aria-hidden="true">
             website

@@ -11,7 +11,7 @@ import {
 } from '../server/waitlist-config.js';
 
 // Same-origin Vercel Function. The browser can request beta emails only after
-// the visitor confirms the adult declaration in the second step.
+// the visitor confirms the adult declaration.
 const maxBodyBytes = 1024;
 
 function reply(status: number, error: string) {
@@ -171,21 +171,22 @@ async function handleWaitlist(request: Request): Promise<Response> {
     }
     if (signup.outcome === 'closed') return reply(503, 'signup_paused');
     if (signup.outcome !== 'joined') return reply(422, 'signup_unavailable');
-    if (signup.receipt_id && signup.recipient) {
-      const message = waitlistReceipt(linkOrigin, signup.receipt_id);
-      if (preview) return joinedResponse(message);
-      // Membership is already durable. A delivery outage must not undo it.
-      try {
-        await sendReceipt(
-          mode === 'verify' ? email : signup.recipient,
-          signup.receipt_id,
-          message,
-        );
-        await recordReceipt(signup.receipt_id);
-      } catch {
-        console.error('Waitlist receipt delivery or recording failed');
-        return joinedResponse(undefined, true);
-      }
+    // Existing members have no pending receipt. Keep the response identical
+    // so visitors can't look up another person's waitlist membership.
+    if (!signup.receipt_id || !signup.recipient) return joinedResponse();
+    const message = waitlistReceipt(linkOrigin, signup.receipt_id);
+    if (preview) return joinedResponse(message);
+    // Membership is already durable. A delivery outage must not undo it.
+    try {
+      await sendReceipt(
+        mode === 'verify' ? email : signup.recipient,
+        signup.receipt_id,
+        message,
+      );
+      await recordReceipt(signup.receipt_id);
+    } catch {
+      console.error('Waitlist receipt delivery or recording failed');
+      return joinedResponse(undefined, true);
     }
   } catch {
     // Database errors can include addresses or credentials.

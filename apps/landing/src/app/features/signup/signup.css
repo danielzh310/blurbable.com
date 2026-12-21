@@ -137,6 +137,8 @@
 /* The ring expands once on open. Typing gives it one small turn. */
 .waitlist-emblem {
   position: relative;
+  z-index: 1;
+  pointer-events: none;
   display: grid;
   place-items: center;
   width: 72px;
@@ -174,9 +176,6 @@
 .waitlist-form[data-state='joined'] .waitlist-dots {
   transform: rotate(72deg);
 }
-.waitlist-form[data-state='joined'] .waitlist-emblem {
-  animation: mark-settle 720ms ease-in-out;
-}
 @keyframes dots-expand {
   from {
     opacity: 0;
@@ -192,9 +191,15 @@
     transform: rotate(360deg);
   }
 }
-@keyframes mark-settle {
-  35% {
-    transform: scale(1.05);
+/* Keep the sheet at its original size while the spinning mark takes center stage. */
+@media (prefers-reduced-motion: no-preference) {
+  .waitlist-form form {
+    transition: opacity 260ms ease-out;
+  }
+  .waitlist-form[data-state='sending'] form {
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 170ms ease-in;
   }
 }
 .waitlist-form h2 {
@@ -209,7 +214,7 @@
   caret-color: transparent;
 }
 .waitlist-success {
-  animation: waitlist-reveal 480ms ease-out both;
+  animation: waitlist-reveal 400ms ease-out 320ms both;
 }
 .waitlist-success #join-description {
   max-width: none;
