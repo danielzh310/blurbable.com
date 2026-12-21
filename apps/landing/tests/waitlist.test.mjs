@@ -330,6 +330,33 @@ test('waitlist lifecycle', async (t) => {
       delete process.env.WAITLIST_TEST_RECIPIENT;
       await client(branch, visitor, 503);
       await client(preview, visitor, 503);
+      const { deploymentChecks } = await vite.ssrLoadModule(
+        '/server/waitlist-config.ts',
+      );
+      assert.deepEqual(deploymentChecks(), []);
+      await t.test(
+        'paused build names the problems without logging values',
+        () => {
+          const saved = process.env.WAITLIST_LINK_SECRET;
+          try {
+            process.env.WAITLIST_LINK_SECRET = 'placeholder';
+            process.env.WAITLIST_TEST_RECIPIENT = 'private@example.org';
+            assert.deepEqual(deploymentChecks(), [
+              'WAITLIST_LINK_SECRET needs 32+ characters',
+              'remove WAITLIST_TEST_RECIPIENT',
+            ]);
+            process.env.WAITLIST_LINK_SECRET =
+              process.env.WAITLIST_SUPPRESSION_SECRET;
+            assert.deepEqual(deploymentChecks(), [
+              'WAITLIST_SUPPRESSION_SECRET duplicates another secret',
+              'remove WAITLIST_TEST_RECIPIENT',
+            ]);
+          } finally {
+            process.env.WAITLIST_LINK_SECRET = saved;
+            delete process.env.WAITLIST_TEST_RECIPIENT;
+          }
+        },
+      );
       for (const key of [
         'POSTGRES_URL',
         'RESEND_API_KEY',

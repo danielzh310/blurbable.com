@@ -26,37 +26,49 @@ export function acceptsOrigin(origin: string) {
   );
 }
 
-export function deploymentMode() {
+// Only static labels may appear in build logs. Never include environment values.
+export function deploymentChecks() {
   const env = process.env;
-  if (env.VERCEL !== '1' || !deploymentOrigin() || env.WAITLIST_TEST_MODE)
-    return 'paused';
-  const keys = [
-    env.WAITLIST_LINK_SECRET,
-    env.WAITLIST_SUPPRESSION_SECRET,
-    env.WAITLIST_RATE_LIMIT_SECRET,
-  ];
-  if (
-    keys.some((key) => !key || key.trim().length < 32) ||
-    new Set(keys).size !== keys.length ||
-    !env.POSTGRES_URL?.trim() ||
-    !env.RESEND_API_KEY?.trim() ||
-    !env.WAITLIST_FROM?.trim() ||
-    /[\r\n]/.test(env.WAITLIST_FROM)
-  )
-    return 'paused';
-  if (
-    env.VERCEL_ENV === 'preview' &&
-    env.WAITLIST_MODE === 'verify' &&
-    env.WAITLIST_TEST_RECIPIENT?.trim()
-  ) {
-    return 'verify';
+  const issues: string[] = [];
+  if (env.VERCEL !== '1' || !deploymentOrigin())
+    issues.push(
+      'check Vercel system variables (VERCEL, VERCEL_ENV, VERCEL_URL)',
+    );
+  if (env.WAITLIST_TEST_MODE) issues.push('remove WAITLIST_TEST_MODE');
+  const secrets = new Set<string>();
+  for (const name of [
+    'WAITLIST_LINK_SECRET',
+    'WAITLIST_SUPPRESSION_SECRET',
+    'WAITLIST_RATE_LIMIT_SECRET',
+  ]) {
+    const value = env[name];
+    if (!value) issues.push('missing ' + name);
+    else if (value.trim().length < 32)
+      issues.push(name + ' needs 32+ characters');
+    else if (secrets.has(value))
+      issues.push(name + ' duplicates another secret');
+    else secrets.add(value);
   }
-  if (
-    env.VERCEL_ENV === 'production' &&
-    env.WAITLIST_MODE === 'open' &&
-    !env.WAITLIST_TEST_RECIPIENT
-  ) {
-    return 'open';
+  for (const name of ['POSTGRES_URL', 'RESEND_API_KEY', 'WAITLIST_FROM']) {
+    if (!env[name]?.trim()) issues.push('missing ' + name);
   }
-  return 'paused';
+  if (env.WAITLIST_FROM && /[\r\n]/.test(env.WAITLIST_FROM))
+    issues.push('remove line breaks from WAITLIST_FROM');
+
+  if (env.VERCEL_ENV === 'production') {
+    if (env.WAITLIST_MODE !== 'open') issues.push('WAITLIST_MODE must be open');
+    if (env.WAITLIST_TEST_RECIPIENT)
+      issues.push('remove WAITLIST_TEST_RECIPIENT');
+  } else if (env.VERCEL_ENV === 'preview') {
+    if (env.WAITLIST_MODE !== 'verify')
+      issues.push('WAITLIST_MODE must be verify');
+    if (!env.WAITLIST_TEST_RECIPIENT?.trim())
+      issues.push('missing WAITLIST_TEST_RECIPIENT');
+  }
+  return issues;
+}
+
+export function deploymentMode() {
+  if (deploymentChecks().length) return 'paused';
+  return process.env.VERCEL_ENV === 'production' ? 'open' : 'verify';
 }

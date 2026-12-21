@@ -3,7 +3,13 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import waitlist from './api/waitlist';
 import { closeDatabase } from './server/waitlist-db';
-import { deploymentMode } from './server/waitlist-config';
+import { deploymentChecks, deploymentMode } from './server/waitlist-config';
+
+// Keep troubleshooting details in the build log, out of client code and API responses.
+if (process.env.VERCEL || process.env.VERCEL_ENV) {
+  const issues = deploymentChecks();
+  if (issues.length) console.warn('[waitlist] paused — ' + issues.join(' / '));
+}
 
 // Vite doesn't serve Vercel Functions. Use the same handler in the local preview.
 const localWaitlist: Plugin = {
