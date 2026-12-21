@@ -57,7 +57,7 @@
 .contact-topics {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--control-gap);
   margin-block: 20px;
   padding: 0;
   border: 0;
@@ -77,7 +77,7 @@
   align-items: center;
   min-height: 44px;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: var(--control-radius);
   background: #e8f0ec;
   color: #34594d;
   font-size: 15px;
@@ -106,7 +106,7 @@
   padding: 16px;
   resize: vertical;
   border: 1px solid #637d70;
-  border-radius: 16px;
+  border-radius: var(--control-radius);
   background: #fff;
   color: #274337;
   font: inherit;
@@ -118,14 +118,8 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: var(--control-gap);
   margin-top: 20px;
-}
-.contact-actions .primary-button {
-  min-height: 44px;
-  padding: 10px 20px;
-  font-size: 15px;
-  font-weight: 500;
 }
 .contact-actions .primary-button:disabled {
   cursor: default;

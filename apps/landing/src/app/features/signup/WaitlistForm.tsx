@@ -20,7 +20,7 @@ import { Check } from 'lucide-react';
 import { siteDetails, waitlistCopy } from '../../siteDetails';
 import { WaitlistMark } from './WaitlistMark';
 
-const alreadyJoined = 'you’re already on the waitlist.';
+type Receipt = 'joined' | 'already_joined';
 
 // Start with the request. Keep the enlarged mark centered for the last
 // part of the animation, then hold it there until the server responds.
@@ -90,7 +90,7 @@ function SignupForm({
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
   const [notice, setNotice] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [settling, setSettling] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -110,7 +110,7 @@ function SignupForm({
   useLayoutEffect(() => {
     const element = panel.current;
     const mark = element?.querySelector<HTMLElement>('.waitlist-emblem');
-    if (!open || !submitted || !settling) return;
+    if (!open || !receipt || !settling) return;
     if (
       !mark?.animate ||
       !element?.animate ||
@@ -144,7 +144,7 @@ function SignupForm({
       returnMark.cancel();
       resize.cancel();
     };
-  }, [open, submitted, settling]);
+  }, [open, receipt, settling]);
 
   useEffect(() => {
     if (!open || settling) return;
@@ -152,7 +152,7 @@ function SignupForm({
       heading.current?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
-  }, [open, submitted, settling]);
+  }, [open, receipt, settling]);
 
   useEffect(() => {
     if (open && emailError) emailInput.current?.focus();
@@ -169,7 +169,7 @@ function SignupForm({
     }
     setEmailError('');
     setAdult(false);
-    setSubmitted(false);
+    setReceipt(null);
     setSettling(false);
     setEmail('');
     setSending(false);
@@ -179,13 +179,8 @@ function SignupForm({
 
   const submitSignup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!adult || !hasEmail || emailError || submitted || pending.current)
-      return;
+    if (!adult || !hasEmail || emailError || receipt || pending.current) return;
     const address = email.trim().toLowerCase();
-    if (joinedHere.current.has(address)) {
-      setEmailError(alreadyJoined);
-      return;
-    }
     const controller = new AbortController();
     pending.current = controller;
     setSending(true);
@@ -198,6 +193,29 @@ function SignupForm({
       const expansion = expandMark(panel.current);
       markMotion.current = expansion;
       const expanded = expansion?.finished.catch(() => undefined);
+
+      // Both results follow the same animation, including a repeat that
+      // we can recognize locally without another request or receipt email.
+      const reveal = async (outcome: Receipt, deliveryFailed = false) => {
+        if (!deliveryFailed) joinedHere.current.add(address);
+        await expanded;
+        if (controller.signal.aborted) return;
+        if (deliveryFailed) {
+          setNotice(
+            'your spot is saved, but we couldn’t confirm email delivery.',
+          );
+        }
+        formHeight.current = panel.current?.offsetHeight ?? 0;
+        setSettling(Boolean(expansion));
+        showReceipt = true;
+        setReceipt(outcome);
+        setEmail('');
+      };
+      if (joinedHere.current.has(address)) {
+        await reveal('already_joined');
+        return;
+      }
+
       const response = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -212,24 +230,11 @@ function SignupForm({
       const result = await response.json();
       if (controller.signal.aborted) return;
       if (response.ok && result.status === 'joined') {
-        if (!result.receiptFailed) joinedHere.current.add(address);
-        await expanded;
-        if (controller.signal.aborted) return;
         if (import.meta.env.DEV)
           setPreview(result.preview?.unsubscribe ?? null);
-        if (result.receiptFailed) {
-          setNotice(
-            'your spot is saved, but we couldn’t confirm email delivery.',
-          );
-        }
-        formHeight.current = panel.current?.offsetHeight ?? 0;
-        setSettling(Boolean(expansion));
-        showReceipt = true;
-        setSubmitted(true);
-        setEmail('');
+        await reveal('joined', result.receiptFailed);
       } else if (result.error === 'already_joined') {
-        joinedHere.current.add(address);
-        setEmailError(alreadyJoined);
+        await reveal('already_joined');
       } else if (result.error === 'preview_recipient') {
         setEmailError('use the test email set for this preview in vercel.');
       } else if (result.error === 'preview_origin') {
@@ -277,7 +282,7 @@ function SignupForm({
       data-state={
         settling
           ? 'settling'
-          : submitted
+          : receipt
             ? 'joined'
             : sending
               ? 'sending'
@@ -290,10 +295,12 @@ function SignupForm({
       <span className="sr-only" role="status">
         {sending || settling ? 'joining the waitlist…' : ''}
       </span>
-      {submitted ? (
+      {receipt ? (
         <div className="waitlist-success">
           <h2 ref={heading} id="join-title" tabIndex={-1}>
-            {waitlistCopy.title}
+            {receipt === 'already_joined'
+              ? 'you’re already on the waitlist.'
+              : waitlistCopy.title}
           </h2>
           <p id="join-description">we’ll email your invite.</p>
           {notice && (
