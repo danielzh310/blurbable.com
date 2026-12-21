@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { BrandMark } from '../../shell/BrandMark';
+import { useEffect, useRef, useState } from 'react';
 import { waitlistCopy } from '../../siteDetails';
+import { WaitlistMark } from './WaitlistMark';
 
 export type EmailLink = { action: 'confirm' | 'unsubscribe'; token: string };
 
@@ -10,22 +10,32 @@ export function EmailAction({ link }: { link: EmailLink }) {
   >('ready');
   const confirming = link.action === 'confirm';
   const finished = state === 'done' || state === 'expired';
+  const heading = useRef<HTMLHeadingElement>(null);
+  const pending = useRef(false);
   let title = confirming ? 'confirm your email.' : 'stop beta emails?';
   let description = confirming
-    ? 'join the blurbable waitlist for beta emails. you can unsubscribe anytime.'
-    : 'we’ll remove your address from the waitlist and stop beta emails.';
+    ? 'join the free beta waitlist. you can unsubscribe anytime.'
+    : 'we’ll take you off the waitlist and stop sending beta emails.';
   if (state === 'expired') {
-    title = 'link unavailable.';
-    description = 'this link is invalid, expired or already used.';
+    title = 'this link isn’t available.';
+    description = 'it may have expired or already been used.';
   } else if (state === 'done') {
     title = confirming ? waitlistCopy.title : 'you’re unsubscribed.';
     description = confirming
       ? waitlistCopy.next
-      : 'beta emails have been stopped.';
+      : 'you won’t get any more beta emails.';
   }
 
+  useEffect(() => {
+    document.title = title + ' · blurbable';
+    // The action button leaves the page once the request is resolved.
+    if (finished) heading.current?.focus();
+  }, [finished, title]);
+
   async function submit() {
-    if (state === 'sending' || finished) return;
+    // Block a second activation even before React paints the pending state.
+    if (pending.current || finished) return;
+    pending.current = true;
     setState('sending');
     try {
       const response = await fetch('/api/waitlist', {
@@ -42,39 +52,59 @@ export function EmailAction({ link }: { link: EmailLink }) {
       }
     } catch {
       setState('error');
+    } finally {
+      pending.current = false;
     }
   }
 
   return (
-    <main className="email-action">
-      <article aria-labelledby="email-title">
-        <span className="waitlist-mark" aria-hidden="true">
-          <BrandMark />
-        </span>
-        <div role="status" aria-live="polite">
-          <h1 id="email-title">{title}</h1>
-          <p>{description}</p>
-          {state === 'error' && (
-            <p>couldn’t save that change. please try again.</p>
-          )}
-        </div>
-        {!finished && (
-          <button
-            type="button"
-            className="primary-button"
-            onClick={submit}
-            disabled={state === 'sending'}
+    <main className="site-shell email-action">
+      <article
+        className="waitlist-form"
+        data-state={state}
+        aria-labelledby="email-title"
+      >
+        <WaitlistMark />
+        <div
+          className="email-action-content"
+          key={finished ? 'result' : 'request'}
+        >
+          <h1
+            id="email-title"
+            ref={heading}
+            tabIndex={-1}
+            aria-describedby="email-description"
           >
-            {state === 'sending'
-              ? 'saving…'
-              : confirming
-                ? 'confirm email'
-                : 'unsubscribe'}
-          </button>
-        )}
-        <div className="waitlist-preview-links">
-          <a href="#home">back to blurbable</a>
-          <a href="#contact">contact us</a>
+            {title}
+          </h1>
+          <p id="email-description">{description}</p>
+          {state === 'error' && (
+            <p className="waitlist-note" role="alert">
+              couldn’t save that change. please try again.
+            </p>
+          )}
+          {finished ? (
+            <a className="primary-button" href="#home">
+              back to blurbable
+            </a>
+          ) : (
+            <button
+              type="button"
+              className="primary-button"
+              onClick={submit}
+              aria-disabled={state === 'sending'}
+            >
+              {state === 'sending'
+                ? 'saving…'
+                : confirming
+                  ? 'confirm email'
+                  : 'unsubscribe'}
+            </button>
+          )}
+          <div className="email-action-links">
+            {!finished && <a href="#home">back to blurbable</a>}
+            <a href="#contact">contact us</a>
+          </div>
         </div>
       </article>
     </main>

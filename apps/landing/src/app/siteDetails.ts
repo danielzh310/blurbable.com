@@ -14,7 +14,7 @@ export const siteDetails = {
 
 export const waitlistCopy = {
   title: 'you’re on the waitlist.',
-  next: 'when it’s your turn, we’ll email you an install link or an invite code for the beta.',
+  next: 'we’ll email your invite.',
 };
 
 /** Keep these limits in sync with the waitlist migrations. */

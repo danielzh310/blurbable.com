@@ -1,25 +1,58 @@
+/* Signed email links use the signup sheet as a standalone page. */
 .email-action {
   display: grid;
   place-items: center;
-  min-height: 100svh;
-  padding: max(24px, env(safe-area-inset-top)) 20px
-    max(24px, env(safe-area-inset-bottom));
-  text-align: center;
-  color: #274337;
+  min-height: 100dvh;
+  padding: max(20px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #d9eee5,
+    var(--page-background) 70%
+  );
 }
 .email-action article {
-  width: min(100%, 390px);
+  width: min(100%, 428px);
+  min-width: 0;
+  padding: 26px clamp(20px, 6vw, 28px) 12px;
+  border: 1px solid #fff;
+  border-radius: 22px;
+  background: #f9fcfa;
+  box-shadow:
+    0 0 0 1px rgb(27 60 46 / 6%),
+    0 16px 48px rgb(13 40 30 / 9%);
+  animation: join-arrive 480ms ease-out both;
 }
-.email-action h1 {
-  font-size: clamp(28px, 6vw, 36px);
-  font-weight: 500;
-  letter-spacing: -0.03em;
+.email-action
+  article:is([data-state='done'], [data-state='expired'])
+  .email-action-content {
+  animation: waitlist-reveal 400ms ease-out both;
 }
-.email-action p {
-  max-width: 32ch;
-  margin: 10px auto 22px;
+#email-description {
   color: #45574e;
-  line-height: 1.5;
+  text-wrap: pretty;
+}
+.email-action-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin-top: 6px;
+}
+.email-action-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-brand);
+  font-size: 0.9375rem;
+  text-underline-offset: 3px;
+}
+.email-action-links a:only-child {
+  margin-inline: auto;
+}
+.email-action-links a:is(:hover, :focus-visible) {
+  text-decoration: underline;
 }
 .waitlist-preview-links {
   display: flex;
@@ -124,9 +157,6 @@
   margin-bottom: 16px;
   color: var(--color-brand);
 }
-.email-action .waitlist-mark {
-  margin-inline: auto;
-}
 .waitlist-mark .brand-mark {
   display: block;
   width: 18px;
@@ -201,7 +231,7 @@
     transition: opacity 170ms ease-in;
   }
 }
-.waitlist-form h2 {
+.waitlist-form :is(h1, h2) {
   text-wrap: balance;
   color: #173f30;
   font-size: 1.75rem;
@@ -209,7 +239,7 @@
   line-height: 1.2;
   letter-spacing: -0.025em;
 }
-.waitlist-form h2:focus {
+.waitlist-form :is(h1, h2):focus {
   outline: none;
   caret-color: transparent;
 }
@@ -219,7 +249,8 @@
 .waitlist-form[data-state='joined'] .waitlist-success {
   animation: waitlist-reveal 460ms ease-out both;
 }
-.waitlist-success #join-description {
+.waitlist-success #join-description,
+#email-description {
   max-width: none;
   margin: 4px 0 0;
   font-size: 1.0625rem;
@@ -374,10 +405,11 @@
 .waitlist-form .primary-button:active {
   transform: scale(0.98);
 }
-.waitlist-success .primary-button {
+.waitlist-success .primary-button,
+.email-action .primary-button {
   margin-top: 20px;
 }
-.waitlist-form .primary-button:disabled {
+.waitlist-form .primary-button:is(:disabled, [aria-disabled='true']) {
   background: #d7e5dc;
   color: #45574e;
   box-shadow: none;

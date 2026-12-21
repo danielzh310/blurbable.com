@@ -302,7 +302,7 @@ function SignupForm({
               ? 'you’re already on the waitlist.'
               : waitlistCopy.title}
           </h2>
-          <p id="join-description">we’ll email your invite.</p>
+          <p id="join-description">{waitlistCopy.next}</p>
           {notice && (
             <p className="waitlist-note" role="status">
               {notice}
