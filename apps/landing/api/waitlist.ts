@@ -171,9 +171,12 @@ async function handleWaitlist(request: Request): Promise<Response> {
     }
     if (signup.outcome === 'closed') return reply(503, 'signup_paused');
     if (signup.outcome !== 'joined') return reply(422, 'signup_unavailable');
-    // Existing members have no pending receipt. Keep the response identical
-    // so visitors can't look up another person's waitlist membership.
-    if (!signup.receipt_id || !signup.recipient) return joinedResponse();
+    // Only the allowlisted Preview inbox can get a membership-specific reply.
+    // Public requests stay idempotent without exposing a lookup by email.
+    if (!signup.receipt_id || !signup.recipient) {
+      if (onPreview && mode === 'verify') return reply(409, 'already_joined');
+      return joinedResponse();
+    }
     const message = waitlistReceipt(linkOrigin, signup.receipt_id);
     if (preview) return joinedResponse(message);
     // Membership is already durable. A delivery outage must not undo it.

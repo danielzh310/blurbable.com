@@ -168,12 +168,13 @@
 /* Pause at the current angle so the ring doesn't jump when the request ends. */
 .waitlist-dots g {
   transform-origin: center;
-  animation: dots-turn 5s linear infinite paused;
+  animation: dots-turn 7s linear infinite paused;
 }
 .waitlist-form[data-state='sending'] .waitlist-dots g {
   animation-play-state: running;
 }
-.waitlist-form[data-state='joined'] .waitlist-dots {
+.waitlist-form:is([data-state='settling'], [data-state='joined'])
+  .waitlist-dots {
   transform: rotate(72deg);
 }
 @keyframes dots-expand {
@@ -213,8 +214,11 @@
   outline: none;
   caret-color: transparent;
 }
-.waitlist-success {
-  animation: waitlist-reveal 400ms ease-out 320ms both;
+.waitlist-form[data-state='settling'] .waitlist-success {
+  visibility: hidden;
+}
+.waitlist-form[data-state='joined'] .waitlist-success {
+  animation: waitlist-reveal 460ms ease-out both;
 }
 .waitlist-success #join-description {
   max-width: none;

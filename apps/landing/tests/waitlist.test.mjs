@@ -291,11 +291,15 @@ test('waitlist lifecycle', async (t) => {
       assert.ok(testMail.text.includes(preview + '/#unsubscribe/'));
       const optout = action(testMail.text.split('\n\n').at(-1));
       await client('https://unrelated.vercel.app', optout, 403);
-      await client(preview, owner, 200);
+      for (const host of [preview, branch]) {
+        assert.deepEqual(await client(host, signup('OWNER@example.org'), 409), {
+          error: 'already_joined',
+        });
+      }
       assert.equal(
         deliveries.length,
         initialCount + 1,
-        'preview can replay the flow without resending mail',
+        'preview rejects a repeat on both hosts without resending mail',
       );
       await client(branch, optout, 200);
       process.env.WAITLIST_MODE = 'open';

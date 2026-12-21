@@ -20,8 +20,10 @@ import { Check } from 'lucide-react';
 import { siteDetails, waitlistCopy } from '../../siteDetails';
 import { WaitlistMark } from './WaitlistMark';
 
-// Start the animation alongside the request. Only a successful response waits
-// for expansion to finish. Errors can return to the editable form immediately.
+const alreadyJoined = 'you’re already on the waitlist.';
+
+// Start with the request. Keep the enlarged mark centered for the last
+// part of the animation, then hold it there until the server responds.
 function expandMark(panel: HTMLDivElement | null) {
   const mark = panel?.querySelector<HTMLElement>('.waitlist-emblem');
   if (
@@ -31,13 +33,19 @@ function expandMark(panel: HTMLDivElement | null) {
   )
     return;
 
-  const offset = (panel.offsetHeight - mark.offsetHeight) / 2;
+  const dialog = panel.closest('dialog');
+  if (!dialog) return;
+  dialog.scrollTop = 0;
+  const offset =
+    dialog.clientHeight / 2 - mark.offsetTop - mark.offsetHeight / 2;
+  const centered = `translateY(${offset}px) scale(2.25)`;
   return mark.animate(
     [
-      { transform: 'none' },
-      { transform: `translateY(${offset}px) scale(2.25)` },
+      { transform: 'none', easing: 'cubic-bezier(.4, 0, .2, 1)' },
+      { transform: centered, offset: 0.58 },
+      { transform: centered },
     ],
-    { duration: 680, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' },
+    { duration: 1700, fill: 'forwards' },
   );
 }
 
@@ -83,6 +91,7 @@ function SignupForm({
   const [emailError, setEmailError] = useState('');
   const [notice, setNotice] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [settling, setSettling] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const pending = useRef<AbortController | null>(null);
@@ -94,38 +103,56 @@ function SignupForm({
   // Only remember successful attempts on this page. The database enforces
   // uniqueness across devices without exposing other people's membership.
   const joinedHere = useRef(new Set<string>());
-  const isPublic =
-    !import.meta.env.DEV && import.meta.env.WAITLIST_MODE === 'open';
   const hasEmail = Boolean(email.trim());
 
-  // Shrink the sheet as the mark returns to the top of the receipt.
+  // Move the mark and resize the sheet together. Only reveal the receipt
+  // once both animations have finished, even on a slow device.
   useLayoutEffect(() => {
     const element = panel.current;
+    const mark = element?.querySelector<HTMLElement>('.waitlist-emblem');
+    if (!open || !submitted || !settling) return;
     if (
-      !open ||
-      !submitted ||
+      !mark?.animate ||
       !element?.animate ||
       !formHeight.current ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    )
+    ) {
+      markMotion.current?.cancel();
+      setSettling(false);
       return;
+    }
+    const from = getComputedStyle(mark).transform;
+    markMotion.current?.cancel();
+    const timing = { duration: 820, easing: 'cubic-bezier(.35, 0, .2, 1)' };
+    const returnMark = mark.animate(
+      [{ transform: from }, { transform: 'none' }],
+      timing,
+    );
     const resize = element.animate(
       [
         { height: formHeight.current + 'px' },
         { height: element.offsetHeight + 'px' },
       ],
-      { duration: 560, easing: 'cubic-bezier(.32, 0, .2, 1)' },
+      timing,
     );
-    return () => resize.cancel();
-  }, [open, submitted]);
+    let active = true;
+    Promise.allSettled([returnMark.finished, resize.finished]).then(() => {
+      if (active) setSettling(false);
+    });
+    return () => {
+      active = false;
+      returnMark.cancel();
+      resize.cancel();
+    };
+  }, [open, submitted, settling]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || settling) return;
     const frame = requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
-  }, [open, submitted]);
+  }, [open, submitted, settling]);
 
   useEffect(() => {
     if (open && emailError) emailInput.current?.focus();
@@ -143,6 +170,7 @@ function SignupForm({
     setEmailError('');
     setAdult(false);
     setSubmitted(false);
+    setSettling(false);
     setEmail('');
     setSending(false);
     setNotice('');
@@ -154,8 +182,8 @@ function SignupForm({
     if (!adult || !hasEmail || emailError || submitted || pending.current)
       return;
     const address = email.trim().toLowerCase();
-    if (isPublic && joinedHere.current.has(address)) {
-      setEmailError('you’re already on the waitlist.');
+    if (joinedHere.current.has(address)) {
+      setEmailError(alreadyJoined);
       return;
     }
     const controller = new AbortController();
@@ -164,6 +192,7 @@ function SignupForm({
     setNotice('');
     setPreview(null);
     markMotion.current?.cancel();
+    let showReceipt = false;
     const failure = 'couldn’t reach signup. please try again.';
     try {
       const expansion = expandMark(panel.current);
@@ -183,7 +212,7 @@ function SignupForm({
       const result = await response.json();
       if (controller.signal.aborted) return;
       if (response.ok && result.status === 'joined') {
-        if (isPublic && !result.receiptFailed) joinedHere.current.add(address);
+        if (!result.receiptFailed) joinedHere.current.add(address);
         await expanded;
         if (controller.signal.aborted) return;
         if (import.meta.env.DEV)
@@ -194,8 +223,13 @@ function SignupForm({
           );
         }
         formHeight.current = panel.current?.offsetHeight ?? 0;
+        setSettling(Boolean(expansion));
+        showReceipt = true;
         setSubmitted(true);
         setEmail('');
+      } else if (result.error === 'already_joined') {
+        joinedHere.current.add(address);
+        setEmailError(alreadyJoined);
       } else if (result.error === 'preview_recipient') {
         setEmailError('use the test email set for this preview in vercel.');
       } else if (result.error === 'preview_origin') {
@@ -229,12 +263,7 @@ function SignupForm({
       if (!controller.signal.aborted) setNotice(failure);
     } finally {
       if (pending.current === controller) {
-        const expansion = markMotion.current;
-        if (expansion?.currentTime) {
-          expansion.playbackRate =
-            expansion.playState === 'finished' ? -1.25 : -2;
-          expansion.play();
-        } else expansion?.cancel();
+        if (!showReceipt) markMotion.current?.cancel();
         pending.current = null;
         setSending(false);
       }
@@ -246,18 +275,20 @@ function SignupForm({
       className="waitlist-form"
       ref={panel}
       data-state={
-        submitted
-          ? 'joined'
-          : sending
-            ? 'sending'
-            : hasEmail
-              ? 'editing'
-              : 'empty'
+        settling
+          ? 'settling'
+          : submitted
+            ? 'joined'
+            : sending
+              ? 'sending'
+              : hasEmail
+                ? 'editing'
+                : 'empty'
       }
     >
       <WaitlistMark />
       <span className="sr-only" role="status">
-        {sending ? 'joining the waitlist…' : ''}
+        {sending || settling ? 'joining the waitlist…' : ''}
       </span>
       {submitted ? (
         <div className="waitlist-success">
