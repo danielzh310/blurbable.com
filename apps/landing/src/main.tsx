@@ -14,7 +14,9 @@ try {
 // Keep the link in memory only. Opening a link never changes signup status.
 const root = ReactDOM.createRoot(document.getElementById('root')!);
 function renderPage() {
-  const match = /^#(confirm|unsubscribe)\/(.*)$/.exec(window.location.hash);
+  const match = /^#(confirm|unsubscribe|rejoin)\/(.*)$/.exec(
+    window.location.hash,
+  );
   let link: EmailLink | undefined;
   if (match) {
     link = { action: match[1] as EmailLink['action'], token: match[2] };

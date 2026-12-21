@@ -20,7 +20,7 @@ import { Check } from 'lucide-react';
 import { siteDetails, waitlistCopy } from '../../siteDetails';
 import { WaitlistMark } from './WaitlistMark';
 
-type Receipt = 'joined' | 'already_joined';
+type Receipt = 'joined' | 'already_joined' | 'check_email';
 
 // Start with the request. Keep the enlarged mark centered for the last
 // part of the animation, then hold it there until the server responds.
@@ -100,8 +100,7 @@ function SignupForm({
   const panel = useRef<HTMLDivElement>(null);
   const markMotion = useRef<Animation>();
   const formHeight = useRef(0);
-  // Only remember successful attempts on this page. The database enforces
-  // uniqueness across devices without exposing other people's membership.
+  // A previous join can change in another tab. Always ask the server first.
   const joinedHere = useRef(new Set<string>());
   const hasEmail = Boolean(email.trim());
 
@@ -194,10 +193,10 @@ function SignupForm({
       markMotion.current = expansion;
       const expanded = expansion?.finished.catch(() => undefined);
 
-      // Both results follow the same animation, including a repeat that
-      // we can recognize locally without another request or receipt email.
+      // Keep the same transition for new, repeat and returning visitors.
       const reveal = async (outcome: Receipt, deliveryFailed = false) => {
-        if (!deliveryFailed) joinedHere.current.add(address);
+        if (outcome === 'check_email') joinedHere.current.delete(address);
+        else if (!deliveryFailed) joinedHere.current.add(address);
         await expanded;
         if (controller.signal.aborted) return;
         if (deliveryFailed) {
@@ -211,10 +210,6 @@ function SignupForm({
         setReceipt(outcome);
         setEmail('');
       };
-      if (joinedHere.current.has(address)) {
-        await reveal('already_joined');
-        return;
-      }
 
       const response = await fetch('/api/waitlist', {
         method: 'POST',
@@ -232,7 +227,15 @@ function SignupForm({
       if (response.ok && result.status === 'joined') {
         if (import.meta.env.DEV)
           setPreview(result.preview?.unsubscribe ?? null);
-        await reveal('joined', result.receiptFailed);
+        await reveal(
+          joinedHere.current.has(address) ? 'already_joined' : 'joined',
+          result.receiptFailed,
+        );
+      } else if (response.ok && result.status === 'check_email') {
+        if (import.meta.env.DEV) setPreview(result.preview?.rejoin ?? null);
+        await reveal('check_email');
+      } else if (result.error === 'verification_failed') {
+        setNotice('we couldn’t send the link. please try again.');
       } else if (result.error === 'already_joined') {
         await reveal('already_joined');
       } else if (result.error === 'preview_recipient') {
@@ -298,11 +301,17 @@ function SignupForm({
       {receipt ? (
         <div className="waitlist-success">
           <h2 ref={heading} id="join-title" tabIndex={-1}>
-            {receipt === 'already_joined'
-              ? 'you’re already on the waitlist.'
-              : waitlistCopy.title}
+            {receipt === 'check_email'
+              ? 'check your inbox.'
+              : receipt === 'already_joined'
+                ? 'you’re already on the waitlist.'
+                : waitlistCopy.title}
           </h2>
-          <p id="join-description">{waitlistCopy.next}</p>
+          <p id="join-description">
+            {receipt === 'check_email'
+              ? 'use the link in your email to rejoin within 24 hours.'
+              : waitlistCopy.next}
+          </p>
           {notice && (
             <p className="waitlist-note" role="status">
               {notice}
@@ -314,7 +323,7 @@ function SignupForm({
           {import.meta.env.DEV && preview && (
             <div className="waitlist-preview-links">
               <a href={preview} target="_blank" rel="noreferrer">
-                unsubscribe
+                {receipt === 'check_email' ? 'review request' : 'unsubscribe'}
               </a>
             </div>
           )}

@@ -22,6 +22,10 @@ export async function handleRequest(pool, email, remove = false) {
     );
     const row = result.rows[0];
     if (remove) {
+      await client.query(
+        'delete from waitlist_private.rejoin_requests where lower(email) = lower($1)',
+        [email],
+      );
       // Use the same opt-out as the signed link. Never remove an existing
       // suppression, and leave shared network limits to expire normally.
       await client.query(

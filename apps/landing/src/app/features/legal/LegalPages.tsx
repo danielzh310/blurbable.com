@@ -39,10 +39,15 @@ function WaitlistPrivacy() {
         waitlist and email you about beta access.
       </p>
       <p>
-        you join when you submit the form. there’s no second signup step by
-        email. resend receives the email address and message, including an
-        unsubscribe link. if someone used your email without your permission,
-        you can unsubscribe or contact us.
+        first-time signups join when the form is submitted. resend receives your
+        address and the email we send, including any links. if someone used your
+        email without permission, you can unsubscribe or contact us.
+      </p>
+      <p>
+        if you sign up again after unsubscribing, we send a verification link
+        that expires in 24 hours. you stay unsubscribed until you confirm. we
+        store your pending address separately and remove expired requests during
+        hourly cleanup.
       </p>
       <p>
         to limit repeated requests, we use temporary coded identifiers derived

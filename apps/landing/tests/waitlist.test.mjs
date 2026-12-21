@@ -142,11 +142,41 @@ test('waitlist lifecycle', async (t) => {
       assert.equal(await count('signups'), 0);
       assert.equal(await count('suppressions'), 1);
       await db.exec('delete from waitlist_private.rate_limits');
-      assert.deepEqual(await post(signup(first.email.toUpperCase()), 422), {
-        error: 'signup_unavailable',
-      });
+      const pending = await post(signup(first.email.toUpperCase()));
+      assert.equal(pending.status, 'check_email');
+      const link = pending.preview.rejoin;
+      assert.equal((await post(first)).preview.rejoin, link);
+      assert.equal(await count('rejoin_requests'), 1);
+      const rejoin = action(link);
+      await get(link);
+      await post({ ...rejoin, action: 'unsubscribe' }, 410);
+      await post({ ...rejoin, token: rejoin.token + 'x' }, 410);
+      assert.equal(await count('suppressions'), 1);
       assert.equal(await count('signups'), 0);
       assert.equal(deliveries.length, 0);
+      await db.exec(
+        "update waitlist_private.rejoin_requests set expires_at = now() - interval '1 second'",
+      );
+      await post(rejoin, 410);
+      await db.exec('select waitlist_private.cleanup()');
+      assert.equal(await count('rejoin_requests'), 0);
+      assert.equal(await count('suppressions'), 1);
+      const fresh = action((await post(first)).preview.rejoin);
+      assert.notEqual(fresh.token, rejoin.token);
+      await post(rejoin, 410);
+      const returned = await post(fresh);
+      assert.equal(returned.status, 'done');
+      await post(fresh, 410);
+      assert.equal(await count('rejoin_requests'), 0);
+      assert.equal(await count('suppressions'), 0);
+      assert.equal(await count('signups'), 1);
+      await post(stop);
+      assert.equal(await count('signups'), 1);
+      await post(action(returned.preview.unsubscribe));
+      await post(fresh, 410);
+      assert.equal(await count('signups'), 0);
+      assert.equal(await count('suppressions'), 1);
+      await db.exec('delete from waitlist_private.rate_limits');
     },
   );
   await t.test(
@@ -240,7 +270,7 @@ test('waitlist lifecycle', async (t) => {
       '/server/waitlist-db.ts',
     );
     const env = { ...process.env };
-    const client = async (host, body, status) => {
+    const client = async (host, body, status, expected = 'joined') => {
       const request = new Request(host + '/api/waitlist', {
         method: 'POST',
         headers: {
@@ -254,7 +284,7 @@ test('waitlist lifecycle', async (t) => {
       const result = await response.json();
       assert.equal(response.status, status, result.error);
       if (status === 200 && body.email)
-        assert.deepEqual(result, { status: 'joined' });
+        assert.deepEqual(result, { status: expected });
       return result;
     };
     try {
@@ -413,6 +443,46 @@ test('waitlist lifecycle', async (t) => {
       await client(live, signup('late@example.org'), 503);
       await client(live, action(unsubscribe), 200);
       assert.equal(deliveries.length, initialCount + 2);
+      await t.test(
+        'only a valid rejoin link restores a live signup',
+        async () => {
+          await db.exec('delete from waitlist_private.rate_limits');
+          process.env.WAITLIST_MODE = 'open';
+          const before = await count('signups');
+          await client(live, visitor, 200, 'check_email');
+          const verification = JSON.parse(deliveries.at(-1).body);
+          assert.deepEqual(verification.to, [visitor.email]);
+          assert.match(verification.text, /24 hours/);
+          const url = verification.text.split('\n\n')[2];
+          assert.ok(url.startsWith(live + '/#rejoin/'));
+          assert.ok(verification.html.includes('href="' + url + '"'));
+          assert.doesNotMatch(
+            verification.html,
+            /vercel\.app|#unsubscribe|visitor@example/,
+          );
+          await client(
+            live,
+            signup(visitor.email.toUpperCase()),
+            200,
+            'check_email',
+          );
+          assert.equal(deliveries.length, initialCount + 3);
+          assert.equal(await count('signups'), before);
+          process.env.WAITLIST_MODE = 'paused';
+          await client(live, action(url), 503);
+          process.env.WAITLIST_MODE = 'open';
+          await client(live, action(url), 200);
+          await client(live, action(url), 410);
+          assert.equal(await count('signups'), before + 1);
+          assert.equal(deliveries.length, initialCount + 4);
+          const receipt = JSON.parse(deliveries.at(-1).body);
+          const stopAgain = receipt.text.split('\n\n').at(-1);
+          assert.notEqual(stopAgain, unsubscribe);
+          assert.ok(stopAgain.startsWith(live + '/#unsubscribe/'));
+          await client(live, action(stopAgain), 200);
+          assert.equal(await count('signups'), before);
+        },
+      );
     } finally {
       for (const name of [
         'VERCEL',
@@ -450,9 +520,10 @@ test('waitlist lifecycle', async (t) => {
           await handleRequest(pool, body.email, true),
           'no signup found',
         );
-        assert.deepEqual(await post(body, 422), {
-          error: 'signup_unavailable',
-        });
+        const pending = await post(body);
+        assert.equal(pending.status, 'check_email');
+        await handleRequest(pool, body.email, true);
+        await post(action(pending.preview.rejoin), 410);
         assert.equal(await handleRequest(pool, body.email), 'no signup found');
         assert.equal(await count('signups'), 1);
       } finally {
@@ -482,6 +553,14 @@ test('waitlist lifecycle', async (t) => {
         await db.exec('set role ' + role);
         await assert.rejects(
           db.query('select * from waitlist_private.signups'),
+          { code: '42501' },
+        );
+        await assert.rejects(
+          db.query('select * from waitlist_private.rejoin_requests'),
+          { code: '42501' },
+        );
+        await assert.rejects(
+          db.query('select waitlist_private.confirm_rejoin(gen_random_uuid())'),
           { code: '42501' },
         );
         await assert.rejects(db.query('select waitlist_private.cleanup()'), {

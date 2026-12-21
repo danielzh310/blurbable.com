@@ -1,9 +1,15 @@
 import {
   applyEmailAction,
+  confirmRejoin,
   joinWaitlist,
   recordReceipt,
+  recordVerification,
 } from '../server/waitlist-store.js';
-import { waitlistReceipt, sendReceipt } from '../server/waitlist-mail.js';
+import {
+  waitlistReceipt,
+  rejoinMessage,
+  sendWaitlistMail,
+} from '../server/waitlist-mail.js';
 import { acceptsOrigin, deploymentMode } from '../server/waitlist-config.js';
 
 // Same-origin Vercel Function. The browser can request beta emails only after
@@ -84,7 +90,9 @@ async function handleWaitlist(request: Request): Promise<Response> {
   // works if intake is paused. Only an explicit POST consumes a link.
   if ('action' in data) {
     if (
-      (data.action !== 'confirm' && data.action !== 'unsubscribe') ||
+      (data.action !== 'confirm' &&
+        data.action !== 'unsubscribe' &&
+        data.action !== 'rejoin') ||
       !('token' in data) ||
       typeof data.token !== 'string' ||
       Object.keys(data).length !== 2
@@ -94,6 +102,29 @@ async function handleWaitlist(request: Request): Promise<Response> {
       return reply(403, 'invalid_origin');
     }
     try {
+      if (data.action === 'rejoin') {
+        if (!localTest && deploymentMode() !== 'open')
+          return reply(503, 'signup_paused');
+        const signup = await confirmRejoin(data.token);
+        if (!signup) return reply(410, 'link_unavailable');
+        const fixture =
+          localTest && signup.recipient.toLowerCase().endsWith('@example.com');
+        const receipt = waitlistReceipt(
+          signup.signup_id,
+          fixture ? url : undefined,
+        );
+        const receiptFailed =
+          !fixture &&
+          !(await deliverReceipt(signup.recipient, signup.signup_id, receipt));
+        return Response.json(
+          {
+            status: 'done',
+            preview: fixture ? receipt : undefined,
+            receiptFailed: receiptFailed || undefined,
+          },
+          { headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
       const applied = await applyEmailAction(data.action, data.token);
       if (!applied) return reply(410, 'link_unavailable');
       return Response.json(
@@ -165,6 +196,28 @@ async function handleWaitlist(request: Request): Promise<Response> {
       return response;
     }
     if (signup.outcome === 'closed') return reply(503, 'signup_paused');
+    if (signup.outcome === 'verify_rejoin') {
+      let message;
+      if (signup.receipt_id && signup.recipient) {
+        message = rejoinMessage(signup.receipt_id, preview ? url : undefined);
+        if (!preview) {
+          try {
+            await sendWaitlistMail(
+              signup.recipient,
+              signup.receipt_id,
+              message,
+            );
+            await recordVerification(signup.receipt_id);
+          } catch {
+            return reply(503, 'verification_failed');
+          }
+        }
+      }
+      return Response.json(
+        { status: 'check_email', preview: preview ? message : undefined },
+        { headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
     if (signup.outcome !== 'joined') return reply(422, 'signup_unavailable');
     // Only the allowlisted Preview inbox can get a membership-specific reply.
     // Public requests stay idempotent without exposing a lookup by email.
@@ -177,16 +230,13 @@ async function handleWaitlist(request: Request): Promise<Response> {
       preview ? url : undefined,
     );
     if (preview) return joinedResponse(message);
-    // Membership is already durable. A delivery outage must not undo it.
-    try {
-      await sendReceipt(
+    if (
+      !(await deliverReceipt(
         mode === 'verify' ? email : signup.recipient,
         signup.receipt_id,
         message,
-      );
-      await recordReceipt(signup.receipt_id);
-    } catch {
-      console.error('Waitlist receipt delivery or recording failed');
+      ))
+    ) {
       return joinedResponse(undefined, true);
     }
   } catch {
@@ -195,6 +245,22 @@ async function handleWaitlist(request: Request): Promise<Response> {
   }
 
   return joinedResponse();
+}
+
+// Membership is already durable. A delivery outage must not undo it.
+async function deliverReceipt(
+  email: string,
+  id: string,
+  receipt: ReturnType<typeof waitlistReceipt>,
+) {
+  try {
+    await sendWaitlistMail(email, id, receipt);
+    await recordReceipt(id);
+    return true;
+  } catch {
+    console.error('Waitlist receipt delivery or recording failed');
+    return false;
+  }
 }
 
 function joinedResponse(

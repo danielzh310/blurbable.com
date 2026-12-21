@@ -2,13 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { waitlistCopy } from '../../siteDetails';
 import { WaitlistMark } from './WaitlistMark';
 
-export type EmailLink = { action: 'confirm' | 'unsubscribe'; token: string };
+export type EmailLink = {
+  action: 'confirm' | 'unsubscribe' | 'rejoin';
+  token: string;
+};
 
 export function EmailAction({ link }: { link: EmailLink }) {
   const [state, setState] = useState<
     'ready' | 'sending' | 'done' | 'expired' | 'error'
   >('ready');
   const confirming = link.action === 'confirm';
+  const rejoining = link.action === 'rejoin';
+  const [receiptFailed, setReceiptFailed] = useState(false);
   const finished = state === 'done' || state === 'expired';
   const heading = useRef<HTMLHeadingElement>(null);
   const pending = useRef(false);
@@ -16,14 +21,23 @@ export function EmailAction({ link }: { link: EmailLink }) {
   let description = confirming
     ? 'join the free beta waitlist. you can unsubscribe anytime.'
     : 'we’ll take you off the waitlist and stop sending beta emails.';
+  if (rejoining) {
+    title = 'rejoin the waitlist?';
+    description = 'get beta emails again. you can unsubscribe anytime.';
+  }
   if (state === 'expired') {
     title = 'this link isn’t available.';
     description = 'it may have expired or already been used.';
   } else if (state === 'done') {
-    title = confirming ? waitlistCopy.title : 'you’re unsubscribed.';
-    description = confirming
-      ? waitlistCopy.next
-      : 'you won’t get any more beta emails.';
+    title = rejoining
+      ? 'you’re back on the waitlist.'
+      : confirming
+        ? waitlistCopy.title
+        : 'you’re unsubscribed.';
+    description =
+      confirming || rejoining
+        ? waitlistCopy.next
+        : 'you won’t get any more beta emails.';
   }
 
   useEffect(() => {
@@ -45,10 +59,14 @@ export function EmailAction({ link }: { link: EmailLink }) {
       });
       if (response.status === 410) {
         setState('expired');
-      } else if (response.ok && (await response.json()).status === 'done') {
-        setState('done');
       } else {
-        setState('error');
+        const result = await response.json();
+        if (response.ok && result.status === 'done') {
+          setReceiptFailed(Boolean(result.receiptFailed));
+          setState('done');
+        } else {
+          setState('error');
+        }
       }
     } catch {
       setState('error');
@@ -78,15 +96,26 @@ export function EmailAction({ link }: { link: EmailLink }) {
             {title}
           </h1>
           <p id="email-description">{description}</p>
+          {receiptFailed && (
+            <p className="waitlist-note" role="status">
+              we couldn’t confirm delivery of your receipt.
+            </p>
+          )}
           {state === 'error' && (
             <p className="waitlist-note" role="alert">
               couldn’t save that change. please try again.
             </p>
           )}
           {finished ? (
-            <a className="primary-button" href="#home">
-              back to blurbable
-            </a>
+            rejoining && state === 'expired' ? (
+              <a className="primary-button" href="#join">
+                request a new link
+              </a>
+            ) : (
+              <a className="primary-button" href="#home">
+                back to blurbable
+              </a>
+            )
           ) : (
             <button
               type="button"
@@ -96,9 +125,11 @@ export function EmailAction({ link }: { link: EmailLink }) {
             >
               {state === 'sending'
                 ? 'saving…'
-                : confirming
-                  ? 'confirm email'
-                  : 'unsubscribe'}
+                : rejoining
+                  ? 'rejoin the waitlist'
+                  : confirming
+                    ? 'confirm email'
+                    : 'unsubscribe'}
             </button>
           )}
           <div className="email-action-links">

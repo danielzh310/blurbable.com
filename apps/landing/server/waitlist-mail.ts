@@ -1,9 +1,9 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { siteDetails } from '../src/app/siteDetails.js';
 import { publicOrigin } from './waitlist-config.js';
-import { renderReceipt } from './waitlist-receipt.js';
+import { renderReceipt, renderRejoin } from './waitlist-receipt.js';
 
-type Action = 'confirm' | 'unsubscribe';
+type Action = 'confirm' | 'unsubscribe' | 'rejoin';
 
 function sign(value: string) {
   const secret = process.env.WAITLIST_LINK_SECRET;
@@ -33,13 +33,24 @@ export function verifyLink(action: Action, token: string) {
   return { id: parts[0], challenge: parts[1] };
 }
 
+function fixtureOrigin(localFixture?: URL) {
+  return localFixture &&
+    ['localhost', '127.0.0.1'].includes(localFixture.hostname)
+    ? localFixture.origin
+    : null;
+}
+
+export function rejoinMessage(requestId: string, localFixture?: URL) {
+  const origin = fixtureOrigin(localFixture) ?? publicOrigin;
+  return renderRejoin(
+    origin + '/#rejoin/' + requestId + '.' + sign('rejoin:' + requestId),
+  );
+}
+
 export function waitlistReceipt(signupId: string, localFixture?: URL) {
   // Preview URLs can include the account owner's name. Preview and production
   // may also use different signing keys, so test mail uses the project inbox.
-  const local =
-    localFixture && ['localhost', '127.0.0.1'].includes(localFixture.hostname)
-      ? localFixture.origin
-      : null;
+  const local = fixtureOrigin(localFixture);
   if (!local && process.env.VERCEL_ENV !== 'production') {
     return renderReceipt(
       `mailto:${siteDetails.contactEmail}?subject=unsubscribe`,
@@ -50,10 +61,10 @@ export function waitlistReceipt(signupId: string, localFixture?: URL) {
   return renderReceipt((local ?? publicOrigin) + path);
 }
 
-export async function sendReceipt(
+export async function sendWaitlistMail(
   email: string,
   signupId: string,
-  message: ReturnType<typeof waitlistReceipt>,
+  message: ReturnType<typeof waitlistReceipt | typeof rejoinMessage>,
 ) {
   const key = process.env.RESEND_API_KEY;
   const sender = process.env.WAITLIST_FROM?.trim();
@@ -68,7 +79,8 @@ export async function sendReceipt(
     headers: {
       Authorization: 'Bearer ' + key,
       'Content-Type': 'application/json',
-      'Idempotency-Key': 'beta-receipt/' + signupId,
+      'Idempotency-Key':
+        ('rejoin' in message ? 'beta-rejoin/' : 'beta-receipt/') + signupId,
     },
     body: JSON.stringify({
       from: `blurbable <${address}>`,
@@ -80,6 +92,6 @@ export async function sendReceipt(
     }),
   });
   if (!response.ok || !(await response.json()).id) {
-    throw new Error('Receipt delivery failed');
+    throw new Error('Waitlist email delivery failed');
   }
 }

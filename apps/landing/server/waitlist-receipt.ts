@@ -1,12 +1,9 @@
 import { siteDetails, waitlistCopy } from '../src/app/siteDetails.js';
 
-const subject = 'you’re on the blurbable beta waitlist';
-const next =
-  'we’ll email you an install link or an invite code when it’s your turn.';
-
-// The template has one action. All content is project copy, never form input.
-// Table layout and inline styles keep it readable without images or web fonts.
 export function renderReceipt(unsubscribe: string) {
+  const subject = 'you’re on the blurbable beta waitlist';
+  const next =
+    'we’ll email you an install link or an invite code when it’s your turn.';
   const byEmail = unsubscribe.startsWith('mailto:');
   const action = byEmail ? 'unsubscribe by email' : 'unsubscribe';
   const text = [
@@ -18,7 +15,41 @@ export function renderReceipt(unsubscribe: string) {
     ...(byEmail ? [] : [unsubscribe]),
   ].join('\n\n');
 
-  const html = `<!doctype html>
+  const html = template(
+    subject,
+    waitlistCopy.title,
+    next,
+    `didn’t sign up or changed your mind?
+     <a href="${unsubscribe}" style="color:#0a4b39;text-decoration:underline;white-space:nowrap;">${action}</a>`,
+  );
+  return { subject, text, html, unsubscribe };
+}
+
+export function renderRejoin(rejoin: string) {
+  const subject = 'confirm your return to the blurbable waitlist';
+  const next = 'confirm within 24 hours to get beta emails again.';
+  const footer =
+    'didn’t request this? ignore this email and you’ll stay unsubscribed.';
+  const text = [subject + '.', next, rejoin, footer].join('\n\n');
+  const html = template(
+    subject,
+    'rejoin the waitlist?',
+    next,
+    footer,
+    `<a href="${rejoin}" style="display:block;margin-top:24px;border-radius:8px;padding:13px 16px;background-color:#0a4b39;color:#fff;text-decoration:none;text-align:center;font-weight:600;">review request</a>`,
+  );
+  return { subject, text, html, rejoin };
+}
+
+// All text is project copy, never form input. Only signed URLs go in links.
+function template(
+  subject: string,
+  title: string,
+  next: string,
+  footer: string,
+  button = '',
+) {
+  return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -55,12 +86,12 @@ export function renderReceipt(unsubscribe: string) {
               </td>
             </tr>
           </table>
-          <h1 style="margin:32px 0 12px;font-size:30px;line-height:36px;letter-spacing:-0.9px;font-weight:600;color:#153d31;">${waitlistCopy.title}</h1>
+          <h1 style="margin:32px 0 12px;font-size:30px;line-height:36px;letter-spacing:-0.9px;font-weight:600;color:#153d31;">${title}</h1>
           <p style="margin:0;font-size:17px;line-height:26px;color:#425e54;">${next}</p>
+          ${button}
         </td></tr>
         <tr><td class="foot" bgcolor="#f8fbfa" style="padding:20px 36px;border-radius:0 0 20px 20px;font-size:14px;line-height:22px;color:#51685e;">
-          didn’t sign up or changed your mind?
-          <a href="${unsubscribe}" style="color:#0a4b39;text-decoration:underline;white-space:nowrap;">${action}</a>
+          ${footer}
         </td></tr>
       </table>
       <!--[if mso]></td></tr></table><![endif]-->
@@ -68,5 +99,4 @@ export function renderReceipt(unsubscribe: string) {
   </table>
 </body>
 </html>`;
-  return { subject, text, html, unsubscribe };
 }
