@@ -99,7 +99,7 @@
 .signup-paused h2:focus {
   outline: none;
 }
-#join-description {
+:where(#join-description) {
   max-width: 30ch;
   margin-top: 12px;
   margin-inline: auto;
@@ -117,6 +117,8 @@
 /* Keep the form and its receipt on the same left edge. */
 .waitlist-form {
   text-align: left;
+  overflow: clip;
+  overflow-clip-margin: 8px;
 }
 .waitlist-mark {
   display: block;
@@ -132,6 +134,65 @@
   width: 18px;
   height: auto;
 }
+/* The ring expands once on open. Typing gives it one small turn. */
+.waitlist-emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 0 18px -2px;
+}
+.waitlist-dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  transition: transform 600ms var(--motion-ease);
+}
+.waitlist-dots circle {
+  transform-origin: center;
+  animation: dots-expand 580ms var(--motion-ease) both;
+}
+.waitlist-dots circle:nth-child(2) {
+  animation-delay: 65ms;
+}
+.waitlist-dots circle:nth-child(3) {
+  animation-delay: 130ms;
+}
+.waitlist-form:is([data-state='editing'], [data-state='sending'])
+  .waitlist-dots {
+  transform: rotate(42deg);
+}
+.waitlist-form[data-state='sending'] .waitlist-dots g {
+  transform-origin: center;
+  animation: dots-turn 2s linear infinite;
+}
+.waitlist-form[data-state='joined'] .waitlist-dots {
+  transform: rotate(120deg);
+}
+.waitlist-form[data-state='joined'] .waitlist-emblem {
+  animation: mark-settle 440ms var(--motion-ease);
+}
+@keyframes dots-expand {
+  from {
+    opacity: 0;
+    transform: scale(0.56) rotate(-45deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes dots-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes mark-settle {
+  35% {
+    transform: scale(1.08);
+  }
+}
 .waitlist-form h2 {
   color: #173f30;
   font-size: 1.75rem;
@@ -141,31 +202,45 @@
 }
 .waitlist-form h2:focus {
   outline: none;
+  caret-color: transparent;
 }
-.waitlist-form #join-description {
+.waitlist-success {
+  animation: waitlist-reveal 260ms var(--motion-ease) both;
+}
+.waitlist-success #join-description {
   max-width: none;
   margin: 4px 0 0;
   font-size: 1.0625rem;
   line-height: 1.4;
 }
 .waitlist-email-field {
+  position: relative;
   margin-top: 20px;
-  border-radius: 12px;
+  border-radius: 14px;
 }
 .waitlist-email-label {
-  display: block;
-  margin-bottom: 6px;
-  font-weight: 550;
-  font-size: 0.9375rem;
-  line-height: 20px;
+  position: absolute;
+  left: 15px;
+  top: 17px;
+  color: #50665c;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  transform-origin: left center;
+  transition:
+    transform 190ms var(--motion-ease),
+    color 180ms ease;
   cursor: text;
+}
+.waitlist-email-field input:is(:focus, :not(:placeholder-shown)) + label {
+  transform: translateY(-11px) scale(0.77);
+  color: var(--color-brand);
 }
 .waitlist-form input[type='email'] {
   display: block;
   width: 100%;
-  min-height: 46px;
-  padding: 10px 12px;
-  border: 1px solid #637d70;
+  min-height: 56px;
+  padding: 23px 14px 7px;
+  border: 1px solid #7b9085;
   border-radius: inherit;
   background: #fff;
   color: #274337;
@@ -177,18 +252,38 @@
     border-color 160ms ease,
     box-shadow 160ms ease;
 }
-.waitlist-form input[type='email']:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 2px;
+.waitlist-form input[type='email']:focus {
+  outline: 2px solid transparent;
+  box-shadow:
+    0 0 0 1px var(--color-brand),
+    0 0 0 4px rgb(10 75 57 / 8%);
   border-color: var(--color-brand);
 }
-.waitlist-form input[aria-invalid='true'] {
+.waitlist-email-field input[type='email'][aria-invalid='true'] {
   border-color: #912f25;
-  outline-color: #912f25;
+  box-shadow: 0 0 0 1px #912f25;
 }
-.waitlist-form input::placeholder {
-  color: #59656b;
-  opacity: 1;
+/* Swap the hint and checkbox without moving the email field under the cursor. */
+.waitlist-age-slot {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  color: #45574e;
+  font-size: 0.9375rem;
+}
+.waitlist-age-slot > * {
+  animation: waitlist-reveal 220ms var(--motion-ease) both;
+}
+@keyframes waitlist-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .waitlist-age-confirm {
   position: relative;
@@ -197,7 +292,6 @@
   justify-content: flex-start;
   gap: 10px;
   min-height: 44px;
-  margin-top: 4px;
   padding-block: 12px;
   color: #274337;
   font-size: 1rem;
@@ -242,6 +336,7 @@
 }
 .waitlist-email-consent,
 .waitlist-privacy {
+  max-width: none;
   margin-top: 14px;
   color: #45574e;
   font-size: 0.875rem;
@@ -258,9 +353,15 @@
   width: 100%;
   min-height: 48px;
   padding: 10px 18px;
-  margin-top: 12px;
+  margin-top: 8px;
+  border-radius: 14px;
   font-size: 1.0625rem;
   box-shadow: none;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 180ms var(--motion-ease),
+    box-shadow 180ms ease;
 }
 .waitlist-form .primary-button:active {
   transform: scale(0.98);
