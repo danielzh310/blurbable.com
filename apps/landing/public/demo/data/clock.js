@@ -21,6 +21,12 @@ function demoMoment() {
   return { date, slot: Math.floor(date.getTime() / quarterHourMs) };
 }
 
+// Scheduled chats use local calendar dates while the demo clock can still
+// advance them for testing. Sample posts keep their fixed timeline.
+export function chatTime() {
+  return Date.now() + demoOffsetMs;
+}
+
 function advancePostingWindow() {
   demoOffsetMs += quarterHourMs - (demoMoment().date.getTime() % quarterHourMs);
 }

@@ -7,6 +7,7 @@ import { format } from 'prettier';
 import {
   ArrowUp,
   CalendarDays,
+  CalendarPlus,
   Check,
   ChevronDown,
   ChevronRight,
@@ -21,6 +22,7 @@ import {
   Plus,
   Search,
   Settings,
+  Smile,
   SquarePen,
   Sun,
   UserRoundPlus,
@@ -36,6 +38,7 @@ const license = await readFile(new URL('LICENSE', packageRoot), 'utf8');
 const icons = {
   'arrow-up': ArrowUp,
   'calendar-days': CalendarDays,
+  'calendar-plus': CalendarPlus,
   check: Check,
   'chevron-down': ChevronDown,
   'chevron-right': ChevronRight,
@@ -50,6 +53,7 @@ const icons = {
   plus: Plus,
   search: Search,
   settings: Settings,
+  smile: Smile,
   'square-pen': SquarePen,
   sun: Sun,
   'user-round-plus': UserRoundPlus,

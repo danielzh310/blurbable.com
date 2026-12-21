@@ -1,3 +1,6 @@
+@import url('./chat-thread.css');
+@import url('./chat-events.css');
+
 /* Inbox header: title and the new blurb button from index.html. */
 .chat-heading {
   display: flex;
@@ -94,14 +97,19 @@
   z-index: -1;
   inset: 2px 0;
   border-radius: inherit;
-  background: linear-gradient(100deg, var(--avatar), var(--paper) 72%, transparent);
+  background: linear-gradient(
+    100deg,
+    var(--avatar),
+    var(--paper) 72%,
+    transparent
+  );
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease-out;
 }
 @media (hover: hover) and (pointer: fine) {
   .chat-row:enabled:hover::before {
-    opacity: .85;
+    opacity: 0.85;
   }
   .chat-back:hover {
     background-color: var(--paper);
@@ -242,25 +250,9 @@
   background: var(--paper);
 }
 
-/* Open conversation: header, messages, and send field. */
-.chat-detail {
-  display: grid;
-  gap: 5px;
-  justify-items: start;
-  padding-bottom: 8px;
-  max-height: 45%;
-  overflow: auto;
-  flex: none;
-}
-.chat-detail p,
-.chat-bubble p {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.chat-detail p,
-.chat-detail small,
+/* Shared back controls for the inbox, contacts and event editor. */
 .chat-back {
-  font-size: 13px;
+  font-size: 14px;
 }
 .chat-action,
 .chat-parent,
@@ -288,13 +280,6 @@
 .chat-back svg {
   transform: rotate(180deg);
 }
-.chat-thread {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 16px;
-  padding: 14px 0;
-}
 .pending-turn {
   display: flex;
   align-items: flex-end;
@@ -315,10 +300,14 @@
   border-radius: 18px 18px 6px 18px;
 }
 @keyframes show-pending-turn {
-  to { opacity: 1; }
+  to {
+    opacity: 1;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pending-turn { opacity: 1; }
+  .pending-turn {
+    opacity: 1;
+  }
 }
 .chat-unread-boundary {
   display: flex;
@@ -334,75 +323,6 @@
   flex: 1;
   height: 1px;
   background: var(--line);
-}
-/* Speaker turns: the avatar sits beside the last line, with the name above the stack. */
-.chat-turn {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  align-self: flex-start;
-  max-width: 92%;
-}
-.chat-turn.mine {
-  flex-direction: row-reverse;
-  align-self: flex-end;
-}
-.chat-turn-avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  background: var(--avatar);
-  color: var(--green);
-  font-weight: 600;
-  line-height: 1;
-}
-.chat-turn-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-  gap: 3px;
-}
-.mine .chat-turn-stack {
-  align-items: flex-end;
-}
-.chat-byline {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0 7px;
-  padding-inline: 3px;
-  font-size: .8125rem;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.chat-byline strong {
-  font-weight: 600;
-}
-.chat-byline time {
-  color: var(--muted);
-  font-size: .75rem;
-}
-.chat-bubble {
-  max-width: 100%;
-  padding: 8px 13px;
-  border-radius: 18px;
-  background: var(--paper);
-  font-size: 1.0625rem;
-  line-height: 1.35;
-}
-.chat-bubble:last-child {
-  border-end-start-radius: 6px;
-}
-.chat-turn.mine .chat-bubble {
-  background: var(--avatar);
-}
-.chat-turn.mine .chat-bubble:last-child {
-  border-end-start-radius: 18px;
-  border-end-end-radius: 6px;
 }
 .chat-event-form input:not([type='checkbox']) {
   min-width: 0;

@@ -1,6 +1,8 @@
 import { $, createIcon, element } from '../../shared/dom.js';
 import { motionQuery, setView } from '../../shell/navigation.js';
 import { createChatComposer } from './chat-composer.js';
+import { groupPortrait } from './chat-identity.js';
+import { eventEditor, eventLink, eventSchedule } from './chat-events.js';
 import { blurbCharacterLimit } from '../write/composer.js';
 import { requireTypedBlurb } from '../../shared/typed-input.js';
 import { demoMoment, usedSlots } from '../../data/clock.js';
@@ -22,14 +24,26 @@ function createChats({ profile, people, now }) {
   let inboxScroll = 0;
   let createChatThread;
   let threadLoadAttempt = 0;
+  let threadSize;
 
   // The destination becomes interactive immediately. Only the previous page
   // is inert while the two surfaces travel together.
   function showPage(children, direction) {
     finishTransition?.();
+    threadSize?.disconnect();
     const previous = page;
     const list = previous?.querySelector('.chat-list');
     if (list) inboxScroll = list.scrollTop;
+    const phone = content.closest('.phone');
+    const fullScreen = children[0].matches('.chat-detail, .event-editor');
+    // Keep the outgoing inbox aligned when the app bars give way to a chat.
+    const enteringChat = fullScreen && !phone.classList.contains('in-chat');
+    const oldTop = content.offsetTop;
+    phone.classList.toggle('in-chat', fullScreen);
+    if (enteringChat && previous) {
+      previous.style.top = oldTop - content.offsetTop + 'px';
+      previous.style.paddingInline = '18px';
+    }
     page = element('div', 'chat-page');
     page.append(...children);
     content.append(page);
@@ -65,15 +79,15 @@ function createChats({ profile, people, now }) {
         day: 'numeric',
       })
       .toLowerCase();
-  const dateInput = (date) =>
-    [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, '0'),
-      String(date.getDate()).padStart(2, '0'),
-    ].join('-');
-
   // Session data: group and direct chats persist until reload; event rooms expire.
-  function room(name, members, parent = null, end = null, days = 0) {
+  function room(
+    name,
+    members,
+    parent = null,
+    end = null,
+    days = 0,
+    start = null,
+  ) {
     const close = new Date(end);
     close.setDate(close.getDate() + days);
     const chat = {
@@ -82,6 +96,8 @@ function createChats({ profile, people, now }) {
       members,
       parent,
       kind: parent ? 'event' : members.length === 2 ? 'direct' : 'group',
+      start,
+      draft: '',
       end,
       days,
       expires: parent ? close.getTime() : Infinity,
@@ -93,15 +109,18 @@ function createChats({ profile, people, now }) {
     return chat;
   }
   const group = room('around the table', [profile, ...people.slice(0, 5)]);
-  const end = new Date(now());
-  end.setDate(end.getDate() + 2);
-  end.setHours(23, 59, 59, 999);
+  const start = new Date(now());
+  start.setDate(start.getDate() + (6 - start.getDay() || 7));
+  start.setHours(12, 30, 0, 0);
+  const end = new Date(start);
+  end.setHours(15, 0);
   const picnic = room(
     'saturday picnic',
     [profile, people[0], people[1]],
     group,
     end,
     2,
+    start,
   );
   const books = room('book swap', [profile, people[2], people[4]]);
   const mira = room(people[0].name, [profile, people[0]]);
@@ -110,28 +129,83 @@ function createChats({ profile, people, now }) {
     if (author === profile || selected === chat)
       chat.readThrough = chat.messages.length;
   }
-  message(mira, profile, 'do you remember the title?', now() - 60 * 60000);
-  message(group, people[0], 'same table next week?', now() - 45 * 60000);
+  const minutesAgo = (minutes) => now() - minutes * 60000;
+  message(
+    mira,
+    profile,
+    'did you end up taking the long way home?',
+    minutesAgo(120),
+  );
   message(
     mira,
     people[0],
-    'found that book you asked about.',
-    now() - 20 * 60000,
+    'of course. the leaves are finally turning 🍂',
+    minutesAgo(112),
   );
-  message(group, people[1], 'i’ll save us a spot.', now() - 30 * 60000);
+  message(mira, people[0], 'just walked past our old bookshop', minutesAgo(62));
+  message(mira, profile, 'the one with the orange cat?', minutesAgo(61));
+  message(
+    mira,
+    people[0],
+    'yes! he’s still asleep in the window',
+    minutesAgo(60),
+  );
+  message(
+    mira,
+    profile,
+    'do you remember the title of that book we saw?',
+    minutesAgo(58),
+  );
+  message(mira, people[0], 'found that book you asked about.', minutesAgo(20));
+  message(group, people[0], 'sunshine on saturday. finally 🌤️', minutesAgo(96));
+  message(group, people[0], 'picnic instead of lunch inside?', minutesAgo(95));
+  message(
+    group,
+    profile,
+    'yes please. i’ll bring the lemonade',
+    minutesAgo(93),
+  );
+  message(group, people[1], 'i can pick up bread on my way', minutesAgo(91));
+  message(
+    group,
+    people[2],
+    'can’t make saturday, but save me a slice of that lemon cake 🍋',
+    minutesAgo(89),
+  );
+  message(
+    group,
+    people[0],
+    'i made a picnic chat for the details',
+    minutesAgo(45),
+  );
+  message(group, people[0], 'same table next week?', minutesAgo(44));
+  message(group, profile, 'wouldn’t miss it', minutesAgo(42));
+  message(group, people[1], 'i’ll save us a spot.', minutesAgo(30));
   group.readThrough = group.messages.length;
-  message(picnic, people[0], 'meet by the big oak?', now() - 12 * 60000);
+  message(picnic, people[0], 'i’ve got the cake and plates', minutesAgo(43));
+  message(picnic, people[0], 'anyone have a picnic blanket?', minutesAgo(42));
+  message(picnic, people[1], 'i do!', minutesAgo(42));
+  message(picnic, people[1], 'what time are we thinking?', minutesAgo(41));
+  message(
+    picnic,
+    profile,
+    'half past twelve? i’ll have the drinks on ice 🧊',
+    minutesAgo(39),
+  );
+  message(picnic, people[0], 'meet by the big oak?', minutesAgo(12));
   message(
     picnic,
     people[1],
     'bringing a blanket and enough peaches for everyone.',
-    now() - 5 * 60000,
+    minutesAgo(5),
   );
+  message(books, people[4], 'are we swapping notes too?', minutesAgo(102));
+  message(books, profile, 'yes, that’s the best part!', minutesAgo(99));
   message(
     books,
     people[2],
     'bringing the paperback with all the little notes.',
-    now() - 80 * 60000,
+    minutesAgo(80),
   );
   books.readThrough = books.messages.length;
 
@@ -276,7 +350,7 @@ function createChats({ profile, people, now }) {
     return el;
   }
   // Thread layout: header, message log, and composer in reading order.
-  async function openRoom(chat, direction = 'forward') {
+  async function openRoom(chat, direction = 'forward', fromParent = false) {
     prune();
     if (!groups.has(chat.id)) {
       openInbox();
@@ -285,44 +359,87 @@ function createChats({ profile, people, now }) {
     selected = chat;
     const header = element('header', 'chat-detail');
     const title = element('h1', '', chat.name);
+    title.title = chat.name;
     title.tabIndex = -1;
-    header.append(
-      back('chats', () => {
+    const bar = element('div', 'chat-bar');
+    const goBack = back('', () => {
+      if (chat.parent && fromParent) openRoom(chat.parent, 'back');
+      else {
         openInbox('back');
-        heading.focus();
-      }),
-      title,
-      element(
-        'p',
-        '',
-        chat.members.map((m) => (m === profile ? 'you' : m.name)).join(', '),
-      ),
+        page
+          .querySelector('[data-room="' + chat.id + '"]')
+          ?.focus({ preventScroll: true });
+      }
+    });
+    goBack.setAttribute(
+      'aria-label',
+      'back to ' + (fromParent && chat.parent ? chat.parent.name : 'chats'),
+    );
+    const identity = element('div', 'chat-identity');
+    identity.append(title);
+    const others = chat.members.filter((member) => member !== profile);
+    bar.append(
+      goBack,
+      groupPortrait(chat.kind === 'direct' ? others : chat.members),
+      identity,
     );
     if (chat.parent) {
-      header.append(
+      identity.append(
         button(
-          'event in ' + chat.parent.name,
+          'from ' + chat.parent.name,
           () => openRoom(chat.parent, 'back'),
           'chat-parent',
         ),
-        element(
-          'small',
-          '',
-          'event ends ' +
-            shortDate(chat.end) +
-            ' · chat closes ' +
-            shortDate(chat.expires),
-        ),
       );
     } else if (chat.kind === 'group') {
-      header.append(button('+ event chat', () => eventForm(chat)));
-      for (const child of groups.values())
-        if (child.parent === chat) header.append(row(child));
+      const names = others.map((person) => person.name).join(', ') + ' & you';
+      const members = element('p', '', names);
+      members.title = names;
+      if (chat.members.length > 4) {
+        members.textContent = chat.members.length + ' members';
+      }
+      identity.append(members);
+    }
+    if (!chat.parent) {
+      const add = button('', () => eventForm(chat), 'chat-add-event');
+      add.setAttribute('aria-label', 'new event chat');
+      add.title = 'new event chat';
+      add.append(createIcon('calendar-plus'));
+      bar.append(add);
+    }
+    header.append(bar);
+    if (chat.parent) header.append(eventSchedule(chat));
+    else {
+      const branches = element('div', 'chat-event-strip');
+      branches.addEventListener(
+        'wheel',
+        (event) => {
+          if (Math.abs(event.deltaX) >= Math.abs(event.deltaY) || event.ctrlKey)
+            return;
+          if (branches.scrollWidth <= branches.clientWidth) return;
+          event.preventDefault();
+          branches.scrollBy({
+            left: Math.sign(event.deltaY) * branches.clientWidth * 0.89,
+            behavior: motionQuery.matches ? 'instant' : 'smooth',
+          });
+        },
+        { passive: false },
+      );
+      for (const child of [...groups.values()]
+        .filter((item) => item.parent === chat)
+        .sort((a, b) => a.start - b.start)) {
+        branches.append(
+          eventLink(child, () => openRoom(child, 'forward', true)),
+        );
+      }
+      header.append(branches);
     }
     // Load the message renderer on first use. The header and back button work while it loads.
     let pending;
     if (!createChatThread) {
-      pending = $('chat-thread-pending').content.firstElementChild.cloneNode(true);
+      pending = $('chat-thread-pending').content.firstElementChild.cloneNode(
+        true,
+      );
       showPage([header, pending], direction);
       title.focus({ preventScroll: true });
       try {
@@ -335,7 +452,7 @@ function createChats({ profile, people, now }) {
         if (header.parentElement === page && !$('friends').hidden) {
           pending.replaceChildren(
             element('p', '', 'messages couldn’t load.'),
-            button('try again', () => openRoom(chat, null)),
+            button('try again', () => openRoom(chat, null, fromParent)),
           );
         }
         return;
@@ -347,7 +464,23 @@ function createChats({ profile, people, now }) {
         return;
       }
     }
-    const { thread, appendMessage, appendUnreadBoundary } = createChatThread(profile);
+    const { thread, appendMessage, appendUnreadBoundary } = createChatThread(
+      profile,
+      chat,
+      now,
+    );
+    if (!chat.messages.length) {
+      const people = chat.members
+        .filter((member) => member !== profile)
+        .map((member) => member.name);
+      thread.append(
+        element(
+          'p',
+          'chat-welcome',
+          'start a conversation with ' + people.join(', '),
+        ),
+      );
+    }
     // Keep the entry boundary visible for this visit. The next visit starts read.
     let boundary;
     chat.messages.forEach((msg, index) => {
@@ -357,14 +490,21 @@ function createChats({ profile, people, now }) {
       appendMessage(msg);
     });
     chat.readThrough = chat.messages.length;
-    const form = createChatComposer((body) => {
-      onClock();
-      if (!groups.has(chat.id)) return false;
-      message(chat, profile, body);
-      appendMessage(chat.messages.at(-1));
-      thread.scrollTop = thread.scrollHeight;
-      return true;
-    });
+    const form = createChatComposer(
+      (body) => {
+        onClock();
+        if (!groups.has(chat.id)) return false;
+        message(chat, profile, body);
+        thread.querySelector('.chat-welcome')?.remove();
+        appendMessage(chat.messages.at(-1)).classList.add('just-sent');
+        thread.scrollTop = thread.scrollHeight;
+        return true;
+      },
+      chat.draft,
+      (value) => {
+        chat.draft = value;
+      },
+    );
     if (pending) {
       pending.replaceWith(thread, form);
     } else {
@@ -376,74 +516,29 @@ function createChats({ profile, people, now }) {
         boundary.getBoundingClientRect().top -
         thread.getBoundingClientRect().top;
     else thread.scrollTop = thread.scrollHeight;
+    // Keep the newest message visible as the phone keyboard opens.
+    let lastHeight = thread.clientHeight;
+    threadSize = new ResizeObserver(() => {
+      const pinned = thread.scrollHeight - thread.scrollTop - lastHeight < 12;
+      lastHeight = thread.clientHeight;
+      if (pinned) thread.scrollTop = thread.scrollHeight;
+    });
+    threadSize.observe(thread);
   }
   function eventForm(parent) {
-    const form = element('form', 'chat-event-form');
-    const title = element('h1', '', 'new event chat');
-    form.append(
-      back(parent.name, () => openRoom(parent, 'back')),
-      title,
-    );
-    function field(caption, type) {
-      const label = element('label', '', caption);
-      const input = element('input');
-      input.type = type;
-      input.required = true;
-      label.append(input);
-      form.append(label);
-      return input;
-    }
-    const name = field('event name', 'text');
-    name.maxLength = 48;
-    const endDate = field('event ends', 'date');
-    endDate.min = endDate.value = dateInput(new Date(now()));
-    const days = field('keep chat after event (days)', 'number');
-    days.min = '0';
-    days.max = '30';
-    days.value = '2';
-    const members = element('fieldset');
-    members.append(element('legend', '', 'invite from ' + parent.name));
-    const invites = new Map();
-    for (const person of parent.members.filter((m) => m !== profile)) {
-      const label = element('label');
-      const check = element('input');
-      check.type = 'checkbox';
-      invites.set(person, check);
-      label.append(check, person.name);
-      members.append(label);
-    }
-    const error = element('p', 'chat-error');
-    error.setAttribute('role', 'status');
-    form.append(members, error, element('button', 'primary', 'create chat'));
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const invited = [...invites]
-        .filter(([, check]) => check.checked)
-        .map(([person]) => person);
-      if (!name.value.trim() || !invited.length) {
-        error.textContent = !name.value.trim()
-          ? 'give the event a name.'
-          : 'choose at least one person.';
-        return;
-      }
-      const end = new Date(endDate.value + 'T23:59:59.999');
-      if (end.getTime() <= now()) {
-        error.textContent = 'choose today or a later date.';
-        return;
-      }
-      openRoom(
-        room(
-          name.value.trim(),
-          [profile, ...invited],
-          parent,
-          end,
-          days.valueAsNumber,
-        ),
-      );
-      schedule();
+    const form = eventEditor({
+      parent,
+      profile,
+      now,
+      back: back(parent.name, () => openRoom(parent, 'back')),
+      create(name, members, start, end, days) {
+        const branch = room(name, members, parent, end, days, start);
+        openRoom(branch, 'forward', true);
+        schedule();
+      },
     });
     showPage([form], 'forward');
-    name.focus();
+    form.querySelector('h1').focus({ preventScroll: true });
   }
   // Destination rows open directly. Only group creation selects multiple people.
   function contactRow(name, detail, action, icon) {

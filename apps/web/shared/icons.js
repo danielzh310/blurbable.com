@@ -63,6 +63,17 @@ SOFTWARE.
       ['path', { d: 'M12 17h.01' }],
       ['path', { d: 'M16 17h.01' }],
     ],
+    'calendar-plus': [
+      ['path', { d: 'M16 18h6' }],
+      ['path', { d: 'M16 2v3' }],
+      ['path', { d: 'M19 15v6' }],
+      [
+        'path',
+        { d: 'M21 11.5V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h8.3' },
+      ],
+      ['path', { d: 'M3 9h18' }],
+      ['path', { d: 'M8 2v3' }],
+    ],
     check: [['path', { d: 'M20 6 9 17l-5-5' }]],
     'chevron-down': [['path', { d: 'm6 9 6 6 6-6' }]],
     'chevron-right': [['path', { d: 'm9 18 6-6-6-6' }]],
@@ -145,6 +156,12 @@ SOFTWARE.
         },
       ],
       ['circle', { cx: '12', cy: '12', r: '3' }],
+    ],
+    smile: [
+      ['path', { d: 'M15 10V9' }],
+      ['path', { d: 'M16.472 15a6 6 0 01-8.943 0' }],
+      ['path', { d: 'M9 10V9' }],
+      ['circle', { cx: '12', cy: '12', r: '10' }],
     ],
     'square-pen': [
       [

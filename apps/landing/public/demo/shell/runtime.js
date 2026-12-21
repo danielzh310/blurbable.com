@@ -5,7 +5,7 @@ import { createExplore } from '../features/explore/explore.js';
 import { createActivity } from '../features/activity/activity.js';
 import { createChats } from '../features/chats/chats.js';
 import { people, profile } from '../data/people.js';
-import { demoMoment } from '../data/clock.js';
+import { chatTime } from '../data/clock.js';
 
 function refresh() {
   updateComposer();
@@ -22,7 +22,7 @@ function startDemo() {
   chats = createChats({
     profile,
     people,
-    now: () => demoMoment().date.getTime(),
+    now: chatTime,
   });
 }
 
