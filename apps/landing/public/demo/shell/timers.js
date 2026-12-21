@@ -62,7 +62,7 @@ function expireFeed() {
   scheduleExpiry();
 }
 
-$('next-slot').addEventListener('click', () => {
+$('next-slot')?.addEventListener('click', () => {
   advancePostingWindow();
   chats.onClock();
   updateComposer();

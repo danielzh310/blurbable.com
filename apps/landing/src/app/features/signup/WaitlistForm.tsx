@@ -1,11 +1,11 @@
 /*
-  Blurbable © 2025–2026 Daniel Zhu
+  Blurbable © 2025–2026
 
   This file is part of the Blurbable project.
   All rights reserved.
 
   Proprietary. Reuse requires written permission and credit to
-  Blurbable and Daniel Zhu, subject to the terms and exceptions
+  Blurbable, subject to the terms and exceptions
   in the repository's LICENSE. Credit alone is not permission.
 */
 
@@ -238,16 +238,16 @@ function SignupForm({
         setNotice('we couldn’t send the link. please try again.');
       } else if (result.error === 'already_joined') {
         await reveal('already_joined');
-      } else if (result.error === 'preview_recipient') {
-        setEmailError('use the test email set for this preview in vercel.');
-      } else if (result.error === 'preview_origin') {
-        setNotice(
-          'open the latest preview from vercel deployments and try again.',
-        );
-      } else if (result.error === 'preview_unconfigured') {
-        setNotice(
-          'preview signup is missing a setting. check the preview variables in vercel.',
-        );
+      } else if (
+        import.meta.env.WAITLIST_MODE === 'verify' &&
+        result.error === 'preview_recipient'
+      ) {
+        setEmailError('use the designated test email for this preview.');
+      } else if (
+        import.meta.env.WAITLIST_MODE === 'verify' &&
+        (result.error === 'preview_origin' || result.error === 'preview_unconfigured')
+      ) {
+        setNotice('signup is unavailable in this preview.');
       } else if (result.error === 'signup_unavailable') {
         setNotice('we couldn’t add this address. contact us for help.');
       } else if (response.status === 429) {

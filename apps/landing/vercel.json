@@ -16,6 +16,11 @@
       ],
       "destination": "https://www.blurbable.com/:path*",
       "permanent": true
+    },
+    {
+      "source": "/demo/index.html",
+      "destination": "/demo",
+      "permanent": true
     }
   ],
   "headers": [
@@ -50,7 +55,7 @@
       ]
     },
     {
-      "source": "/demo/:path*",
+      "source": "/demo(/.*)?",
       "headers": [
         {
           "key": "Content-Security-Policy",

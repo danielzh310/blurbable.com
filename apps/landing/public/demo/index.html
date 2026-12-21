@@ -1,7 +1,5 @@
 <!doctype html>
-<!-- Generated from apps/web by npm run demo:sync. Edit the source, not this copy. -->
-<!-- Generated from shell/document.html and features/. Edit those sources. -->
-<!-- Blurbable © 2025–2026 Daniel Zhu. Subject to the repository LICENSE. -->
+<!-- Blurbable © 2025–2026. Subject to the repository LICENSE. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -11,42 +9,18 @@
     />
     <title>blurbable — interactive demo</title>
     <meta name="robots" content="noindex">
-    <!-- Apply the theme before styles paint to avoid a light/dark flash. -->
-    <script src="./shell/theme.js?v=c75ec71ce976"></script>
-    <link rel="stylesheet" href="./styles.css?v=84dee14c4007" />
-    <link rel="stylesheet" href="./features/chats/chats.css?v=f82657be9cfb" />
-    <link rel="stylesheet" href="./shell/loading.css?v=8a24905ef742" />
-    <link rel="stylesheet" href="./preview/device-frame.css?v=77bb822a0d78" />
-    <link rel="stylesheet" href="./demo-embed.css?v=7ec0f1a41ffe">
+    <script src="/demo/shell/theme.js?v=2145a6d10885"></script>
+    <link rel="stylesheet" href="/demo/styles.css?v=d92511497531" />
+    <link rel="stylesheet" href="/demo/features/chats/chats.css?v=f82657be9cfb" />
+    <link rel="stylesheet" href="/demo/shell/loading.css?v=8a24905ef742" />
+    <link rel="stylesheet" href="/demo/preview/device-frame.css?v=77bb822a0d78" />
+    <link rel="stylesheet" href="/demo/demo-embed.css?v=7ec0f1a41ffe">
   </head>
   <body>
-    <!-- Feature markup is assembled here by the landing demo sync script. -->
     <div class="workbench">
-      <!-- Local development notes; hidden in the landing-page demo. -->
-      <aside class="notes">
-        <div class="eyebrow">blurbable / local preview</div>
-        <h1>a little of your day.</h1>
-        <p>
-          little blurbs, here for a day. a photo if you feel like it. yours stay
-          in your private journal.
-        </p>
-        <div class="preview-settings">
-          <div class="demo-tools">
-            <button
-              id="next-slot"
-              type="button"
-              aria-label="give the demo a fresh posting moment"
-            >
-              fresh moment
-            </button>
-          </div>
-        </div>
-      </aside>
-      <!-- Phone shell. shell/navigation.js and shell/viewport.js set data-view and data-keyboard on this element. -->
       <div class="device-preview">
         <div class="device-frame" data-device="iphone">
           <div class="phone device-screen">
-            <!-- Visible only during real app startup; theme.js owns the failure timeout. -->
             <div class="demo-boot" role="status">
               <span class="sr-only boot-message">opening blurbable…</span>
               <div class="loading-shell" aria-hidden="true">
@@ -76,7 +50,7 @@
               </div>
               <div class="boot-error">
                 <p>the demo couldn’t open.</p>
-                <a href="./index.html">try again</a>
+                <a href="/demo">try again</a>
               </div>
             </div>
             <noscript>
@@ -134,7 +108,6 @@
               </span>
             </div>
             <div class="system-home" aria-hidden="true"></div>
-            <!-- Header actions change by view; setView() controls the matching CSS. -->
             <header class="topbar">
               <button
                 id="journal-write"
@@ -187,7 +160,6 @@
               </div>
             </header>
             <main>
-              <!-- Chats: header button here; inbox rows and composer in chats.js, layout in chats.css. -->
               <section class="view" id="friends" aria-label="chats">
                 <div class="chat-heading">
                   <h1 id="friends-title" tabindex="-1">chats</h1>
@@ -210,7 +182,6 @@
                 </template>
                 <p id="chat-status" class="sr-only" role="status"></p>
               </section>
-              <!-- Explore grid. renderExplore() filters and appends blurbs shared by friends. -->
               <section class="view" id="explore" aria-labelledby="explore-title" hidden>
                 <h1 id="explore-title" class="sr-only" tabindex="-1">explore</h1>
                 <p id="explore-results" class="sr-only" role="status"></p>
@@ -272,7 +243,6 @@
                   <p id="explore-more"></p>
                 </div>
               </section>
-              <!-- Compose. updateComposer() controls audience, posting limits, and send state. -->
               <section class="view" id="write" aria-labelledby="write-title" hidden>
                 <header class="write-header">
                   <h1 id="write-title" tabindex="-1">what's the blurb?</h1>
@@ -442,7 +412,6 @@
                   <button type="button" id="back-to-friends">view in explore</button>
                 </div>
               </section>
-              <!-- Your profile. renderJournal() and selectJournalTab() choose its collection. -->
               <section class="view" id="journal" aria-labelledby="journal-title" hidden>
                 <header class="journal-intro">
                   <div class="journal-heading">
@@ -588,7 +557,6 @@
                 </div>
                 <p id="profile-pin-status" class="sr-only" role="status"></p>
               </section>
-              <!-- Archive. Retains your own past blurbs after they leave the live feed. -->
               <section class="view" id="archive" aria-labelledby="archive-title" hidden>
                 <header class="profile-subheader">
                   <h1 id="archive-title" tabindex="-1">your archive</h1>
@@ -601,7 +569,6 @@
                 <div id="archive-posts"></div>
                 <p id="archive-pin-status" class="sr-only" role="status"></p>
               </section>
-              <!-- Edit profile. The profile-form submit handler updates local identity. -->
               <section
                 class="view"
                 id="profile-edit"
@@ -653,7 +620,6 @@
                   </button>
                 </form>
               </section>
-              <!-- Settings. Theme is interactive; planned settings remain placeholders. -->
               <section class="view" id="settings" aria-labelledby="settings-title" hidden>
                 <header class="profile-subheader">
                   <h1 id="settings-title" tabindex="-1">settings</h1>
@@ -732,7 +698,6 @@
                   </button>
                 </section>
               </section>
-              <!-- Activity. renderActivity() displays requests and read/unread notifications. -->
               <section class="view" id="activity" aria-labelledby="activity-title" hidden>
                 <header class="profile-subheader">
                   <h1 id="activity-title" tabindex="-1">activity</h1>
@@ -748,7 +713,6 @@
                 </section>
               </section>
             </main>
-            <!-- data-view buttons are wired to setView() in shell/navigation.js. -->
             <nav class="bottom-nav" aria-label="app navigation">
               <button data-view="friends" aria-current="page">
                 <svg data-icon="users-round" aria-hidden="true"></svg>
@@ -771,7 +735,6 @@
               aria-controls="likes-viewer"
               hidden
             ></button>
-            <!-- openLikes()/closeLikes(): people who liked the selected blurb. Layer/focus coordination lives in syncOverlays(). -->
             <div
               id="likes-viewer"
               class="people-viewer"
@@ -798,7 +761,6 @@
                 ></div>
               </section>
             </div>
-            <!-- openPerson()/closePerson(): selected profile and its visible blurbs. Layer/focus coordination lives in syncOverlays(). -->
             <div
               id="person-viewer"
               class="people-viewer"
@@ -830,7 +792,6 @@
                 <p id="person-status" class="sr-only" role="status"></p>
               </section>
             </div>
-            <!-- renderPeople()/closePeople(): relationship lists and follow-back actions. Layer/focus coordination lives in syncOverlays(). -->
             <div
               id="people-viewer"
               class="people-viewer"
@@ -865,7 +826,6 @@
                 <div id="people-list"></div>
               </section>
             </div>
-            <!-- openRead()/closeRead(): root blurb, reply tree, and a single reusable composer. Layer/focus coordination lives in syncOverlays(). -->
             <div
               id="read-viewer"
               class="read-viewer"
@@ -967,7 +927,6 @@
                 </form>
               </div>
             </div>
-            <!-- openPhoto()/closePhoto(): image and independent photo reaction. Layer/focus coordination lives in syncOverlays(). -->
             <div
               id="photo-viewer"
               class="photo-viewer"
@@ -1027,10 +986,9 @@
         </div>
       </div>
     </div>
-    <!-- Wire controls after all view containers exist. -->
-    <script src="./shared/icons.js?v=8f8d09eed713"></script>
-    <script type="module" src="./app.js?v=b2f640abba71"></script>
-    <script src="./preview/device-frame.js?v=31ccfe70892e"></script>
-    <script src="./preview/keyboard.js?v=807ec300e2da"></script>
+    <script src="/demo/shared/icons.js?v=8f8d09eed713"></script>
+    <script type="module" src="/demo/app.js?v=a252f81ef5c9"></script>
+    <script src="/demo/preview/device-frame.js?v=31ccfe70892e"></script>
+    <script src="/demo/preview/keyboard.js?v=807ec300e2da"></script>
   </body>
 </html>

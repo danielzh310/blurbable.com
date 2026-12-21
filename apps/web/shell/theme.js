@@ -1,4 +1,4 @@
-/* Blurbable © 2025–2026 Daniel Zhu. Subject to the repository LICENSE. */
+/* Blurbable © 2025–2026. Subject to the repository LICENSE. */
 
 /**
  * @fileoverview Applies the saved/system theme before the first paint.

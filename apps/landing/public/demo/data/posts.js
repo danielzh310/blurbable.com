@@ -1,5 +1,6 @@
 // Sample posts and profile data
 // In-memory fixtures only. Private posts stay out of friends and explore feeds.
+const forestPhoto = new URL('../assets/demo-forest.jpg', import.meta.url).href;
 const ownPosts = [
   {
     hour: 12,
@@ -26,7 +27,7 @@ const ownPosts = [
     audience: 'friends',
     pinned: true,
     body: 'a reminder to take the long way sometimes. keeping this one.',
-    photo: 'assets/demo-forest.jpg',
+    photo: forestPhoto,
     photoAlt: 'sunlight falling through a green forest',
   },
   {
@@ -61,7 +62,7 @@ const friendsPosts = [
     minute: 4,
     name: 'Alex',
     body: 'took the long way home. worth it.',
-    photo: 'assets/demo-forest.jpg',
+    photo: forestPhoto,
     photoAlt: 'sunlight falling through a green forest',
   },
   {
@@ -164,7 +165,7 @@ const publicPosts = [
     username: 'noah.outside',
     audience: 'friends',
     body: 'went out for five minutes of air. came back an hour later with a leaf in my pocket.',
-    photo: 'assets/demo-forest.jpg',
+    photo: forestPhoto,
     photoAlt: 'sunlight falling through a green forest',
   },
   {

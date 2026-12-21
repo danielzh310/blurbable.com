@@ -6,7 +6,7 @@ const MOBILE_DEMO_QUERY =
   '(max-width: 767px), (max-width: 1024px) and (pointer: coarse)';
 
 export function AppDemo({ onJoin }: { onJoin: () => void }) {
-  const demoUrl = '/demo/index.html';
+  const demoUrl = '/demo';
   const [device, setDevice] = useState<'iphone' | 'android'>('iphone');
   const frameRef = useRef<HTMLIFrameElement>(null);
   const previewRef = useRef<HTMLElement>(null);

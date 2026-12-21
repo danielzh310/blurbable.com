@@ -1,5 +1,5 @@
 import { Readable } from 'node:stream';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Connect, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import waitlist from './api/waitlist';
 import { closeDatabase } from './server/waitlist-db';
@@ -10,6 +10,32 @@ if (process.env.VERCEL || process.env.VERCEL_ENV) {
   const issues = deploymentChecks();
   if (issues.length) console.warn('[waitlist] paused — ' + issues.join(' / '));
 }
+
+// Mirror the clean public routes when running Vite locally. The static demo
+// lives in public/, so Vite's SPA fallback must not return the landing page.
+const demoRoute: Connect.NextHandleFunction = (req, res, next) => {
+  const url = req.url ?? '';
+  const [path] = url.split('?');
+  if (path === '/demo/index.html') {
+    res.writeHead(308, { Location: '/demo' + url.slice(path.length) });
+    res.end();
+    return;
+  }
+  if (path === '/demo' || path === '/demo/') {
+    req.url = '/demo/index.html' + url.slice(path.length);
+  }
+  next();
+};
+
+const localDemo: Plugin = {
+  name: 'local-demo',
+  configureServer(server) {
+    server.middlewares.use(demoRoute);
+  },
+  configurePreviewServer(server) {
+    server.middlewares.use(demoRoute);
+  },
+};
 
 // Vite doesn't serve Vercel Functions. Use the same handler in the local preview.
 const localWaitlist: Plugin = {
@@ -53,5 +79,5 @@ export default defineConfig({
   define: {
     'import.meta.env.WAITLIST_MODE': JSON.stringify(deploymentMode()),
   },
-  plugins: [react(), localWaitlist],
+  plugins: [react(), localDemo, localWaitlist],
 });

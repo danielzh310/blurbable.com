@@ -44,10 +44,11 @@ const embedStyles = await readFile(
   'utf8',
 );
 
-const generatedNotice =
-  'Generated from apps/web by npm run demo:sync. Edit the source, not this copy.';
+// Leave local tools and authoring notes out of the published document.
 let snapshot = html
-  .replace('<!doctype html>', `<!doctype html>\n<!-- ${generatedNotice} -->`)
+  .replace(/ *<aside class="notes">[\s\S]*?<\/aside>\r?\n/, '')
+  .replace(/^ *<!--(?! Blurbable ©).*?-->\r?\n/gm, '')
+  .replace('href="./index.html"', 'href="/demo"')
   .replace(
     /<title>.*?<\/title>/,
     '<title>blurbable \u2014 interactive demo</title>\n    <meta name="robots" content="noindex">',
@@ -88,5 +89,7 @@ for (const [, file] of snapshot.matchAll(
     .slice(0, 12);
   snapshot = snapshot.replace(`"./${file}"`, `"./${file}?v=${revision}"`);
 }
+// Both /demo and /demo/ must load the same files, without a permissive <base>.
+snapshot = snapshot.replace(/(src|href)="\.\//g, '$1="/demo/');
 await writeFile(new URL('index.html', destination), snapshot);
 console.log('Landing demo snapshot updated. Run npm run build to preview it.');

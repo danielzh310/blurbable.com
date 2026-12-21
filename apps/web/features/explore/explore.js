@@ -24,7 +24,7 @@ import { closePhoto, viewedPost } from '../photos/photos.js';
 import { closeRead, openRead, readingPost } from '../replies/replies.js';
 import { addBubbleOutline, clearBubbles } from '../blurbs/cards.js';
 
-/* Blurbable © 2025–2026 Daniel Zhu. Subject to the repository LICENSE. */
+/* Blurbable © 2025–2026. Subject to the repository LICENSE. */
 
 // Friends' shared blurbs: search, pagination, and photo flips. Grid spacing and
 // card presentation live in explore.css. app.js calls render on entry.
