@@ -223,11 +223,10 @@ test('waitlist lifecycle', async (t) => {
       assert.ok(retried.headers['Idempotency-Key']);
       const mail = JSON.parse(retried.body);
       assert.deepEqual(mail.to, [body.email]);
-      assert.ok(
-        !mail.text.includes('/#confirm/') &&
-          mail.text.includes('/#unsubscribe/'),
-      );
-      assert.ok(!mail.html);
+      assert.equal(mail.from, 'blurbable <beta@example.org>');
+      assert.match(mail.html, /<h1[^>]*>you’re on the waitlist\.<\/h1>/);
+      assert.match(mail.html, /unsubscribe by email/);
+      assert.doesNotMatch(retried.body, /#confirm|localhost|127\.0\.0\.1/);
     },
   );
   await t.test('Vercel preview, production and emergency pause', async (t) => {
@@ -285,11 +284,33 @@ test('waitlist lifecycle', async (t) => {
       assert.equal(await count('rate_limits'), beforeAttempts);
       assert.equal(deliveries.length, initialCount);
       process.env.WAITLIST_TEST_RECIPIENT = '  owner@example.org\r\n';
+      process.env.WAITLIST_FROM = 'Personal Name <beta@mail.blurbable.com>';
       await client(branch, signup('Owner@EXAMPLE.org'), 200);
       const testMail = JSON.parse(deliveries.at(-1).body);
       assert.deepEqual(testMail.to, ['owner@example.org']);
-      assert.ok(testMail.text.includes(preview + '/#unsubscribe/'));
-      const optout = action(testMail.text.split('\n\n').at(-1));
+      assert.equal(testMail.from, 'blurbable <beta@mail.blurbable.com>');
+      assert.equal(testMail.reply_to, 'blurbable.contact@gmail.com');
+      assert.ok(
+        testMail.html.includes(
+          'href="mailto:' + testMail.reply_to + '?subject=unsubscribe"',
+        ),
+      );
+      assert.ok(testMail.text.includes(testMail.reply_to));
+      assert.doesNotMatch(
+        deliveries.at(-1).body,
+        /Personal Name|vercel\.app|#confirm|#unsubscribe|<img/i,
+      );
+      // Old signed links still have to work on their original preview host.
+      const { id } = (
+        await db.query(
+          'select id from waitlist_private.signups where email = $1',
+          [owner.email],
+        )
+      ).rows[0];
+      const signature = createHmac('sha256', process.env.WAITLIST_LINK_SECRET)
+        .update('unsubscribe:' + id)
+        .digest('base64url');
+      const optout = action(preview + '/#unsubscribe/' + id + '.' + signature);
       await client('https://unrelated.vercel.app', optout, 403);
       for (const host of [preview, branch]) {
         assert.deepEqual(await client(host, signup('OWNER@example.org'), 409), {
@@ -350,6 +371,17 @@ test('waitlist lifecycle', async (t) => {
       );
       const unsubscribe = message.text.split('\n\n').at(-1);
       assert.ok(unsubscribe.startsWith(live + '/#unsubscribe/'));
+      assert.equal(message.from, 'blurbable <beta@mail.blurbable.com>');
+      assert.doesNotMatch(
+        deliveries.at(-1).body,
+        /Personal Name|vercel\.app|#confirm|<img/i,
+      );
+      assert.deepEqual(
+        [...message.html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
+        [unsubscribe],
+      );
+      assert.match(message.html, /install link or an invite code/);
+      assert.doesNotMatch(message.html.replace(/<[^>]*>/g, ''), /https?:\/\//);
       process.env.WAITLIST_MODE = 'paused';
       await client(live, signup('late@example.org'), 503);
       await client(live, action(unsubscribe), 200);

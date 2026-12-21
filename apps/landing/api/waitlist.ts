@@ -4,11 +4,7 @@ import {
   recordReceipt,
 } from '../server/waitlist-store.js';
 import { waitlistReceipt, sendReceipt } from '../server/waitlist-mail.js';
-import {
-  acceptsOrigin,
-  deploymentMode,
-  deploymentOrigin,
-} from '../server/waitlist-config.js';
+import { acceptsOrigin, deploymentMode } from '../server/waitlist-config.js';
 
 // Same-origin Vercel Function. The browser can request beta emails only after
 // the visitor confirms the adult declaration.
@@ -128,8 +124,7 @@ async function handleWaitlist(request: Request): Promise<Response> {
     localTest && data.email.toLowerCase().endsWith('@example.com');
   const mode = localTest ? 'verify' : deploymentMode();
   const onPreview = process.env.VERCEL_ENV === 'preview';
-  const linkOrigin = localTest ? url.origin : deploymentOrigin();
-  if (mode === 'paused' || !linkOrigin) {
+  if (mode === 'paused') {
     return reply(503, onPreview ? 'preview_unconfigured' : 'signup_paused');
   }
   if (!localTest && !acceptsOrigin(url.origin)) {
@@ -177,7 +172,10 @@ async function handleWaitlist(request: Request): Promise<Response> {
       if (onPreview && mode === 'verify') return reply(409, 'already_joined');
       return joinedResponse();
     }
-    const message = waitlistReceipt(linkOrigin, signup.receipt_id);
+    const message = waitlistReceipt(
+      signup.receipt_id,
+      preview ? url : undefined,
+    );
     if (preview) return joinedResponse(message);
     // Membership is already durable. A delivery outage must not undo it.
     try {

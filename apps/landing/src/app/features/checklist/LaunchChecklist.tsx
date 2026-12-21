@@ -164,8 +164,9 @@ export function LaunchChecklist() {
         <li>
           in the preview environment only, set <code>WAITLIST_MODE=verify</code>{' '}
           and <code>WAITLIST_TEST_RECIPIENT</code> to one test inbox you
-          control. redeploy and use the unique deployment url. test delivery,
-          immediate enrollment, opt-out and a second signup attempt. keep{' '}
+          control. test delivery, immediate enrollment and a second signup
+          attempt. preview unsubscribe requests go to the project inbox. check
+          the signed unsubscribe link with a production test. keep{' '}
           <code>WAITLIST_TEST_MODE</code> off vercel.
         </li>
         <li>
@@ -238,9 +239,9 @@ export function LaunchChecklist() {
           requested here.
         </li>
         <li>
-          existing confirmation links are honored until they expire. new
-          receipts include only the signed unsubscribe link. keep separate
-          server secrets for links, abuse limits and opt-outs on vercel.
+          existing confirmation links are honored until they expire. production
+          receipts include a signed unsubscribe link. keep separate server
+          secrets for links, abuse limits and opt-outs on vercel.
         </li>
         <li>
           the test endpoint limits each email to three attempts per hour and

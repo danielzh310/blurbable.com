@@ -1,6 +1,6 @@
 // Vite exposes only the resulting mode. The function checks these settings
 // independently on every request, including the actual deployment origin.
-const publicOrigin = 'https://www.blurbable.com';
+export const publicOrigin = 'https://www.blurbable.com';
 
 function previewOrigin(host: string | undefined) {
   if (!host || !/^[a-z0-9-]+\.vercel\.app$/i.test(host)) return null;
@@ -15,7 +15,7 @@ export function deploymentOrigin() {
 }
 
 // Vercel's Visit button can open the branch alias instead of the build URL.
-// Accept only the two exact Vercel-provided hosts. Sign links for the build.
+// Accept only the two exact Vercel-provided hosts for preview requests.
 export function acceptsOrigin(origin: string) {
   const canonical = deploymentOrigin();
   if (!canonical) return false;

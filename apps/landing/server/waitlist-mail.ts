@@ -1,5 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { siteDetails, waitlistCopy } from '../src/app/siteDetails.js';
+import { siteDetails } from '../src/app/siteDetails.js';
+import { publicOrigin } from './waitlist-config.js';
+import { renderReceipt } from './waitlist-receipt.js';
 
 type Action = 'confirm' | 'unsubscribe';
 
@@ -31,19 +33,21 @@ export function verifyLink(action: Action, token: string) {
   return { id: parts[0], challenge: parts[1] };
 }
 
-export function waitlistReceipt(origin: string, signupId: string) {
+export function waitlistReceipt(signupId: string, localFixture?: URL) {
+  // Preview URLs can include the account owner's name. Preview and production
+  // may also use different signing keys, so test mail uses the project inbox.
+  const local =
+    localFixture && ['localhost', '127.0.0.1'].includes(localFixture.hostname)
+      ? localFixture.origin
+      : null;
+  if (!local && process.env.VERCEL_ENV !== 'production') {
+    return renderReceipt(
+      `mailto:${siteDetails.contactEmail}?subject=unsubscribe`,
+    );
+  }
   const signature = sign('unsubscribe:' + signupId);
-  const unsubscribe = origin + '/#unsubscribe/' + signupId + '.' + signature;
-  return {
-    subject: 'you’re on the blurbable beta waitlist',
-    text: [
-      'you’re on the blurbable beta waitlist. there’s nothing else to do for now.',
-      waitlistCopy.next,
-      'didn’t sign up or changed your mind? unsubscribe to leave the waitlist.',
-      unsubscribe,
-    ].join('\n\n'),
-    unsubscribe,
-  };
+  const path = '/#unsubscribe/' + signupId + '.' + signature;
+  return renderReceipt((local ?? publicOrigin) + path);
 }
 
 export async function sendReceipt(
@@ -52,8 +56,11 @@ export async function sendReceipt(
   message: ReturnType<typeof waitlistReceipt>,
 ) {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.WAITLIST_FROM;
-  if (!key || !from) throw new Error('Email delivery is not configured');
+  const sender = process.env.WAITLIST_FROM?.trim();
+  const mailbox = sender?.match(/^(?:[^<>\r\n]*<([^<>\s]+)>|([^<>\s]+))$/);
+  const address = mailbox?.[1] ?? mailbox?.[2];
+  if (!key || !address || !/^[a-z0-9._+-]+@[a-z0-9.-]+$/i.test(address))
+    throw new Error('Email delivery is not configured');
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     redirect: 'error',
@@ -64,11 +71,12 @@ export async function sendReceipt(
       'Idempotency-Key': 'beta-receipt/' + signupId,
     },
     body: JSON.stringify({
-      from,
+      from: `blurbable <${address}>`,
       to: [email],
       reply_to: siteDetails.contactEmail,
       subject: message.subject,
       text: message.text,
+      html: message.html,
     }),
   });
   if (!response.ok || !(await response.json()).id) {

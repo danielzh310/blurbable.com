@@ -57,9 +57,9 @@ export function ProviderReview() {
             <tr>
               <th scope="row">resend</th>
               <td>
-                sends plain-text waitlist receipts. the server prepares
-                a signed unsubscribe link. retries were tested with simulated
-                responses only.
+                sends html and plain-text waitlist receipts. production uses a
+                signed unsubscribe link. test receipts route unsubscribe
+                requests to the project inbox.
               </td>
               <td>
                 verify the sending domain, restrict the sending key, keep open
