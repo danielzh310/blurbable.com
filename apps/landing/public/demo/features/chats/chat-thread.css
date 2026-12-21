@@ -29,7 +29,7 @@
   background: transparent;
   border: 0;
   color: var(--green);
-  border-radius: 50%;
+  border-radius: var(--button-radius);
   transition: background-color var(--feedback-time);
 }
 .chat-bar .chat-back {
@@ -108,7 +108,7 @@
 .chat-turn-avatar {
   width: 23px;
   height: 23px;
-  border-radius: 50%;
+  border-radius: var(--avatar-radius);
   background: var(--tint);
   color: var(--label);
   display: grid;

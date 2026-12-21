@@ -5,10 +5,46 @@
   display: none;
 }
 #explore {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   padding: calc(var(--safe-top) + 8px) 10px 0;
+}
+/* Keep the compose action above navigation as the feed moves beneath it. */
+#explore-add {
+  position: absolute;
+  inset-inline-end: 16px;
+  bottom: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 48px;
+  /* The plus has 3px of clear space before its first visible stroke. */
+  padding: 0 18px 0 15px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow:
+    0 3px 8px var(--phone-shadow),
+    0 8px 20px var(--backdrop);
+  transition:
+    transform 160ms var(--ease-settle),
+    background-color var(--feedback-time) ease-out;
+}
+#explore-add svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.2;
+}
+#explore-add span {
+  text-box: trim-both cap alphabetic;
+}
+#explore-add:active {
+  transform: scale(0.97);
 }
 .explore-gate {
   position: relative;
@@ -18,6 +54,16 @@
   min-height: 0;
   overflow: auto;
   padding: 12px;
+}
+/* Reuse the check-in sheet over the unlocked grid without losing its scroll. */
+.explore-gate.over-feed {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: calc(var(--safe-top) + 8px) 16px 12px;
+  background: var(--backdrop);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 /* Fade the feed itself, leaving the centered invitation on the page surface. */
 #explore-glimpse {
@@ -65,6 +111,11 @@
   text-align: center;
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .explore-gate.over-feed {
+    background: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   #explore-glimpse {
     visibility: hidden;
   }
@@ -84,62 +135,108 @@
   color: var(--muted);
   line-height: 1.45;
 }
-/* A local sheet sits above the tab bar, inside the phone's available height. */
+/* Center the note in the space left by the keyboard and safe areas. */
 #explore-check-in {
-  display: grid;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   width: min(100%, 22rem);
   max-height: 100%;
   overflow-y: auto;
-  margin: auto auto 0;
-  padding: 16px;
+  margin: auto;
+  padding: 12px 20px 18px;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  box-shadow: 0 6px 22px var(--phone-shadow);
+  border-radius: 26px;
+  box-shadow:
+    0 2px 8px var(--card-shadow),
+    0 14px 48px var(--phone-shadow),
+    inset 0 0 0 1px var(--line);
 }
 .check-in-heading,
 .check-in-actions {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  flex: none;
   gap: 12px;
 }
 .check-in-heading {
-  align-items: baseline;
+  justify-content: space-between;
+  margin-right: -8px;
 }
 #check-in-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.35;
+  color: var(--green);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+#check-in-title svg {
+  width: 18px;
+  height: 18px;
 }
 #check-in-thought {
   display: block;
   width: 100%;
-  min-height: 0;
-  height: 4.25rem;
+  min-height: 2.9em;
+  height: 4.35em;
   resize: none;
-  padding: 10px 12px;
+  padding: 0;
   border: 0;
-  border-radius: 12px;
-  background: var(--paper);
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
-  font-size: 16px;
-  line-height: 1.4;
+  caret-color: var(--green);
+  font-size: 1.125rem;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+}
+#check-in-thought::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
 }
 #check-in-thought:focus-visible {
+  outline: none;
+}
+#explore-check-in:has(#check-in-thought:focus-visible) {
+  outline: 2px solid color-mix(in srgb, var(--green) 38%, transparent);
   outline-offset: -2px;
 }
-.check-in-actions {
-  align-items: center;
+#check-in-share {
+  flex: none;
+  min-width: 84px;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
-.check-in-actions button {
-  font-size: .9375rem;
+#check-in-share:disabled {
+  background: var(--avatar);
+  color: var(--muted);
+  opacity: 1;
+  box-shadow: none;
 }
 #check-in-cancel {
-  padding-inline: 0;
-  text-align: start;
-  color: var(--green);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-radius: var(--button-radius);
+}
+#check-in-cancel svg {
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+  border-radius: var(--small-button-radius);
+  stroke-width: 2;
+  background: var(--paper);
+  transition: background-color var(--feedback-time) ease-out;
+}
+#check-in-cancel:hover svg {
+  background: var(--avatar);
 }
 #check-in-count,
 #check-in-status {
@@ -150,19 +247,17 @@
   font-variant-numeric: tabular-nums;
 }
 #check-in-status {
-  margin: 0;
-}
-#check-in-status:empty {
-  display: none;
+  margin: 0 auto 0 0;
+  line-height: 1.4;
 }
 @media (prefers-reduced-motion: no-preference) {
   #explore-check-in {
-    animation: check-in-arrive 180ms var(--ease-settle);
+    animation: check-in-arrive 240ms var(--ease-settle);
   }
   @keyframes check-in-arrive {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: scale(0.95);
     }
   }
 }
@@ -209,7 +304,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   margin: 0 -10px;
-  padding: 0 10px 16px;
+  padding: 0 10px 72px;
+  scroll-padding-bottom: 72px;
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent,
@@ -260,6 +356,10 @@
   min-width: 0;
   perspective: 1200px;
 }
+/* Keep the arriving blurb above the other column during its flight. */
+.explore-column:first-child > .discover-tile:first-child {
+  z-index: 1;
+}
 .discover-flipper {
   position: relative;
   transform: rotateY(0deg);
@@ -279,6 +379,31 @@
 }
 .discover-front {
   transform: translateZ(0.1px);
+  touch-action: manipulation;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.discover-front .tap-heart {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+  color: var(--green);
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 1;
+  filter: drop-shadow(0 2px 5px var(--phone-shadow));
+}
+.view-count .liked-indicator svg {
+  display: block;
+  margin-left: 2px;
+  width: 14px;
+  height: 14px;
+  color: var(--green);
+  fill: currentColor;
 }
 #explore-posts .discover-back {
   position: absolute;
@@ -383,6 +508,9 @@
   align-items: center;
   justify-content: space-between;
   margin: 0 -3px -7px 0;
+}
+.discover-reactions .feed-edited {
+  margin: 0 auto 0 6px;
 }
 .discover-reactions .like-button {
   font-size: 10px;

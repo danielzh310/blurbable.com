@@ -5,6 +5,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { format } from 'prettier';
 import {
+  Archive,
+  ArchiveRestore,
   ArrowUp,
   CalendarDays,
   CalendarPlus,
@@ -12,10 +14,14 @@ import {
   ChevronDown,
   ChevronRight,
   Compass,
+  Ellipsis,
   Eye,
+  EyeOff,
+  Flag,
   Globe,
   Heart,
   Image,
+  Lock,
   MapPin,
   Moon,
   NotebookText,
@@ -26,6 +32,7 @@ import {
   Smile,
   SquarePen,
   Sun,
+  Trash2,
   UserRoundPlus,
   UsersRound,
   X,
@@ -37,6 +44,8 @@ const { version } = JSON.parse(
 );
 const license = await readFile(new URL('LICENSE', packageRoot), 'utf8');
 const icons = {
+  archive: Archive,
+  'archive-restore': ArchiveRestore,
   'arrow-up': ArrowUp,
   'calendar-days': CalendarDays,
   'calendar-plus': CalendarPlus,
@@ -44,10 +53,14 @@ const icons = {
   'chevron-down': ChevronDown,
   'chevron-right': ChevronRight,
   compass: Compass,
+  ellipsis: Ellipsis,
   eye: Eye,
+  'eye-off': EyeOff,
+  flag: Flag,
   globe: Globe,
   heart: Heart,
   image: Image,
+  lock: Lock,
   'map-pin': MapPin,
   moon: Moon,
   'notebook-text': NotebookText,
@@ -58,6 +71,7 @@ const icons = {
   smile: Smile,
   'square-pen': SquarePen,
   sun: Sun,
+  'trash-2': Trash2,
   'user-round-plus': UserRoundPlus,
   'users-round': UsersRound,
   x: X,

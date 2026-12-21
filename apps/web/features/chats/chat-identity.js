@@ -12,10 +12,10 @@ export function speakerColor(person) {
 
 export function avatar(person) {
   const initial = Array.from(person.name.trim())[0];
-  const circle = element('span', 'chat-turn-avatar', initial);
-  circle.dataset.color = speakerColor(person);
-  circle.setAttribute('aria-hidden', 'true');
-  return circle;
+  const mark = element('span', 'chat-turn-avatar', initial);
+  mark.dataset.color = speakerColor(person);
+  mark.setAttribute('aria-hidden', 'true');
+  return mark;
 }
 
 export function groupPortrait(members) {

@@ -64,6 +64,7 @@ function openPhoto(post, opener) {
   photoOpener = opener;
   $('viewer-title').textContent = identity(post).name;
   $('viewer-username').textContent = '@' + identity(post).username;
+  if (post.edited) $('viewer-username').append(' · edited');
   let tags = $('viewer-tags');
   if (!tags) {
     tags = element('p');

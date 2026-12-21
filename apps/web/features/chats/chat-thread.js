@@ -17,8 +17,8 @@ export function createChatThread(profile, chat, now) {
   let stack;
   let hasBoundary = false;
 
-  function appendUnreadBoundary() {
-    const boundary = element('div', 'chat-unread-boundary', 'new messages');
+  function appendUnreadBoundary(label) {
+    const boundary = element('div', 'chat-unread-boundary', label);
     thread.append(boundary);
     previous = null;
     hasBoundary = true;

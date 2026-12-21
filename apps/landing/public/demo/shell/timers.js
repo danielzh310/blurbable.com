@@ -5,7 +5,7 @@ import {
   quarterHourMs,
 } from '../data/clock.js';
 import { updateComposer } from '../features/write/composer.js';
-import { exploreUntil, isLive, postedAt } from '../data/post-store.js';
+import { canRead, exploreUntil, isLive, postedAt } from '../data/post-store.js';
 import { friendsPosts, ownPosts, publicPosts } from '../data/posts.js';
 import {
   closeLikes,
@@ -48,7 +48,7 @@ function expireFeed() {
   hideLikesPreview();
   if (likesPost && !likesPost.isOwn && !isLive(likesPost)) closeLikes();
   if (viewedPost && !viewedPost.isOwn && !isLive(viewedPost)) closePhoto();
-  if (readingPost && !isLive(readingPost)) closeRead();
+  if (readingPost && !canRead(readingPost)) closeRead();
   const now = demoMoment().date.getTime();
   for (let i = friendsPosts.length - 1; i >= 0; i--) {
     if (postedAt(friendsPosts[i]) + dayMs <= now) {

@@ -1,0 +1,176 @@
+/* Keep the extra hit area inside the thread without widening the byline. */
+.blurb-options {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -9px -9px -9px -6px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--button-radius);
+  color: var(--green);
+}
+.blurb-options svg {
+  width: 22px;
+  stroke-width: 2.4;
+}
+.reply-thread.is-readonly .reply-action {
+  display: none;
+}
+
+/* Center in the usable area, including when the on-screen keyboard opens. */
+#blurb-actions {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  padding: calc(var(--safe-top) + 8px) 22px calc(var(--safe-bottom) + 8px);
+  background: var(--backdrop);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.phone.preview-typing #blurb-actions {
+  padding-bottom: 8px;
+}
+.blurb-panel {
+  margin: auto;
+  width: min(100%, 20rem);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 24px;
+  padding: 10px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 10px 40px var(--phone-shadow);
+  animation: blurb-appear 220ms var(--ease-settle);
+}
+.blurb-panel :is(h2, label) {
+  display: block;
+  margin: 10px 10px 6px;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.blurb-panel p {
+  margin: 6px 10px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.blurb-panel button {
+  width: 100%;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.blurb-panel button:not(.primary) {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--button-radius);
+  background: transparent;
+  transition: background-color var(--feedback-time) ease-out;
+}
+.blurb-panel svg {
+  width: 19px;
+  height: 19px;
+}
+.blurb-panel .is-danger {
+  color: light-dark(#af343b, #ff9e9e);
+}
+.blurb-panel button.blurb-cancel {
+  justify-content: center;
+  margin-top: 6px;
+  color: var(--green);
+  background: var(--paper);
+}
+.blurb-panel button:focus-visible,
+.blurb-options:focus-visible {
+  outline-offset: -2px;
+}
+.blurb-options:is(:hover, :active),
+.blurb-panel button:not(.primary):is(:hover, :active) {
+  background: var(--avatar);
+}
+#blurb-edit {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  resize: none;
+  padding: 12px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-radius: 14px;
+  caret-color: var(--green);
+  outline-offset: -2px;
+}
+
+.blurb-removed {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 13px;
+}
+.blurb-removed svg {
+  width: 16px;
+  height: 16px;
+}
+#blurb-feedback {
+  position: absolute;
+  z-index: 32;
+  inset-inline: 0;
+  bottom: calc(var(--safe-bottom) + 84px);
+  width: fit-content;
+  max-width: 85%;
+  margin: auto;
+  pointer-events: none;
+}
+.phone[data-view='explore'] #blurb-feedback {
+  bottom: calc(var(--safe-bottom) + 148px);
+}
+#blurb-feedback:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: var(--button-radius);
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 16px var(--phone-shadow);
+  animation:
+    blurb-appear 240ms var(--ease-settle),
+    blurb-fade 180ms ease-in 1660ms forwards;
+}
+#blurb-feedback svg {
+  width: 17px;
+  height: 17px;
+}
+@keyframes blurb-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+@keyframes blurb-fade {
+  to {
+    opacity: 0;
+  }
+}

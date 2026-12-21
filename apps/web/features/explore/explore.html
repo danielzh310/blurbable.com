@@ -1,5 +1,5 @@
 <!-- Explore grid. renderExplore() filters and appends blurbs shared by friends. -->
-<section class="view" id="explore" aria-labelledby="explore-title" hidden>
+<section class="view" id="explore" aria-labelledby="explore-title">
   <h1 id="explore-title" class="sr-only" tabindex="-1">explore</h1>
   <p id="explore-results" class="sr-only" role="status"></p>
   <div id="explore-gate" class="explore-gate">
@@ -20,25 +20,30 @@
     </div>
     <form id="explore-check-in" aria-labelledby="check-in-title" hidden>
       <div class="check-in-heading">
-        <label id="check-in-title" for="check-in-thought">a thought for friends</label>
-        <span id="check-in-count" aria-label="characters remaining">140</span>
+        <label id="check-in-title" for="check-in-thought">
+          <svg data-icon="users-round" aria-hidden="true"></svg>
+          for friends
+        </label>
+        <button type="button" id="check-in-cancel" aria-label="close composer">
+          <svg data-icon="x" aria-hidden="true"></svg>
+        </button>
       </div>
       <textarea
         id="check-in-thought"
-        rows="2"
+        aria-describedby="check-in-status check-in-count"
+        rows="3"
         maxlength="140"
-        placeholder="what's on your mind?"
+        autocapitalize="off"
+        placeholder="what’s on your mind?"
         required
       ></textarea>
       <div class="check-in-actions">
-        <button type="button" id="check-in-cancel" class="quiet-button">
-          cancel
-        </button>
+        <p id="check-in-status" role="status"></p>
+        <span id="check-in-count"></span>
         <button type="submit" id="check-in-share" class="primary" disabled>
           share
         </button>
       </div>
-      <p id="check-in-status" role="status"></p>
     </form>
   </div>
   <div id="explore-scroll" hidden>
@@ -59,4 +64,16 @@
     <div id="explore-posts"></div>
     <p id="explore-more"></p>
   </div>
+  <button
+    type="button"
+    id="explore-add"
+    class="primary"
+    aria-label="write a blurb"
+    aria-controls="explore-check-in"
+    aria-expanded="false"
+    hidden
+  >
+    <svg data-icon="plus" aria-hidden="true"></svg>
+    <span>blurb</span>
+  </button>
 </section>

@@ -103,6 +103,7 @@ function timestamp(post) {
       time(post.hour, minute).toLowerCase(),
   );
   label.dateTime = `${day}T${String(post.hour).padStart(2, '0')}:${minute}`;
+  if (post.edited) label.append(element('span', 'feed-edited', ' · edited'));
   return label;
 }
 
@@ -114,7 +115,10 @@ function blurbFooter(post, pinnable = false) {
         : createLikeButton(post);
   const reactions = element('div', 'blurb-reactions');
   reactions.append(button);
-  if (post.audience !== 'public') {
+  if (post.audience === 'public') {
+    // Public blurbs show views, but still allow liking and unliking by keyboard.
+    reactions.append(createLikeButton(post));
+  } else {
     const counter = element('button', 'likes-count-button');
     counter.type = 'button';
     counter.setAttribute('aria-haspopup', 'dialog');
@@ -134,7 +138,7 @@ function blurbFooter(post, pinnable = false) {
     photo.addEventListener('click', () => openPhoto(post, photo));
     reactions.append(photo);
   }
-  if (pinnable && post.isOwn && post.audience !== 'private')
+  if (pinnable && post.isOwn && !post.archived && post.audience !== 'private')
     reactions.append(createPinButton(post));
   if (post.tags?.length && post.audience !== 'private')
     footer.append(

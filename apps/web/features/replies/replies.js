@@ -1,5 +1,5 @@
 import { $, element } from '../../shared/dom.js';
-import { identity, isLive, postedAt } from '../../data/post-store.js';
+import { canRead, identity, isLive, postedAt } from '../../data/post-store.js';
 import { profile } from '../../data/people.js';
 import { motionQuery } from '../../shell/navigation.js';
 import { demoMoment } from '../../data/clock.js';
@@ -7,6 +7,10 @@ import { nextReplyId } from '../../data/conversations.js';
 import { recordPublicView } from '../reactions/reactions.js';
 import { blurbFooter, clearBubbles } from '../blurbs/cards.js';
 import { syncOverlays } from '../../shell/overlays.js';
+import { refresh, renderExplore } from '../../shell/runtime.js';
+import { renderPersonPosts } from '../people/profiles.js';
+import { blurbOptions, closeActions } from '../blurbs/actions.js';
+import { blurbFeedback, removalMarker } from '../blurbs/feedback.js';
 
 let readingPost = null,
   readOpener = null;
@@ -36,7 +40,7 @@ function updateReplyComposer() {
   const anchor = row?.querySelector(
     ':scope > .reply-action,:scope > .blurb-footer',
   );
-  if (anchor) {
+  if (anchor && !replyForm.hidden) {
     if (anchor.nextElementSibling !== replyForm) anchor.after(replyForm);
   } else if (replyForm.parentElement !== replyHome) replyHome.append(replyForm);
   replyForm.classList.toggle('is-inline', !!anchor);
@@ -211,7 +215,7 @@ $('cancel-reply').addEventListener('click', () => {
 });
 $('reply-form').addEventListener('submit', (event) => {
   event.preventDefault();
-  if (!readingPost) return;
+  if (!readingPost || replyForm.hidden) return;
   if (!isLive(readingPost)) {
     $('reply-status').textContent = 'this blurb has had its day.';
     return;
@@ -269,9 +273,11 @@ $('reply-body').addEventListener('beforeinput', (event) => {
     blockReplyInsertion(event);
 });
 function openRead(post, opener) {
-  if (!isLive(post)) return;
+  if (!canRead(post)) return;
   if (replyForm.parentElement !== replyHome) replyHome.append(replyForm);
-  recordPublicView(post);
+  const canReply = isLive(post) && post.audience !== 'private';
+  if (canReply) recordPublicView(post);
+  replyForm.hidden = !canReply;
   readingPost = post;
   readOpener = opener;
   clearBubbles($('read-content'));
@@ -283,12 +289,28 @@ function openRead(post, opener) {
   reply.setAttribute('aria-controls', 'reply-form');
   reply.setAttribute('aria-expanded', 'false');
   reply.addEventListener('click', () => beginReply(null));
-  footer.append(reply);
-  card.append(
-    conversationHeading(identity(post), postedAt(post)),
-    element('p', 'reply-body', post.body),
-    footer,
+  if (canReply) footer.append(reply);
+  const heading = conversationHeading(identity(post), postedAt(post));
+  const edited = element('span', 'edited-label', ' · edited');
+  edited.hidden = !post.edited;
+  heading.querySelector('time').append(edited);
+  const body = element('p', 'reply-body', post.body);
+  heading.append(
+    blurbOptions(post, (kind, message) => {
+      const markRemoval = post.hidden && removalMarker(readOpener);
+      if (kind === 'edit') {
+        body.textContent = post.body;
+        edited.hidden = false;
+      }
+      refresh();
+      renderExplore();
+      if (!$('person-viewer').hidden) renderPersonPosts();
+      if (kind !== 'edit') closeRead();
+      if (markRemoval) markRemoval(message);
+      else blurbFeedback(message);
+    }),
   );
+  card.append(heading, body, footer);
   const topics = $('read-topics');
   topics.replaceChildren();
   topics.hidden = !post.topics?.length;
@@ -301,10 +323,13 @@ function openRead(post, opener) {
   $('read-viewer').setAttribute('aria-label', 'blurb by ' + post.name);
   const draft = replyDrafts.get(post);
   replyTarget = draft?.target || null;
-  replyInline = !!draft?.inline;
+  replyInline = canReply && !!draft?.inline;
   $('reply-body').value = draft?.body || '';
   $('reply-status').textContent = '';
   renderReplies();
+  const thread = $('reply-list').closest('.reply-thread');
+  thread.hidden = !canReply && !post.replies?.length;
+  thread.classList.toggle('is-readonly', !canReply);
   $('read-viewer').hidden = false;
   $('read-scroll').scrollTop = 0;
   updateReplyComposer();
@@ -312,12 +337,17 @@ function openRead(post, opener) {
   $('read-viewer').focus({ preventScroll: true });
 }
 function closeRead() {
+  closeActions(false);
   saveReplyDraft();
   if (replyForm.parentElement !== replyHome) replyHome.append(replyForm);
   $('read-viewer').hidden = true;
+  clearBubbles($('read-content'));
+  $('reply-list').replaceChildren();
   readingPost = null;
   syncOverlays();
   if (readOpener?.isConnected) readOpener.focus({ preventScroll: true });
+  else if (!$('person-viewer').hidden)
+    $('person-title').focus({ preventScroll: true });
   else
     document
       .querySelector('.view:not([hidden]) h1')
@@ -331,7 +361,8 @@ $('read-viewer').addEventListener('click', (event) => {
 $('read-viewer').addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     event.preventDefault();
-    closeRead();
+    if ($('blurb-actions').hidden) closeRead();
+    else closeActions();
   }
   if (
     event.key === 'Enter' &&

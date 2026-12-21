@@ -26,17 +26,24 @@ function updateViewCount(label, post) {
   label.querySelector('span').textContent = likeNumber
     .format(count)
     .toLowerCase();
+  const heart = label.querySelector('.liked-indicator');
+  if (heart) heart.hidden = !post.liked;
   label.setAttribute(
     'aria-label',
-    count + ' ' + (count === 1 ? 'view' : 'views'),
+    count + (count === 1 ? ' view' : ' views') + (heart && post.liked ? ', liked' : ''),
   );
 }
-function createViewCount(post) {
+function createViewCount(post, { showLike = false } = {}) {
   const label = element('span', 'view-count');
   label.setAttribute('role', 'img');
   const count = element('span');
   count.setAttribute('aria-hidden', 'true');
   label.append(createIcon('eye'), count);
+  if (showLike) {
+    const heart = element('span', 'liked-indicator');
+    heart.append(createIcon('heart'));
+    label.append(heart);
+  }
   viewPosts.set(label, post);
   updateViewCount(label, post);
   return label;
@@ -289,6 +296,20 @@ function updateLikeButton(button, post) {
   );
 }
 const likeFeedback = new WeakMap();
+// A double-tap always likes. Only an explicit heart press toggles the state.
+function setLike(post, liked, kind = 'blurb') {
+  hideLikesPreview();
+  if (kind === 'photo') post.photoLiked = liked;
+  else {
+    post.liked = liked;
+    document.querySelectorAll('.view-count').forEach((label) => {
+      if (viewPosts.get(label) === post) updateViewCount(label, post);
+    });
+  }
+  document.querySelectorAll('.like-button').forEach((button) => {
+    if (likePosts.get(button) === post) updateLikeButton(button, post);
+  });
+}
 function createLikeButton(post, kind = 'blurb') {
   const button = element('button', 'like-button');
   button.type = 'button';
@@ -298,13 +319,7 @@ function createLikeButton(post, kind = 'blurb') {
   likePosts.set(button, post);
   updateLikeButton(button, post);
   button.addEventListener('click', () => {
-    hideLikesPreview();
-    if (kind === 'photo') post.photoLiked = !post.photoLiked;
-    else post.liked = !post.liked;
-    // Keep the reaction in sync across open views.
-    document.querySelectorAll('.like-button').forEach((other) => {
-      if (likePosts.get(other) === post) updateLikeButton(other, post);
-    });
+    setLike(post, kind === 'photo' ? !post.photoLiked : !post.liked, kind);
     likeFeedback.get(button)?.cancel();
     if (
       !motionQuery.matches &&
@@ -346,6 +361,7 @@ export {
   likesPost,
   openLikes,
   recordPublicView,
+  setLike,
   updateLikeButton,
   viewedPublicPosts,
 };

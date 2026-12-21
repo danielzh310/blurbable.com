@@ -43,7 +43,7 @@
       <!-- Phone shell. shell/navigation.js and shell/viewport.js set data-view and data-keyboard on this element. -->
       <div class="device-preview">
         <div class="device-frame" data-device="iphone">
-          <div class="phone device-screen">
+          <div class="phone device-screen" data-view="explore">
             <!-- Visible only during real app startup; theme.js owns the failure timeout. -->
             <div class="demo-boot" role="status">
               <span class="sr-only boot-message">opening blurbable…</span>
@@ -196,11 +196,14 @@
             </main>
             <!-- data-view buttons are wired to setView() in shell/navigation.js. -->
             <nav class="bottom-nav" aria-label="app navigation">
-              <button data-view="friends" aria-current="page">
-                <svg data-icon="users-round" aria-hidden="true"></svg>
+              <button data-view="friends">
+                <span class="chat-tab-icon" aria-hidden="true">
+                  <svg data-icon="users-round" aria-hidden="true"></svg>
+                  <span id="chat-tab-count" class="chat-unread-count" hidden></span>
+                </span>
                 <span>chats</span>
               </button>
-              <button data-view="explore">
+              <button data-view="explore" aria-current="page">
                 <svg data-icon="compass" aria-hidden="true"></svg>
                 <span>explore</span>
               </button>

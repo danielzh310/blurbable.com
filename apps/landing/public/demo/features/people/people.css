@@ -129,7 +129,7 @@
   min-height: 44px;
   padding: 10px 12px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--button-radius);
   background: var(--paper);
   font-size: 13px;
   color: var(--ink);
@@ -222,7 +222,6 @@
   width: 42px;
   height: 42px;
   margin-bottom: 9px;
-  border-radius: 50%;
   font-size: 18px;
 }
 .suggested-person strong {
@@ -258,7 +257,7 @@
   padding: 6px 12px;
   background: var(--surface);
   color: var(--green);
-  border-radius: 999px;
+  border-radius: var(--small-button-radius);
   font-size: 11px;
 }
 .suggested-person .follow-button[data-follow-state='following'],
@@ -280,7 +279,6 @@
   width: 48px;
   height: 48px;
   flex: none;
-  border-radius: 18px;
   font-size: 20px;
 }
 .person-identity {
@@ -311,7 +309,7 @@
 }
 #person-posts .blurb-card {
   padding: 16px;
-  margin: 0 0 14px;
+  margin-bottom: 14px;
 }
 .person-post-open {
   display: block;

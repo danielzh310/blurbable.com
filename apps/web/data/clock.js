@@ -14,8 +14,7 @@ const quarterHourMs = 15 * 60 * 1000,
 const demoStartedAt = Date.now(),
   demoEpoch = new Date(demoDate + 'T16:04:00').getTime();
 let demoOffsetMs = 0;
-const usedSlots = new Set(),
-  usedPhotoHours = new Set();
+const usedPhotoHours = new Set();
 function demoMoment() {
   const date = new Date(demoEpoch + Date.now() - demoStartedAt + demoOffsetMs);
   return { date, slot: Math.floor(date.getTime() / quarterHourMs) };
@@ -41,5 +40,4 @@ export {
   hourMs,
   quarterHourMs,
   usedPhotoHours,
-  usedSlots,
 };

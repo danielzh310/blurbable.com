@@ -95,7 +95,7 @@
   flex: none;
   width: 26px;
   height: 26px;
-  border-radius: 10px;
+  border-radius: var(--avatar-radius);
   background: var(--avatar);
   color: var(--green);
   font-size: 12px;
@@ -138,7 +138,7 @@
   min-height: 36px;
   padding: 6px 8px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--small-button-radius);
   background: transparent;
   color: var(--muted);
   font-size: 11px;
@@ -205,7 +205,7 @@
   height: 40px;
   padding: 4px;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--button-radius);
   background: transparent;
   font-size: 21px;
   line-height: 1;
@@ -226,7 +226,7 @@
   width: 32px;
   height: 32px;
   margin-bottom: 6px;
-  border-radius: 50%;
+  border-radius: var(--avatar-radius);
   background: var(--avatar);
   color: var(--green);
   font-size: 13px;
@@ -240,7 +240,7 @@
   min-width: 0;
   padding: 0 8px 0 13px;
   border: 1px solid var(--line);
-  border-radius: 24px;
+  border-radius: 15px;
   transition: border-color 0.18s;
 }
 .reply-entry:focus-within {
@@ -273,7 +273,7 @@
   margin-bottom: 4px;
   padding: 0 3px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--small-button-radius);
   background: transparent;
   color: var(--green);
   font-size: 12px;
@@ -293,7 +293,7 @@
   padding: 4px;
   background: transparent;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--small-button-radius);
   color: var(--muted);
 }
 #cancel-reply svg {

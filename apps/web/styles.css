@@ -10,6 +10,7 @@
 @import url("./features/explore/explore.css"); /* Search field, two-column grid, card faces, and photo controls. */
 @import url("./features/replies/replies.css"); /* Expanded blurbs, reply threads, and inline reply composer. */
 @import url("./features/blurbs/blurbs.css"); /* Shared speech bubbles, reactions, and character meter. */
+@import url("./features/blurbs/actions.css"); /* Open blurb actions and posting feedback. */
 @import url("./shell/navigation.css"); /* Bottom tab bar and its selection indicator. */
 @import url("./features/journal/journal.css"); /* Profile header and journal tabs. */
 @import url("./features/people/people.css"); /* People sheets and discovery. */

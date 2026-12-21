@@ -1,17 +1,18 @@
 import { $ } from '../../shared/dom.js';
 import { closeTagPicker, draftTags, renderDraftTags } from './tags.js';
-import {
-  demoMoment,
-  hourMs,
-  usedPhotoHours,
-  usedSlots,
-} from '../../data/clock.js';
+import { demoMoment, hourMs, usedPhotoHours } from '../../data/clock.js';
 import { clearDraftPhoto, draftPhoto, photoLoading } from '../photos/photos.js';
-import { lastSentPost, saveBlurb } from '../../data/post-store.js';
+import {
+  blurbCharacterLimit,
+  lastSentPost,
+  postingWait,
+  saveBlurb,
+} from '../../data/post-store.js';
 import { selectJournalTab } from '../journal/journal.js';
 import { motionQuery, setView } from '../../shell/navigation.js';
 import { canTag } from '../people/relationships.js';
 import { refresh } from '../../shell/runtime.js';
+import { postingRing } from '../blurbs/posting-ring.js';
 
 // Compose audience and send state
 // Controls the audience picker, validation, sending state, and success screen.
@@ -79,7 +80,6 @@ document.addEventListener('pointerdown', (event) => {
 $('audience-picker').addEventListener('focusout', (event) => {
   if (!$('audience-picker').contains(event.relatedTarget)) closeAudience(false);
 });
-const blurbCharacterLimit = 140;
 $('entry-body').maxLength = blurbCharacterLimit;
 function updateCharacterMeter() {
   const value = $('entry-body').value,
@@ -106,8 +106,9 @@ function updateCharacterMeter() {
   if (remaining < 0) $('entry-body').setAttribute('aria-invalid', 'true');
   return count;
 }
+const updateRing = postingRing($('note-sent'), updateComposer);
 function updateComposer() {
-  const used = usedSlots.has(demoMoment().slot),
+  const used = postingWait() > 0,
     isPrivate = $('entry-audience').value === 'private',
     count = updateCharacterMeter();
   $('write-window-title').textContent = used
@@ -115,6 +116,7 @@ function updateComposer() {
     : 'a tiny thought is plenty.';
   $('composer').hidden = used && !sending;
   $('note-sent').hidden = !used || sending;
+  updateRing();
   $('publish').disabled =
     sending ||
     photoLoading ||
@@ -162,6 +164,11 @@ function updateComposer() {
   $('back-to-friends').textContent = sentPrivate
     ? 'view your journal'
     : 'view in explore';
+  if (lastSentPost?.archived) {
+    $('sent-title').textContent = 'archived.';
+    $('sent-copy').textContent = 'only you can see this blurb.';
+    $('back-to-friends').textContent = 'view archive';
+  }
 }
 function clearComposeError() {
   $('compose-status').textContent = '';
@@ -176,6 +183,10 @@ function composeError(message, field) {
 }
 
 $('back-to-friends').addEventListener('click', () => {
+  if (!lastSentPost || lastSentPost.archived) {
+    setView(lastSentPost ? 'archive' : 'journal');
+    return;
+  }
   if (lastSentPost?.audience === 'private') {
     selectJournalTab('private');
     setView('journal');
@@ -190,7 +201,7 @@ $('composer').addEventListener('submit', async (event) => {
   if (sending || photoLoading) return;
   clearComposeError();
   const moment = demoMoment();
-  if (usedSlots.has(moment.slot)) {
+  if (postingWait(moment)) {
     composeError('this little moment already has a blurb.');
     return;
   }
@@ -253,7 +264,6 @@ $('entry-body').addEventListener('input', () => {
 $('entry-audience').addEventListener('change', updateComposer);
 
 export {
-  blurbCharacterLimit,
   clearComposeError,
   closeAudience,
   composeError,

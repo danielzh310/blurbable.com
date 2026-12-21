@@ -7,7 +7,7 @@
   margin: 8px max(16px, var(--safe-right)) calc(var(--safe-bottom) + 10px)
     max(16px, var(--safe-left));
   padding: 5px;
-  border-radius: 28px;
+  border-radius: calc(var(--button-radius) + 6px);
 }
 /* A single selection surface glides between tabs; activity has no selected tab. */
 .bottom-nav::before {
@@ -15,10 +15,10 @@
   position: absolute;
   inset: 5px auto 5px 5px;
   width: calc((100% - 10px) / 3);
-  border-radius: 23px;
+  border-radius: var(--button-radius);
   background: var(--paper);
   box-shadow: var(--control-shadow);
-  transform: translateX(calc(var(--nav-index, 0) * 100%));
+  transform: translateX(calc(var(--nav-index, 1) * 100%));
   opacity: var(--nav-selected, 1);
   transition:
     transform 0.28s var(--ease-settle),

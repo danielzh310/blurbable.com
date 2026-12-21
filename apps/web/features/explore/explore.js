@@ -1,11 +1,15 @@
-import { $, element } from '../../shared/dom.js';
-import { blurbCharacterLimit } from '../write/composer.js';
-import { demoMoment, usedSlots } from '../../data/clock.js';
+import { $, createIcon, element } from '../../shared/dom.js';
+import { motionQuery } from '../../shell/navigation.js';
+import { revealBlurb } from '../blurbs/feedback.js';
+import { postingRing } from '../blurbs/posting-ring.js';
+import { demoMoment } from '../../data/clock.js';
 import {
+  blurbCharacterLimit,
   exploreUntil,
   identity,
   isLive,
   newestFirst,
+  postingWait,
   saveBlurb,
 } from '../../data/post-store.js';
 import { refresh } from '../../shell/runtime.js';
@@ -15,6 +19,7 @@ import {
   createViewCount,
   likesPost,
   recordPublicView,
+  setLike,
   viewedPublicPosts,
 } from '../reactions/reactions.js';
 import { people } from '../../data/people.js';
@@ -32,34 +37,54 @@ function createExplore() {
   const sheet = $('explore-check-in');
   const thought = $('check-in-thought');
   const trigger = $('explore-write');
+  const add = $('explore-add');
+  const gate = $('explore-gate');
+  const scroll = $('explore-scroll');
+  const updateRing = postingRing(
+    sheet.querySelector('.check-in-actions'),
+    updateCheckIn,
+  );
 
   function showCheckIn(open) {
+    const unlocked = !scroll.hidden;
     sheet.hidden = !open;
+    scroll.inert = open;
+    gate.hidden = unlocked && !open;
+    gate.classList.toggle('over-feed', unlocked && open);
     $('explore-invitation').hidden = open;
-    trigger.setAttribute('aria-expanded', String(open));
+    add.hidden = !unlocked || open;
+    trigger.setAttribute('aria-expanded', String(open && !unlocked));
+    add.setAttribute('aria-expanded', String(open && unlocked));
   }
 
   function updateCheckIn() {
     const body = thought.value.trim().toLowerCase();
     const remaining =
       blurbCharacterLimit - Math.max(thought.value.length, body.length);
-    const used = usedSlots.has(demoMoment().slot);
-    $('check-in-count').textContent = String(remaining);
+    const used = postingWait() > 0;
+    const counter = $('check-in-count');
+    counter.textContent = String(remaining);
+    counter.setAttribute('aria-label', remaining + ' characters remaining');
+    counter.hidden = !thought.value;
     $('check-in-share').disabled = used || !body || remaining < 0;
-    $('check-in-status').textContent = used
-      ? 'you already shared this quarter hour.'
-      : '';
+    $('check-in-status').textContent = '';
+    updateRing();
   }
 
-  trigger.addEventListener('click', () => {
+  function openCheckIn() {
     showCheckIn(true);
     updateCheckIn();
     thought.focus({ preventScroll: true });
-  });
+  }
+  trigger.addEventListener('click', openCheckIn);
+  add.addEventListener('click', openCheckIn);
   function dismissCheckIn() {
     showCheckIn(false);
-    trigger.focus({ preventScroll: true });
+    (scroll.hidden ? trigger : add).focus({ preventScroll: true });
   }
+  gate.addEventListener('click', (event) => {
+    if (event.target === gate && !sheet.hidden) dismissCheckIn();
+  });
   $('check-in-cancel').addEventListener('click', dismissCheckIn);
   sheet.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
@@ -79,22 +104,82 @@ function createExplore() {
     if (
       sheet.hidden ||
       $('explore').hidden ||
-      $('explore-gate').hidden ||
+      gate.hidden ||
       $('check-in-share').disabled
     )
       return;
+    const origin = thought.getBoundingClientRect();
     saveBlurb(demoMoment(), thought.value.trim().toLowerCase(), 'friends');
     sheet.reset();
+    $('explore-search').value = '';
     showCheckIn(false);
     refresh();
     renderExplore();
     $('explore-title').focus({ preventScroll: true });
+    revealBlurb(origin, 'shared with friends');
   });
 
   const pageSize = 12;
   let exploreLimit = pageSize;
   let exploreMatches = [];
   const exploreViewPosts = new WeakMap();
+  // Only pointer taps wait for a second tap. Keyboard and assistive activation
+  // open immediately, and starting a scroll or another action cancels the wait.
+  let pendingTap;
+  function cancelTap() {
+    clearTimeout(pendingTap?.timer);
+    pendingTap = null;
+  }
+  document.addEventListener('pointerdown', (event) => {
+    if (pendingTap && event.target.closest('.discover-front') !== pendingTap.card)
+      cancelTap();
+  });
+  document.addEventListener('keydown', cancelTap);
+  document.addEventListener('visibilitychange', cancelTap);
+  scroll.addEventListener('pointercancel', cancelTap);
+  scroll.addEventListener('scroll', cancelTap, { passive: true });
+
+  function handleTap(event, card, post, open) {
+    const secondTap = pendingTap?.card === card;
+    cancelTap();
+    if (event.target.closest('.photo-button')) return;
+    if (event.detail === 0) {
+      openRead(post, open);
+      return;
+    }
+    if (secondTap) {
+      setLike(post, true);
+      showLike(card);
+      return;
+    }
+    const timer = setTimeout(() => {
+      pendingTap = null;
+      if (card.isConnected && !card.closest('[hidden], [inert]'))
+        openRead(post, open);
+    }, 280);
+    pendingTap = { card, timer };
+  }
+
+  function showLike(card) {
+    card.querySelector('.tap-heart')?.remove();
+    const heart = createIcon('heart');
+    heart.classList.add('tap-heart');
+    card.append(heart);
+    if (motionQuery.matches) {
+      setTimeout(() => heart.remove(), 420);
+      return;
+    }
+    heart.animate(
+      [
+        { opacity: 0, transform: 'scale(.65)' },
+        { opacity: 1, transform: 'scale(1.08)', offset: 0.3 },
+        { opacity: 1, transform: 'scale(1)', offset: 0.65 },
+        { opacity: 0, transform: 'scale(.95)' },
+      ],
+      { duration: 540, easing: 'ease-out' },
+    ).onfinish = () => heart.remove();
+  }
+
   const publicViewObserver = new IntersectionObserver(
     (entries) => {
       if ($('explore').hidden) return;
@@ -139,18 +224,18 @@ function createExplore() {
     $('explore-glimpse').replaceChildren(...columns);
   }
   function renderExplore() {
+    cancelTap();
     const locked = demoMoment().date.getTime() >= exploreUntil;
-    const scroll = $('explore-scroll');
     if (!sheet.hidden) updateCheckIn();
     const lostAccess = locked && !scroll.hidden && !$('explore').hidden;
     scroll.hidden = locked;
-    $('explore-gate').hidden = !scroll.hidden;
+    showCheckIn(!sheet.hidden);
     if (scroll.hidden) {
       if (lostAccess) {
         if (likesPost) closeLikes();
         if (viewedPost) closePhoto();
         if (readingPost) closeRead();
-        $('explore-write').focus({ preventScroll: true });
+        if (sheet.hidden) trigger.focus({ preventScroll: true });
       }
       publicViewObserver.disconnect();
       exploreMatches = [];
@@ -180,7 +265,7 @@ function createExplore() {
           'p',
           'activity-empty',
           query
-            ? 'no one by that name here yet.'
+            ? 'no visible blurbs for this search.'
             : 'a little quiet here. check in later.',
         ),
       );
@@ -217,9 +302,11 @@ function createExplore() {
         '--preview-lines',
         String([4, 5, 4][(start + index) % 3]),
       );
-      open.addEventListener('click', () => openRead(post, open));
+      card.addEventListener('click', (event) => handleTap(event, card, post, open));
       const reactions = element('div', 'discover-reactions');
-      reactions.append(createViewCount(post));
+      reactions.append(createViewCount(post, { showLike: true }));
+      if (post.edited)
+        reactions.append(element('span', 'feed-edited', 'edited'));
       card.append(open, reactions);
       flipper.append(card);
       tile.append(flipper);

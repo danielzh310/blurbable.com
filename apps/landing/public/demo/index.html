@@ -12,9 +12,9 @@
     <script src="/demo/data/zone-points.js?v=241460947770"></script>
     <script src="/demo/shell/daylight.js?v=8c7b4c5f69d6"></script>
     <script src="/demo/shell/theme.js?v=871280a7f7b7"></script>
-    <link rel="stylesheet" href="/demo/styles.css?v=d92511497531" />
-    <link rel="stylesheet" href="/demo/features/chats/chats.css?v=3f14dcbe0385" />
-    <link rel="stylesheet" href="/demo/shell/loading.css?v=8a24905ef742" />
+    <link rel="stylesheet" href="/demo/styles.css?v=2c0a318c966b" />
+    <link rel="stylesheet" href="/demo/features/chats/chats.css?v=58db9636f1b4" />
+    <link rel="stylesheet" href="/demo/shell/loading.css?v=18695cc390e9" />
     <link rel="stylesheet" href="/demo/preview/device-frame.css?v=77bb822a0d78" />
     <link rel="stylesheet" href="/demo/demo-embed.css?v=7ec0f1a41ffe">
   </head>
@@ -22,7 +22,7 @@
     <div class="workbench">
       <div class="device-preview">
         <div class="device-frame" data-device="iphone">
-          <div class="phone device-screen">
+          <div class="phone device-screen" data-view="explore">
             <div class="demo-boot" role="status">
               <span class="sr-only boot-message">opening blurbable…</span>
               <div class="loading-shell" aria-hidden="true">
@@ -162,7 +162,7 @@
               </div>
             </header>
             <main>
-              <section class="view" id="friends" aria-label="chats">
+              <section class="view" id="friends" aria-label="chats" hidden>
                 <div class="chat-heading">
                   <h1 id="friends-title" tabindex="-1">chats</h1>
                   <button class="chat-new-button" id="new-chat" type="button">
@@ -184,7 +184,7 @@
                 </template>
                 <p id="chat-status" class="sr-only" role="status"></p>
               </section>
-              <section class="view" id="explore" aria-labelledby="explore-title" hidden>
+              <section class="view" id="explore" aria-labelledby="explore-title">
                 <h1 id="explore-title" class="sr-only" tabindex="-1">explore</h1>
                 <p id="explore-results" class="sr-only" role="status"></p>
                 <div id="explore-gate" class="explore-gate">
@@ -205,25 +205,30 @@
                   </div>
                   <form id="explore-check-in" aria-labelledby="check-in-title" hidden>
                     <div class="check-in-heading">
-                      <label id="check-in-title" for="check-in-thought">a thought for friends</label>
-                      <span id="check-in-count" aria-label="characters remaining">140</span>
+                      <label id="check-in-title" for="check-in-thought">
+                        <svg data-icon="users-round" aria-hidden="true"></svg>
+                        for friends
+                      </label>
+                      <button type="button" id="check-in-cancel" aria-label="close composer">
+                        <svg data-icon="x" aria-hidden="true"></svg>
+                      </button>
                     </div>
                     <textarea
                       id="check-in-thought"
-                      rows="2"
+                      aria-describedby="check-in-status check-in-count"
+                      rows="3"
                       maxlength="140"
-                      placeholder="what's on your mind?"
+                      autocapitalize="off"
+                      placeholder="what’s on your mind?"
                       required
                     ></textarea>
                     <div class="check-in-actions">
-                      <button type="button" id="check-in-cancel" class="quiet-button">
-                        cancel
-                      </button>
+                      <p id="check-in-status" role="status"></p>
+                      <span id="check-in-count"></span>
                       <button type="submit" id="check-in-share" class="primary" disabled>
                         share
                       </button>
                     </div>
-                    <p id="check-in-status" role="status"></p>
                   </form>
                 </div>
                 <div id="explore-scroll" hidden>
@@ -244,6 +249,18 @@
                   <div id="explore-posts"></div>
                   <p id="explore-more"></p>
                 </div>
+                <button
+                  type="button"
+                  id="explore-add"
+                  class="primary"
+                  aria-label="write a blurb"
+                  aria-controls="explore-check-in"
+                  aria-expanded="false"
+                  hidden
+                >
+                  <svg data-icon="plus" aria-hidden="true"></svg>
+                  <span>blurb</span>
+                </button>
               </section>
               <section class="view" id="write" aria-labelledby="write-title" hidden>
                 <header class="write-header">
@@ -406,9 +423,6 @@
                   <p id="compose-status" role="status"></p>
                 </form>
                 <div class="note-sent" id="note-sent" hidden>
-                  <span class="sent-mark" aria-hidden="true">
-                    <svg data-icon="check" aria-hidden="true"></svg>
-                  </span>
                   <h2 id="sent-title" tabindex="-1">out there.</h2>
                   <p id="sent-copy">shared with your friends.</p>
                   <button type="button" id="back-to-friends">view in explore</button>
@@ -733,11 +747,14 @@
               </section>
             </main>
             <nav class="bottom-nav" aria-label="app navigation">
-              <button data-view="friends" aria-current="page">
-                <svg data-icon="users-round" aria-hidden="true"></svg>
+              <button data-view="friends">
+                <span class="chat-tab-icon" aria-hidden="true">
+                  <svg data-icon="users-round" aria-hidden="true"></svg>
+                  <span id="chat-tab-count" class="chat-unread-count" hidden></span>
+                </span>
                 <span>chats</span>
               </button>
-              <button data-view="explore">
+              <button data-view="explore" aria-current="page">
                 <svg data-icon="compass" aria-hidden="true"></svg>
                 <span>explore</span>
               </button>
@@ -945,7 +962,15 @@
                   <p id="reply-status" role="status"></p>
                 </form>
               </div>
+              <div
+                id="blurb-actions"
+                role="dialog"
+                aria-modal="true"
+                aria-label="blurb options"
+                hidden
+              ></div>
             </div>
+            <div id="blurb-feedback" role="status" aria-atomic="true"></div>
             <div
               id="photo-viewer"
               class="photo-viewer"
@@ -1005,8 +1030,8 @@
         </div>
       </div>
     </div>
-    <script src="/demo/shared/icons.js?v=9dede4f91bdf"></script>
-    <script type="module" src="/demo/app.js?v=a252f81ef5c9"></script>
+    <script src="/demo/shared/icons.js?v=9d126eb21f49"></script>
+    <script type="module" src="/demo/app.js?v=23efb2134d26"></script>
     <script src="/demo/preview/device-frame.js?v=31ccfe70892e"></script>
     <script src="/demo/preview/keyboard.js?v=807ec300e2da"></script>
   </body>

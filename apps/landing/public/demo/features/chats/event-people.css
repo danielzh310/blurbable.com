@@ -108,7 +108,7 @@
   display: flex;
   gap: 6px;
   align-items: center;
-  border-radius: 22px;
+  border-radius: var(--button-radius);
   background: var(--avatar);
   background-clip: padding-box;
   border-block: 5px solid transparent;
@@ -183,7 +183,7 @@
   width: 36px;
   height: 36px;
   font-size: 1rem;
-  border-radius: 50%;
+  border-radius: var(--avatar-radius);
 }
 .guest-mark {
   display: grid;
@@ -209,7 +209,6 @@
 }
 .guest-row[aria-pressed='true'] {
   background: var(--avatar);
-  border-radius: 30px;
 }
 .guest-empty {
   color: var(--muted);

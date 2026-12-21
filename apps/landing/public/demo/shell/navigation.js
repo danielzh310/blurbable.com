@@ -11,7 +11,7 @@ import {
   closeLikes,
   hideLikesPreview,
 } from '../features/reactions/reactions.js';
-import { closeAudience } from '../features/write/composer.js';
+import { closeAudience, updateComposer } from '../features/write/composer.js';
 import { closeTagPicker } from '../features/write/tags.js';
 
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -52,6 +52,7 @@ function setView(name, focus = true) {
   if (name === 'journal' || name === 'archive') updateJournalFade();
   if (name === 'journal') renderJournalCollections();
   if (name === 'friends') chats.openInbox();
+  if (name === 'write') updateComposer();
   if (name === 'explore') renderExplore();
   if (focus) $(name + '-title').focus({ preventScroll: true });
 }

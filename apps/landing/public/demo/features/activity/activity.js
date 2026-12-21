@@ -7,9 +7,12 @@ import {
 import { motionQuery, setView } from '../../shell/navigation.js';
 import { personIdentity } from '../people/friends-list.js';
 import { openPhoto } from '../photos/photos.js';
-import { renderJournal, selectJournalTab } from '../journal/journal.js';
+import {
+  findJournalCard,
+  renderJournal,
+  selectJournalTab,
+} from '../journal/journal.js';
 import { isLive } from '../../data/post-store.js';
-import { pinPosts } from '../journal/pins.js';
 
 /* Blurbable © 2025–2026. Subject to the repository LICENSE. */
 
@@ -230,10 +233,7 @@ function createActivity() {
           isLive(item.post) || item.post.pinned ? 'journal' : 'archive';
         if (destination === 'journal') selectJournalTab('feed');
         setView(destination, false);
-        const pin = [...$(destination).querySelectorAll('.pin-button')].find(
-            (other) => pinPosts.get(other) === item.post,
-          ),
-          card = pin?.closest('article');
+        const card = findJournalCard($(destination + '-posts'), item.post);
         if (card) {
           card.tabIndex = -1;
           card.scrollIntoView({ block: 'center' });

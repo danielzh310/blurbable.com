@@ -1,5 +1,43 @@
 /* Blurbable © 2025–2026. Subject to the repository LICENSE. */
 
+/* Only the outer ring counts down. The hand ticks once per second. */
+.posting-ring {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  background: conic-gradient(var(--green) var(--remaining), var(--bubble-line) 0);
+}
+.posting-ring::before {
+  content: '';
+  position: absolute;
+  inset: 2.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--green) 1.5px, var(--surface) 2px);
+}
+.posting-ring::after {
+  content: '';
+  width: 2px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--green);
+  transform-origin: center calc(100% - 1px);
+  transform: translateY(-3px) rotate(var(--hand));
+  animation: clock-tick 1s ease-in-out infinite;
+}
+@keyframes clock-tick {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .posting-ring::after {
+    display: none;
+  }
+}
 .blurb-card {
   position: relative;
   isolation: isolate;
@@ -24,6 +62,11 @@
 }
 .blurb-card.is-own {
   --bubble-fill: var(--own);
+}
+.feed-edited {
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 11px;
 }
 .is-own .bubble-outline {
   transform: scaleX(-1);
@@ -62,7 +105,7 @@
   font-size: 11px;
   font-weight: 400;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 7px;
   background: var(--badge);
   color: var(--muted);
 }
@@ -71,7 +114,7 @@
   font-weight: 400;
   line-height: 1.4;
   padding: 4px 9px;
-  border-radius: 999px;
+  border-radius: 7px;
   border: 1px solid var(--line);
   color: var(--green);
   background: var(--paper);

@@ -29,7 +29,7 @@
   min-height: 44px;
   padding: 0 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--button-radius);
   background: var(--avatar);
   color: var(--green);
   font-size: 14px;
@@ -141,10 +141,13 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 15px 15px 15px 5px;
+  border-radius: var(--avatar-radius);
   background: var(--avatar);
   color: var(--green);
   font-weight: 600;
+}
+.chat-row[data-kind='group'] .chat-mark {
+  border-radius: 15px 15px 15px 5px;
 }
 .chat-summary {
   display: grid;
@@ -166,6 +169,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Anchor the count to the icon so the tab stays centered even at 9+. */
+.chat-tab-icon {
+  position: relative;
+  display: grid;
+}
+.chat-tab-icon .chat-unread-count {
+  inset: -6px auto auto calc(100% - 3px);
+  height: 16px;
+  min-width: 16px;
+  font-size: 10px;
+  box-shadow: 0 0 0 1.5px var(--surface);
 }
 /* Unread status occupies the avatar corner so names and times keep their alignment. */
 .chat-unread-count {
@@ -224,9 +239,6 @@
 .chat-mark svg {
   width: 20px;
   height: 20px;
-}
-.chat-row[data-kind='direct'] .chat-mark {
-  border-radius: 50%;
 }
 .chat-initial {
   font-size: 18px;
@@ -382,9 +394,6 @@
 .contact-row small {
   font-size: 13px;
 }
-.contact-row .chat-mark {
-  border-radius: 50%;
-}
 .contact-row[aria-pressed='true'] {
   background: var(--paper);
 }
@@ -405,4 +414,12 @@
 }
 .public-blurb textarea {
   font-size: 16px;
+}
+.public-blurb-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.public-blurb-actions button {
+  flex: 1;
 }

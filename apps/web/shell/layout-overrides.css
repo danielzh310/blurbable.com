@@ -212,7 +212,7 @@ a.settings-row {
   border: 1px solid var(--glass-edge);
 }
 .topbar .quiet-button {
-  border-radius: 50%;
+  border-radius: var(--button-radius);
   background: transparent;
   transition:
     background-color var(--feedback-time) ease-out;

@@ -3,10 +3,15 @@ import { motionQuery, setView } from '../../shell/navigation.js';
 import { createChatComposer } from './chat-composer.js';
 import { groupPortrait } from './chat-identity.js';
 import { eventEditor, eventLink, eventSchedule } from './chat-events.js';
-import { blurbCharacterLimit } from '../write/composer.js';
 import { requireTypedBlurb } from '../../shared/typed-input.js';
-import { demoMoment, usedSlots } from '../../data/clock.js';
-import { saveBlurb } from '../../data/post-store.js';
+import { demoMoment } from '../../data/clock.js';
+import {
+  blurbCharacterLimit,
+  postingWait,
+  saveBlurb,
+} from '../../data/post-store.js';
+import { postingRing } from '../blurbs/posting-ring.js';
+import { revealBlurb } from '../blurbs/feedback.js';
 import { refresh } from '../../shell/runtime.js';
 import { canTag } from '../people/relationships.js';
 
@@ -16,6 +21,25 @@ function createChats({ profile, people, now }) {
   const heading = $('friends-title');
   const mainHeader = heading.parentElement;
   const groups = new Map();
+  const tabCount = $('chat-tab-count');
+  const chatsTab = tabCount.closest('button');
+  const unreadCount = (chat) => chat.messages.length - chat.readThrough;
+  const badgeText = (count) => (count > 9 ? '9+' : String(count));
+  const unreadLabel = (count) =>
+    count + (count === 1 ? ' unread message' : ' unread messages');
+
+  // Count messages across direct, group and event rooms exactly once.
+  function updateUnreadBadge() {
+    let total = 0;
+    for (const chat of groups.values()) total += unreadCount(chat);
+    tabCount.hidden = total === 0;
+    tabCount.textContent = total ? badgeText(total) : '';
+    chatsTab.setAttribute(
+      'aria-label',
+      total ? 'chats, ' + unreadLabel(total) : 'chats',
+    );
+  }
+
   let selected = null;
   let expiryTimer;
   let nextId = 0;
@@ -207,6 +231,7 @@ function createChats({ profile, people, now }) {
     minutesAgo(80),
   );
   books.readThrough = books.messages.length;
+  updateUnreadBadge();
 
   function button(label, action, style = 'chat-action') {
     const item = element('button', style, label);
@@ -215,12 +240,14 @@ function createChats({ profile, people, now }) {
     return item;
   }
   function prune() {
+    const previousSize = groups.size;
     for (const chat of groups.values()) {
       if (chat.expires <= now()) {
         groups.delete(chat.id);
         chat.messages.length = 0;
       }
     }
+    if (previousSize !== groups.size) updateUnreadBadge();
   }
   function schedule() {
     clearTimeout(expiryTimer);
@@ -267,18 +294,12 @@ function createChats({ profile, people, now }) {
     const info = element('span', 'chat-summary');
     const title = element('span', 'chat-row-title');
     title.append(element('strong', '', chat.name));
-    const unread = chat.messages.length - chat.readThrough;
+    const unread = unreadCount(chat);
     if (unread) {
       el.classList.add('is-unread');
-      const badge = element('span', 'chat-unread-count', String(unread));
+      const badge = element('span', 'chat-unread-count', badgeText(unread));
       mark.append(badge);
-      title.append(
-        element(
-          'span',
-          'sr-only',
-          unread + (unread === 1 ? ' unread message' : ' unread messages'),
-        ),
-      );
+      title.append(element('span', 'sr-only', unreadLabel(unread)));
     }
     if (latest) {
       const sent = new Date(latest.at);
@@ -484,11 +505,15 @@ function createChats({ profile, people, now }) {
     let boundary;
     chat.messages.forEach((msg, index) => {
       if (index === chat.readThrough) {
-        boundary = appendUnreadBoundary();
+        const unread = unreadCount(chat);
+        boundary = appendUnreadBoundary(
+          badgeText(unread) + (unread === 1 ? ' new message' : ' new messages'),
+        );
       }
       appendMessage(msg);
     });
     chat.readThrough = chat.messages.length;
+    updateUnreadBadge();
     const form = createChatComposer(
       (body) => {
         onClock();
@@ -580,10 +605,14 @@ function createChats({ profile, people, now }) {
     const status = element('p', 'chat-error');
     status.setAttribute('role', 'status');
     const post = element('button', 'primary', 'post publicly');
-    post.disabled = true;
+    const actions = element('div', 'public-blurb-actions');
+    const updateRing = postingRing(actions, update);
+    actions.append(post);
     function update() {
       const text = body.value.trim().toLowerCase();
-      post.disabled = !text || text.length > blurbCharacterLimit;
+      post.disabled =
+        !!postingWait() || !text || text.length > blurbCharacterLimit;
+      updateRing();
       status.textContent = '';
     }
     body.addEventListener('input', update);
@@ -592,7 +621,7 @@ function createChats({ profile, people, now }) {
       back('new blurb', () => newChat(false, 'back')),
       title,
       label,
-      post,
+      actions,
       status,
     );
     form.addEventListener('submit', (event) => {
@@ -600,15 +629,15 @@ function createChats({ profile, people, now }) {
       update();
       if (post.disabled) return;
       const moment = demoMoment();
-      if (usedSlots.has(moment.slot)) {
-        status.textContent = 'you already posted this quarter hour.';
-        return;
-      }
+      const origin = body.getBoundingClientRect();
       saveBlurb(moment, body.value.trim().toLowerCase(), 'public');
+      $('explore-search').value = '';
       refresh();
       setView('explore');
+      revealBlurb(origin, 'shared publicly');
     });
     showPage([form], 'forward');
+    update();
     body.focus({ preventScroll: true });
   }
 
@@ -714,7 +743,6 @@ function createChats({ profile, people, now }) {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) onClock();
   });
-  openInbox();
   schedule();
   return { openInbox, onClock };
 }

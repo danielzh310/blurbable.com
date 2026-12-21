@@ -4,6 +4,7 @@ import './features/journal/edit-profile.js';
 import './data/conversations.js';
 import { requireTypedBlurb } from './shared/typed-input.js';
 import { $ } from './shared/dom.js';
+import { setView } from './shell/navigation.js';
 import { refresh, startDemo } from './shell/runtime.js';
 import { scheduleNextSlot } from './shell/timers.js';
 
@@ -14,6 +15,7 @@ requireTypedBlurb($('entry-body'), $('compose-status'));
 requireTypedBlurb($('check-in-thought'), $('check-in-status'));
 
 startDemo();
+setView('explore', false);
 refresh();
 scheduleNextSlot();
 window.dispatchEvent(new Event('blurbable-demo-ready'));

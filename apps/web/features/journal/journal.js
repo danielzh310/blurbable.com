@@ -13,6 +13,7 @@ import { hideLikesPreview } from '../reactions/reactions.js';
 import { motionQuery, setView } from '../../shell/navigation.js';
 import { syncRelationships } from '../people/relationships.js';
 import { dateLabel, demoDate } from '../../data/clock.js';
+import { openRead } from '../replies/replies.js';
 
 // Journal collections and tab transitions
 // Renders feed, liked, tagged, and private collections with the shared post
@@ -33,9 +34,24 @@ function finishJournalTransition() {
   }
 }
 const journalCollectionPosts = new WeakMap();
+function findJournalCard(panel, post) {
+  return [...panel.querySelectorAll('article')].find(
+    (article) => journalCollectionPosts.get(article) === post,
+  );
+}
+function journalBody(post) {
+  const open = element('button', 'journal-open prose', post.body);
+  open.type = 'button';
+  open.setAttribute('aria-haspopup', 'dialog');
+  open.addEventListener('click', () => openRead(post, open));
+  return open;
+}
 function renderJournalCollections() {
   const available = [...ownPosts, ...friendsPosts, ...publicPosts].filter(
-    (post) => post.audience !== 'private' && (post.isOwn || isLive(post)),
+    (post) =>
+      post.audience !== 'private' &&
+      !post.archived &&
+      (post.isOwn || isLive(post)),
   );
   for (const kind of ['liked', 'tagged']) {
     const target = $('journal-' + kind + '-posts');
@@ -74,7 +90,7 @@ function renderJournalCollections() {
               : 'photo liked'
             : '';
       if (context) byline.append(element('span', 'journal-context', context));
-      card.append(byline, element('p', 'prose', post.body), blurbFooter(post));
+      card.append(byline, journalBody(post), blurbFooter(post));
       journalCollectionPosts.set(card, post);
       target.append(card);
       addBubbleOutline(card);
@@ -88,9 +104,7 @@ function focusJournalCollection(post, kind) {
       ? 'journal-posts'
       : 'journal-' + journalTab + '-posts',
   );
-  const card = [...panel.querySelectorAll('article')].find(
-    (article) => journalCollectionPosts.get(article) === post,
-  );
+  const card = findJournalCard(panel, post);
   (
     card?.querySelector(kind === 'photo' ? '.photo-button' : '.like-button') ||
     $('journal-' + journalTab + '-tab')
@@ -208,12 +222,14 @@ function renderJournal() {
   );
   renderPosts(
     $('archive-posts'),
-    ownPosts.filter((post) => post.audience !== 'private' && !isLive(post)),
+    ownPosts.filter(
+      (post) => post.archived || (post.audience !== 'private' && !isLive(post)),
+    ),
     true,
   );
   renderPosts(
     $('journal-private-posts'),
-    ownPosts.filter((post) => post.audience === 'private'),
+    ownPosts.filter((post) => post.audience === 'private' && !post.archived),
     true,
   );
   renderJournalCollections();
@@ -291,8 +307,9 @@ function renderPosts(target, posts, archive = false) {
             : 'shared with your friends';
       byline.append(visibility);
       article.append(byline);
-      article.append(element('p', 'prose', post.body));
+      article.append(journalBody(post));
       article.append(blurbFooter(post, true));
+      journalCollectionPosts.set(article, post);
       target.append(article);
       addBubbleOutline(article);
     });
@@ -344,6 +361,7 @@ $('archive-back').addEventListener('click', () => {
 });
 
 export {
+  findJournalCard,
   finishJournalTransition,
   focusJournalCollection,
   journalTab,

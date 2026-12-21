@@ -44,7 +44,7 @@
       <!-- Phone shell. shell/navigation.js and shell/viewport.js set data-view and data-keyboard on this element. -->
       <div class="device-preview">
         <div class="device-frame" data-device="iphone">
-          <div class="phone device-screen">
+          <div class="phone device-screen" data-view="explore">
             <!-- Visible only during real app startup; theme.js owns the failure timeout. -->
             <div class="demo-boot" role="status">
               <span class="sr-only boot-message">opening blurbable…</span>
@@ -187,7 +187,7 @@
             </header>
             <main>
               <!-- Chats: header button here; inbox rows and composer in chats.js, layout in chats.css. -->
-              <section class="view" id="friends" aria-label="chats">
+              <section class="view" id="friends" aria-label="chats" hidden>
                 <div class="chat-heading">
                   <h1 id="friends-title" tabindex="-1">chats</h1>
                   <button class="chat-new-button" id="new-chat" type="button">
@@ -210,7 +210,7 @@
                 <p id="chat-status" class="sr-only" role="status"></p>
               </section>
               <!-- Explore grid. renderExplore() filters and appends blurbs shared by friends. -->
-              <section class="view" id="explore" aria-labelledby="explore-title" hidden>
+              <section class="view" id="explore" aria-labelledby="explore-title">
                 <h1 id="explore-title" class="sr-only" tabindex="-1">explore</h1>
                 <p id="explore-results" class="sr-only" role="status"></p>
                 <div id="explore-gate" class="explore-gate">
@@ -231,25 +231,30 @@
                   </div>
                   <form id="explore-check-in" aria-labelledby="check-in-title" hidden>
                     <div class="check-in-heading">
-                      <label id="check-in-title" for="check-in-thought">a thought for friends</label>
-                      <span id="check-in-count" aria-label="characters remaining">140</span>
+                      <label id="check-in-title" for="check-in-thought">
+                        <svg data-icon="users-round" aria-hidden="true"></svg>
+                        for friends
+                      </label>
+                      <button type="button" id="check-in-cancel" aria-label="close composer">
+                        <svg data-icon="x" aria-hidden="true"></svg>
+                      </button>
                     </div>
                     <textarea
                       id="check-in-thought"
-                      rows="2"
+                      aria-describedby="check-in-status check-in-count"
+                      rows="3"
                       maxlength="140"
-                      placeholder="what's on your mind?"
+                      autocapitalize="off"
+                      placeholder="what’s on your mind?"
                       required
                     ></textarea>
                     <div class="check-in-actions">
-                      <button type="button" id="check-in-cancel" class="quiet-button">
-                        cancel
-                      </button>
+                      <p id="check-in-status" role="status"></p>
+                      <span id="check-in-count"></span>
                       <button type="submit" id="check-in-share" class="primary" disabled>
                         share
                       </button>
                     </div>
-                    <p id="check-in-status" role="status"></p>
                   </form>
                 </div>
                 <div id="explore-scroll" hidden>
@@ -270,6 +275,18 @@
                   <div id="explore-posts"></div>
                   <p id="explore-more"></p>
                 </div>
+                <button
+                  type="button"
+                  id="explore-add"
+                  class="primary"
+                  aria-label="write a blurb"
+                  aria-controls="explore-check-in"
+                  aria-expanded="false"
+                  hidden
+                >
+                  <svg data-icon="plus" aria-hidden="true"></svg>
+                  <span>blurb</span>
+                </button>
               </section>
               <!-- Compose. updateComposer() controls audience, posting limits, and send state. -->
               <section class="view" id="write" aria-labelledby="write-title" hidden>
@@ -433,9 +450,6 @@
                   <p id="compose-status" role="status"></p>
                 </form>
                 <div class="note-sent" id="note-sent" hidden>
-                  <span class="sent-mark" aria-hidden="true">
-                    <svg data-icon="check" aria-hidden="true"></svg>
-                  </span>
                   <h2 id="sent-title" tabindex="-1">out there.</h2>
                   <p id="sent-copy">shared with your friends.</p>
                   <button type="button" id="back-to-friends">view in explore</button>
@@ -766,11 +780,14 @@
             </main>
             <!-- data-view buttons are wired to setView() in shell/navigation.js. -->
             <nav class="bottom-nav" aria-label="app navigation">
-              <button data-view="friends" aria-current="page">
-                <svg data-icon="users-round" aria-hidden="true"></svg>
+              <button data-view="friends">
+                <span class="chat-tab-icon" aria-hidden="true">
+                  <svg data-icon="users-round" aria-hidden="true"></svg>
+                  <span id="chat-tab-count" class="chat-unread-count" hidden></span>
+                </span>
                 <span>chats</span>
               </button>
-              <button data-view="explore">
+              <button data-view="explore" aria-current="page">
                 <svg data-icon="compass" aria-hidden="true"></svg>
                 <span>explore</span>
               </button>
@@ -982,7 +999,15 @@
                   <p id="reply-status" role="status"></p>
                 </form>
               </div>
+              <div
+                id="blurb-actions"
+                role="dialog"
+                aria-modal="true"
+                aria-label="blurb options"
+                hidden
+              ></div>
             </div>
+            <div id="blurb-feedback" role="status" aria-atomic="true"></div>
             <!-- openPhoto()/closePhoto(): image and independent photo reaction. Layer/focus coordination lives in syncOverlays(). -->
             <div
               id="photo-viewer"
