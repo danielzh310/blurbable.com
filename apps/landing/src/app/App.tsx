@@ -20,6 +20,9 @@ import { SiteFooter } from './shell/SiteFooter';
 import { LaunchChecklist } from './features/checklist/LaunchChecklist';
 
 type Page = Exclude<Tab, 'join'>;
+// Preserve the title served in index.html when returning from another tab.
+const homeTitle = document.title;
+
 function currentPage(): Page {
   const page = window.location.hash.slice(1);
   return [
@@ -68,7 +71,8 @@ export default function App() {
     return () => window.removeEventListener('hashchange', update);
   }, [tab]);
   useEffect(() => {
-    document.title = `${visibleTab === 'home' ? '' : visibleTab + ' · '}blurbable`;
+    document.title =
+      visibleTab === 'home' ? homeTitle : `${visibleTab} · blurbable`;
   }, [visibleTab]);
 
   useEffect(() => {

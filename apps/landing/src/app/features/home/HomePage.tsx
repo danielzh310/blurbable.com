@@ -14,7 +14,7 @@ export function HomePage({ onJoin }: { onJoin: () => void }) {
               </h1>
 
               <p className="hero-description reveal-second">
-                share everyday moments with your people.
+                share short updates and plan events with friends.
               </p>
               <button
                 type="button"
