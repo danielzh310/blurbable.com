@@ -28,9 +28,9 @@ export function ProviderReview() {
             <tr>
               <th scope="row">vercel</th>
               <td>
-                website and demo hosting. public https and security headers
-                checked; assets load from the site itself. connection data is
-                processed even without an analytics script.{' '}
+                website and demo hosting. web analytics counts public pages
+                and standalone demo visits. the embedded preview and email
+                action screens are excluded.{' '}
                 <a href="https://vercel.com/legal/privacy-notice">
                   privacy notice
                 </a>

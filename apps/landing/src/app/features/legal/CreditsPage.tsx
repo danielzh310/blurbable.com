@@ -23,8 +23,8 @@ export function CreditsPage() {
       </p>
       <h2>software</h2>
       <p>
-        react and react dom are used under their mit licenses. bundled notices
-        are included in{' '}
+        react, react dom and the vercel analytics package use the mit license.
+        bundled notices are included in{' '}
         <a href="/licenses/third-party-notices.txt">third-party notices</a>.
       </p>
     </section>

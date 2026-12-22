@@ -84,7 +84,7 @@ export function LegalPage({ page }: { page: LegalTab }) {
       <h1 className="page-title">{titles[page]}</h1>
       <p className="small-copy">
         updated:{' '}
-        {page === 'privacy'
+        {page === 'privacy' || page === 'cookies'
           ? 'december 21, 2026'
           : page === 'terms'
             ? 'december 20, 2026'
@@ -129,8 +129,18 @@ export function LegalPage({ page }: { page: LegalTab }) {
             vercel hosts the site and processes connection information such as
             your ip address, approximate location derived from it, browser
             details, requested pages, and request times to deliver, maintain,
-            and protect the service. the current demo includes no advertising
-            trackers, analytics scripts, or external signup embeds.
+            and protect the service.
+          </p>
+          <p>
+            we use vercel web analytics to count visits and see which pages
+            people use. reports include page views, referring sites, approximate
+            location, browser and device type. vercel uses a temporary identifier
+            that expires after 24 hours. we don’t send form entries, email
+            action links, demo messages or photos to analytics.{' '}
+            <a href="https://vercel.com/docs/analytics/privacy-policy">
+              how vercel measures visits
+            </a>
+            .
           </p>
           <p>
             google provides our gmail contact inbox. these providers may process
@@ -250,8 +260,9 @@ export function LegalPage({ page }: { page: LegalTab }) {
         <>
           <h2>what this site stores</h2>
           <p>
-            the current demo sets no advertising or analytics cookies. it uses
-            local storage for the theme you choose, under the key
+            we use vercel web analytics to count page views without analytics
+            cookies. we don’t use advertising cookies. the demo uses local
+            storage for the theme you choose, under the key
             “blurbable-theme,” until you clear it. demo posts, edits, and
             selected photos stay in temporary browser memory until the demo
             reloads.

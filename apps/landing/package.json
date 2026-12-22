@@ -17,6 +17,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "ipaddr.js": "^2.5.0",
     "lucide-react": "1.66.0",
     "pg": "^8.23.1",

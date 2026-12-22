@@ -28,8 +28,8 @@ const checks = [
   ],
   [
     'cookie consent popup',
-    'removed with external signup',
-    'no optional signup integration, advertising, or analytics remains to enable. review consent needs before adding new services.',
+    'review before deployment',
+    'vercel web analytics counts page views without analytics cookies. check consent requirements for the regions served before enabling it.',
     '#cookies',
   ],
   [
@@ -47,7 +47,7 @@ const checks = [
   [
     'third-party SDK audit',
     'source and public behavior reviewed; account settings unverified',
-    'provider inventory and evidence are below. runtime uses local react/lucide assets and self-hosted media. no analytics or advertising sdk found. vercel hosting and gmail correspondence are disclosed. private account access, integrations, log retention, and mailbox procedures cannot be verified from public site behavior.',
+    'the site uses vercel web analytics for page views on the production domain. check the dashboard after deployment and verify that no signup details or demo content appear in reports. no advertising sdk is included.',
     '#privacy',
   ],
   [

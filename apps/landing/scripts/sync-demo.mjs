@@ -55,7 +55,8 @@ let snapshot = html
   )
   .replace(
     /(?=  <\/head>)/,
-    '    <link rel="stylesheet" href="./demo-embed.css">\n',
+    '    <link rel="stylesheet" href="./demo-embed.css">\n' +
+      '    <script defer src="/demo-analytics.js"></script>\n',
   );
 
 await mkdir(destination, { recursive: true });

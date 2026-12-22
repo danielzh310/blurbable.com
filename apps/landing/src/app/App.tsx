@@ -10,6 +10,7 @@
 */
 
 import { useEffect, useRef, useState } from 'react';
+import { SiteAnalytics } from './SiteAnalytics';
 import { Header, Tab } from './shell/Header';
 import { HomePage } from './features/home/HomePage';
 import { UpdatesPage } from './features/updates/UpdatesPage';
@@ -99,6 +100,7 @@ export default function App() {
 
   return (
     <div className="site-shell">
+      <SiteAnalytics page={visibleTab} />
       <a
         className="skip-link"
         href="#main-content"
