@@ -34,8 +34,8 @@ const checks = [
   ],
   [
     'form consents',
-    'direct signup',
-    'the form waits for the 18+ declaration. joining records the consent version and time without verifying inbox ownership. review the risk of unwanted signups before launch.',
+    'email verification',
+    'the form waits for the 18+ declaration. a one-time link verifies the inbox before membership starts.',
     '#join',
   ],
   [
@@ -226,7 +226,7 @@ export function LaunchChecklist() {
         </li>
         <li>
           joining requests a receipt and a future invitation. the database
-          records this action as beta-waitlist-v2. review the exact wording
+          records this action as beta-waitlist-v3. review the exact wording
           before launch.
         </li>
         <li>
@@ -245,10 +245,12 @@ export function LaunchChecklist() {
         </li>
         <li>
           the test endpoint limits each email to three attempts per hour and
-          each ipv4 address or ipv6 /64 to ten per ten minutes. concurrent tests
-          passed on supabase. before launch, set the rate limit secret on vercel
-          and check forwarded addresses there. temporary identifiers and cleanup
-          are disclosed in the local privacy draft.
+          each ipv4 address or ipv6 /64 to ten per ten minutes. each email
+          action allows 20 attempts per network per ten minutes. the shared
+          budget defaults to 90 email attempts per utc day. use only
+          waitlist_private.invitees for invitations. set the rate limit secret
+          on vercel and check forwarded addresses there. temporary identifiers
+          and cleanup are disclosed in the local privacy draft.
         </li>
         <li>
           leave email open/click tracking off. review the selected delivery and
@@ -260,18 +262,18 @@ export function LaunchChecklist() {
           global unsubscribe to every marketing template.
         </li>
         <li>
-          use an address you control. check that the receipt arrives without a
-          confirmation prompt. unsubscribe and verify suppression. separately
-          test a deletion request.
+          use an address you control. confirm the link, then check the receipt.
+          unsubscribe and verify suppression. separately test a deletion
+          request.
         </li>
         <li>
-          hourly cleanup is scheduled on supabase. legacy pending requests
-          expire after {retentionPolicy.unconfirmedDays} days and joined entries
-          after {retentionPolicy.joinedMonths} months. set closed_at when
-          closing the waitlist to cap retention at{' '}
-          {retentionPolicy.closedWaitlistDays} more days. two hourly runs
-          succeeded on december 20 with no failures. keep monitoring the
-          schedule.
+          hourly cleanup is scheduled on supabase. new requests expire in 24
+          hours. legacy pending requests expire after{' '}
+          {retentionPolicy.unconfirmedDays} days and joined entries after{' '}
+          {retentionPolicy.joinedMonths} months. set closed_at when closing the
+          waitlist to cap retention at {retentionPolicy.closedWaitlistDays} more
+          days. two hourly runs succeeded on december 20 with no failures. keep
+          monitoring the schedule.
         </li>
         <li>
           separate permanent deletion from blocklisting. verify a minimal,

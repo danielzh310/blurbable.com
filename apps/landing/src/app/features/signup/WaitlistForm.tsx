@@ -17,10 +17,10 @@ import {
   type FormEvent,
 } from 'react';
 import { Check } from 'lucide-react';
-import { siteDetails, waitlistCopy } from '../../siteDetails';
+import { siteDetails } from '../../siteDetails';
 import { WaitlistMark } from './WaitlistMark';
 
-type Receipt = 'joined' | 'already_joined' | 'check_email';
+type Receipt = 'test_sent' | 'check_email';
 
 // Start with the request. Keep the enlarged mark centered for the last
 // part of the animation, then hold it there until the server responds.
@@ -100,8 +100,6 @@ function SignupForm({
   const panel = useRef<HTMLDivElement>(null);
   const markMotion = useRef<Animation>();
   const formHeight = useRef(0);
-  // A previous join can change in another tab. Always ask the server first.
-  const joinedHere = useRef(new Set<string>());
   const hasEmail = Boolean(email.trim());
 
   // Move the mark and resize the sheet together. Only reveal the receipt
@@ -179,7 +177,6 @@ function SignupForm({
   const submitSignup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!adult || !hasEmail || emailError || receipt || pending.current) return;
-    const address = email.trim().toLowerCase();
     const controller = new AbortController();
     pending.current = controller;
     setSending(true);
@@ -194,16 +191,9 @@ function SignupForm({
       const expanded = expansion?.finished.catch(() => undefined);
 
       // Keep the same transition for new, repeat and returning visitors.
-      const reveal = async (outcome: Receipt, deliveryFailed = false) => {
-        if (outcome === 'check_email') joinedHere.current.delete(address);
-        else if (!deliveryFailed) joinedHere.current.add(address);
+      const reveal = async (outcome: Receipt) => {
         await expanded;
         if (controller.signal.aborted) return;
-        if (deliveryFailed) {
-          setNotice(
-            'your spot is saved, but we couldn’t confirm email delivery.',
-          );
-        }
         formHeight.current = panel.current?.offsetHeight ?? 0;
         setSettling(Boolean(expansion));
         showReceipt = true;
@@ -224,20 +214,16 @@ function SignupForm({
       });
       const result = await response.json();
       if (controller.signal.aborted) return;
-      if (response.ok && result.status === 'joined') {
+      if (response.ok && result.status === 'check_email') {
         if (import.meta.env.DEV)
-          setPreview(result.preview?.unsubscribe ?? null);
-        await reveal(
-          joinedHere.current.has(address) ? 'already_joined' : 'joined',
-          result.receiptFailed,
-        );
-      } else if (response.ok && result.status === 'check_email') {
-        if (import.meta.env.DEV) setPreview(result.preview?.rejoin ?? null);
+          setPreview(result.preview?.confirm ?? result.preview?.rejoin ?? null);
         await reveal('check_email');
+      } else if (response.ok && result.status === 'test_sent') {
+        await reveal('test_sent');
+      } else if (result.error === 'email_limit') {
+        setNotice('we hit our daily email limit. please try again tomorrow.');
       } else if (result.error === 'verification_failed') {
         setNotice('we couldn’t send the link. please try again.');
-      } else if (result.error === 'already_joined') {
-        await reveal('already_joined');
       } else if (
         import.meta.env.WAITLIST_MODE === 'verify' &&
         result.error === 'preview_recipient'
@@ -245,7 +231,8 @@ function SignupForm({
         setEmailError('use the designated test email for this preview.');
       } else if (
         import.meta.env.WAITLIST_MODE === 'verify' &&
-        (result.error === 'preview_origin' || result.error === 'preview_unconfigured')
+        (result.error === 'preview_origin' ||
+          result.error === 'preview_unconfigured')
       ) {
         setNotice('signup is unavailable in this preview.');
       } else if (result.error === 'signup_unavailable') {
@@ -296,34 +283,25 @@ function SignupForm({
     >
       <WaitlistMark />
       <span className="sr-only" role="status">
-        {sending || settling ? 'joining the waitlist…' : ''}
+        {sending || settling ? 'requesting a link…' : ''}
       </span>
       {receipt ? (
         <div className="waitlist-success">
           <h2 ref={heading} id="join-title" tabIndex={-1}>
-            {receipt === 'check_email'
-              ? 'check your inbox.'
-              : receipt === 'already_joined'
-                ? 'you’re already on the waitlist.'
-                : waitlistCopy.title}
+            {receipt === 'test_sent' ? 'test email sent.' : 'check your inbox.'}
           </h2>
           <p id="join-description">
-            {receipt === 'check_email'
-              ? 'use the link in your email to rejoin within 24 hours.'
-              : waitlistCopy.next}
+            {receipt === 'test_sent'
+              ? 'this test leaves the waitlist unchanged.'
+              : 'use the link within 24 hours to join. already confirmed? you’re all set.'}
           </p>
-          {notice && (
-            <p className="waitlist-note" role="status">
-              {notice}
-            </p>
-          )}
           <button type="button" className="primary-button" onClick={onDismiss}>
             done
           </button>
           {import.meta.env.DEV && preview && (
             <div className="waitlist-preview-links">
               <a href={preview} target="_blank" rel="noreferrer">
-                {receipt === 'check_email' ? 'review request' : 'unsubscribe'}
+                review request
               </a>
             </div>
           )}
@@ -403,7 +381,7 @@ function SignupForm({
                 <span>i’m {siteDetails.minimumAge} or older.</span>
               </label>
             ) : (
-              <p>we’ll email your free beta invite.</p>
+              <p>confirm by email to join.</p>
             )}
           </div>
           {notice && (
@@ -417,10 +395,10 @@ function SignupForm({
             disabled={sending || !adult || !hasEmail || !!emailError}
             aria-describedby="join-description"
           >
-            {sending ? 'joining…' : 'join'}
+            {sending ? 'sending…' : 'send link'}
           </button>
           <p id="join-description" className="waitlist-email-consent">
-            join for beta emails. unsubscribe anytime.
+            confirm to get beta emails. unsubscribe anytime.
           </p>
           <p className="waitlist-privacy">
             by joining, you agree to our{' '}

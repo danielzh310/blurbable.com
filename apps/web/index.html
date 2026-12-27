@@ -343,7 +343,22 @@
                   />
                   <div id="photo-field" hidden>
                     <img id="photo-preview" alt="your attached photo" />
-                    <span>a little extra.</span>
+                    <div class="photo-description">
+                      <label for="photo-alt">
+                        photo description <span class="optional">(optional)</span>
+                      </label>
+                      <textarea
+                        id="photo-alt"
+                        rows="2"
+                        maxlength="500"
+                        placeholder="what’s in the photo?"
+                        aria-describedby="photo-alt-help"
+                        autocomplete="off"
+                      ></textarea>
+                      <span id="photo-alt-help" class="sr-only">
+                        describe the photo for people using screen readers.
+                      </span>
+                    </div>
                     <button
                       class="photo-remove"
                       type="button"

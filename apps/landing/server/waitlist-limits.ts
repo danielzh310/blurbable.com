@@ -15,7 +15,7 @@ export function emailBucket(email: string) {
 
 // Vercel supplies the client address. Vite sets this same header from the
 // socket and discards any forwarding headers submitted by the browser.
-export function signupBuckets(request: Request, email: string) {
+function networkAddress(request: Request) {
   const address = request.headers.get('x-vercel-forwarded-for');
   if (!address || !isIP(address)) {
     throw new Error('Waitlist limits unavailable');
@@ -23,12 +23,21 @@ export function signupBuckets(request: Request, email: string) {
 
   // Treat mapped IPv4 as IPv4. Group temporary IPv6 addresses within one /64.
   const ip = ipaddr.process(address);
-  const network =
-    ip.kind() === 'ipv6'
-      ? ip.toByteArray().slice(0, 8).join(':')
-      : ip.toString();
+  return ip.kind() === 'ipv6'
+    ? ip.toByteArray().slice(0, 8).join(':')
+    : ip.toString();
+}
+
+export function actionBucket(
+  request: Request,
+  action: 'confirm' | 'rejoin' | 'unsubscribe',
+) {
+  return digest('link:' + action + ':' + networkAddress(request));
+}
+
+export function signupBuckets(request: Request, email: string) {
   return {
-    networkKey: digest('network:' + network),
+    networkKey: digest('network:' + networkAddress(request)),
     emailKey: emailBucket(email),
   };
 }

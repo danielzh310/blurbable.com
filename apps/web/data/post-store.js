@@ -38,7 +38,12 @@ let exploreUntil = 0;
 const newestFirst = (a, b) => postedAt(b) - postedAt(a);
 
 // Both composers publish to the same journal and share the same posting window.
-function saveBlurb(moment, body, audience, photo = null, tags = []) {
+function saveBlurb(
+  moment,
+  body,
+  audience,
+  { photo = null, photoAlt = '', tags = [] } = {},
+) {
   if (postingWait(moment)) return false;
   const day =
     moment.date.getFullYear() +
@@ -58,6 +63,7 @@ function saveBlurb(moment, body, audience, photo = null, tags = []) {
     audience,
     body,
     photo,
+    photoAlt: photo ? photoAlt.trim() : '',
     tags,
   };
   ownPosts.push(lastSentPost);

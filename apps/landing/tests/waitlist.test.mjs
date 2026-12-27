@@ -23,6 +23,18 @@ test('waitlist lifecycle', async (t) => {
   for (const file of (await readdir(directory)).sort()) {
     // pg_cron runs on Supabase. Exercise the scheduled function directly here.
     if (file.endsWith('.sql') && !file.endsWith('_waitlist_cleanup.sql')) {
+      if (file.endsWith('_verified_waitlist.sql')) {
+        await db.query(
+          'select * from waitlist_private.request_membership($1,$2,$3,$4,$5)',
+          [
+            randomBytes(32),
+            randomBytes(32),
+            randomBytes(32),
+            'earlier@example.com',
+            'beta-waitlist-v2',
+          ],
+        );
+      }
       await db.exec(await readFile(directory + file, 'utf8'));
     }
   }
@@ -82,6 +94,31 @@ test('waitlist lifecycle', async (t) => {
     if (expected === 429) assert(Number(res.headers.get('retry-after')) > 0);
     return data;
   }
+  await t.test(
+    'previous direct signups keep their ID and need verification before invitations',
+    async () => {
+      const entries = async () =>
+        (
+          await db.query(
+            'select id,joined_at,confirmed_at from waitlist_private.signups',
+          )
+        ).rows;
+      const [before] = await entries();
+      assert.ok(before.joined_at);
+      assert.equal(before.confirmed_at, null);
+      assert.equal(await count('invitees'), 0);
+      const pending = await post(signup('earlier@example.com'));
+      assert.deepEqual(await entries(), [
+        { id: before.id, joined_at: null, confirmed_at: null },
+      ]);
+      await post(action(pending.preview.confirm));
+      assert.equal(await count('invitees'), 1);
+      assert.equal((await entries())[0].id, before.id);
+      await db.exec(
+        'delete from waitlist_private.signups; delete from waitlist_private.rate_limits',
+      );
+    },
+  );
   const first = signup('person@example.com');
   await t.test('pause, origin, consent, decoy and request bounds', async () => {
     assert.equal((await get(endpoint)).status, 405);
@@ -100,29 +137,36 @@ test('waitlist lifecycle', async (t) => {
     assert.equal(await count('rate_limits'), 0);
   });
   await t.test(
-    'submit once to join, without verifying ownership or extending expiry',
+    'only a signed, explicit confirmation activates membership and sends a receipt',
     async () => {
       const { status, preview } = await post(first);
-      assert.equal(status, 'joined');
-      assert.ok(preview.subject.includes('waitlist'));
-      assert.ok(preview.text.includes('install link or an invite code'));
-      assert.ok(
-        !preview.text.includes('/#confirm/') &&
-          !preview.text.includes('24 hours'),
-      );
+      assert.equal(status, 'check_email');
+      assert.match(preview.text, /24 hours/);
+      assert.ok(preview.confirm.includes('/#confirm/'));
       const retry = await post(signup(first.email.toUpperCase()));
       assert.deepEqual(retry.preview, preview);
+      await get(preview.confirm);
+      assert.equal(await count('invitees'), 0);
       const records = await db.query(
-        "select consent_version, challenge, confirmed_at, expires_at = joined_at + interval '12 months' as valid from waitlist_private.signups",
+        "select consent_version, joined_at, confirmed_at, expires_at = requested_at + interval '24 hours' as valid from waitlist_private.signups",
       );
       assert.deepEqual(records.rows, [
         {
-          consent_version: 'beta-waitlist-v2',
-          challenge: null,
+          consent_version: 'beta-waitlist-v3',
+          joined_at: null,
           confirmed_at: null,
           valid: true,
         },
       ]);
+      const confirm = action(preview.confirm);
+      await post({ ...confirm, token: confirm.token + 'x' }, 410);
+      assert.equal(await count('invitees'), 0);
+      const confirmed = await post(confirm);
+      assert.equal(confirmed.status, 'done');
+      assert.match(confirmed.preview.text, /install link or an invite code/);
+      assert.equal(await count('invitees'), 1);
+      await post(confirm, 410);
+      assert.equal(confirmed.preview.unsubscribe, preview.unsubscribe);
       await get(preview.unsubscribe);
       assert.equal(await count('signups'), 1);
       const stop = action(preview.unsubscribe);
@@ -180,7 +224,7 @@ test('waitlist lifecycle', async (t) => {
     },
   );
   await t.test(
-    'previous links work until used or replaced by an explicit new signup',
+    'legacy confirmation links remain usable once and honor opt-outs',
     async () => {
       async function previous(email) {
         const key = createHmac(
@@ -209,20 +253,19 @@ test('waitlist lifecycle', async (t) => {
             .digest('base64url');
         return {
           confirm: { action: 'confirm', token },
-          request: () => db.query(query, args),
         };
       }
       const body = signup("o'brien@example.com");
       const old = await previous(body.email);
       const { preview } = await post(body);
-      assert.equal((await old.request()).rows[0].challenge_id, null);
-      await post(old.confirm, 410);
+      assert.deepEqual(action(preview.confirm), old.confirm);
       await post(action(preview.unsubscribe));
+      await post(old.confirm, 410);
       const legacy = await previous('legacy@example.com');
       await post(legacy.confirm);
       await post(legacy.confirm, 410);
       assert.deepEqual(await post(signup('legacy@example.com')), {
-        status: 'joined',
+        status: 'check_email',
       });
       await db.exec(
         "delete from waitlist_private.signups where email='legacy@example.com'",
@@ -236,13 +279,9 @@ test('waitlist lifecycle', async (t) => {
       process.env.RESEND_API_KEY = 'fake';
       process.env.WAITLIST_FROM = 'beta@example.org';
       const body = signup('inbox@example.org');
-      assert.deepEqual(await post(body), {
-        status: 'joined',
-        receiptFailed: true,
-      });
-      assert.equal(await count('signups'), 1);
-      assert.deepEqual(await post(body), { status: 'joined' });
-      assert.deepEqual(await post(body), { status: 'joined' });
+      assert.deepEqual(await post(body, 503), { error: 'verification_failed' });
+      assert.equal(await count('signups'), 0);
+      assert.deepEqual(await post(body), { status: 'test_sent' });
       assert.equal(deliveries.length, 2);
       const [failed, retried] = deliveries;
       assert.equal(failed.body, retried.body);
@@ -254,8 +293,12 @@ test('waitlist lifecycle', async (t) => {
       const mail = JSON.parse(retried.body);
       assert.deepEqual(mail.to, [body.email]);
       assert.equal(mail.from, 'blurbable <beta@example.org>');
-      assert.match(mail.html, /<h1[^>]*>you’re on the waitlist\.<\/h1>/);
-      assert.match(mail.html, /unsubscribe by email/);
+      assert.match(mail.html, /your test arrived/);
+      assert.equal(
+        (await db.query('select email_attempts from waitlist_private.settings'))
+          .rows[0].email_attempts,
+        2,
+      );
       assert.doesNotMatch(retried.body, /#confirm|localhost|127\.0\.0\.1/);
     },
   );
@@ -270,7 +313,7 @@ test('waitlist lifecycle', async (t) => {
       '/server/waitlist-db.ts',
     );
     const env = { ...process.env };
-    const client = async (host, body, status, expected = 'joined') => {
+    const client = async (host, body, status, expected = 'check_email') => {
       const request = new Request(host + '/api/waitlist', {
         method: 'POST',
         headers: {
@@ -315,44 +358,19 @@ test('waitlist lifecycle', async (t) => {
       assert.equal(deliveries.length, initialCount);
       process.env.WAITLIST_TEST_RECIPIENT = '  owner@example.org\r\n';
       process.env.WAITLIST_FROM = 'Personal Name <beta@mail.blurbable.com>';
-      await client(branch, signup('Owner@EXAMPLE.org'), 200);
+      await client(branch, signup('Owner@EXAMPLE.org'), 200, 'test_sent');
       const testMail = JSON.parse(deliveries.at(-1).body);
       assert.deepEqual(testMail.to, ['owner@example.org']);
       assert.equal(testMail.from, 'blurbable <beta@mail.blurbable.com>');
       assert.equal(testMail.reply_to, 'blurbable.contact@gmail.com');
-      assert.ok(
-        testMail.html.includes(
-          'href="mailto:' + testMail.reply_to + '?subject=unsubscribe"',
-        ),
-      );
-      assert.ok(testMail.text.includes(testMail.reply_to));
+      assert.match(testMail.html, /your test arrived/);
       assert.doesNotMatch(
         deliveries.at(-1).body,
         /Personal Name|vercel\.app|#confirm|#unsubscribe|<img/i,
       );
-      // Old signed links still have to work on their original preview host.
-      const { id } = (
-        await db.query(
-          'select id from waitlist_private.signups where email = $1',
-          [owner.email],
-        )
-      ).rows[0];
-      const signature = createHmac('sha256', process.env.WAITLIST_LINK_SECRET)
-        .update('unsubscribe:' + id)
-        .digest('base64url');
-      const optout = action(preview + '/#unsubscribe/' + id + '.' + signature);
-      await client('https://unrelated.vercel.app', optout, 403);
-      for (const host of [preview, branch]) {
-        assert.deepEqual(await client(host, signup('OWNER@example.org'), 409), {
-          error: 'already_joined',
-        });
-      }
-      assert.equal(
-        deliveries.length,
-        initialCount + 1,
-        'preview rejects a repeat on both hosts without resending mail',
-      );
-      await client(branch, optout, 200);
+      assert.equal(await count('signups'), 0);
+      assert.equal(await count('invitees'), 0);
+      await client(preview, { action: 'confirm', token: 'x' }, 503);
       process.env.WAITLIST_MODE = 'open';
       await client(preview, owner, 503);
       process.env.VERCEL_ENV = 'production';
@@ -403,6 +421,21 @@ test('waitlist lifecycle', async (t) => {
       }
       assert.equal(deliveries.length, initialCount + 1);
       await client(live, visitor, 200);
+      const verification = JSON.parse(deliveries.at(-1).body);
+      assert.deepEqual(verification.to, [visitor.email]);
+      const url = verification.text.split('\n\n')[2];
+      assert.ok(url.startsWith(live + '/#confirm/'));
+      assert.ok(verification.html.includes('href="' + url + '"'));
+      assert.doesNotMatch(
+        verification.html,
+        /vercel\.app|visitor@example|<img/i,
+      );
+      assert.equal(await count('invitees'), 0);
+      await client(live, visitor, 200);
+      assert.equal(deliveries.length, initialCount + 2);
+      await client(live, action(url), 200);
+      await client(live, action(url), 410);
+      assert.equal(await count('invitees'), 1);
       const message = JSON.parse(deliveries.at(-1).body);
       assert.deepEqual(message.to, [visitor.email]);
       await t.test(
@@ -419,11 +452,10 @@ test('waitlist lifecycle', async (t) => {
           assert.equal(original.length, 1);
           assert.ok(original[0].receipt_sent_at);
           await client(live, signup(visitor.email.toUpperCase()), 200);
-          await client(live, visitor, 200);
           await client(live, visitor, 429);
           await client(live, { ...visitor, test: true }, 400);
           assert.deepEqual(await entries(), original);
-          assert.equal(deliveries.length, initialCount + 2);
+          assert.equal(deliveries.length, initialCount + 3);
         },
       );
       const unsubscribe = message.text.split('\n\n').at(-1);
@@ -442,7 +474,7 @@ test('waitlist lifecycle', async (t) => {
       process.env.WAITLIST_MODE = 'paused';
       await client(live, signup('late@example.org'), 503);
       await client(live, action(unsubscribe), 200);
-      assert.equal(deliveries.length, initialCount + 2);
+      assert.equal(deliveries.length, initialCount + 3);
       await t.test(
         'only a valid rejoin link restores a live signup',
         async () => {
@@ -466,7 +498,7 @@ test('waitlist lifecycle', async (t) => {
             200,
             'check_email',
           );
-          assert.equal(deliveries.length, initialCount + 3);
+          assert.equal(deliveries.length, initialCount + 4);
           assert.equal(await count('signups'), before);
           process.env.WAITLIST_MODE = 'paused';
           await client(live, action(url), 503);
@@ -474,13 +506,79 @@ test('waitlist lifecycle', async (t) => {
           await client(live, action(url), 200);
           await client(live, action(url), 410);
           assert.equal(await count('signups'), before + 1);
-          assert.equal(deliveries.length, initialCount + 4);
+          assert.equal(deliveries.length, initialCount + 5);
           const receipt = JSON.parse(deliveries.at(-1).body);
           const stopAgain = receipt.text.split('\n\n').at(-1);
           assert.notEqual(stopAgain, unsubscribe);
           assert.ok(stopAgain.startsWith(live + '/#unsubscribe/'));
           await client(live, action(stopAgain), 200);
           assert.equal(await count('signups'), before);
+        },
+      );
+      await t.test(
+        'a shared UTC cutoff protects all sends without blocking opt-outs or activation',
+        async () => {
+          await db.exec(
+            'delete from waitlist_private.rate_limits; update waitlist_private.settings set daily_email_limit=1, email_attempts=0',
+          );
+          const start = deliveries.length;
+          const body = signup('lastslot@example.org');
+          await client(live, body, 200);
+          const mail = JSON.parse(deliveries.at(-1).body);
+          const confirm = action(mail.text.split('\n\n')[2]);
+          const stop = action(mail.text.split('\n\n').at(-1));
+          assert.deepEqual(
+            await client(live, signup('other@example.org'), 503),
+            { error: 'email_limit' },
+          );
+          assert.deepEqual(await client(live, visitor, 503), {
+            error: 'email_limit',
+          });
+          assert.deepEqual(await client(live, confirm, 200), {
+            status: 'done',
+            receiptFailed: true,
+          });
+          assert.equal(await count('invitees'), 1);
+          await client(live, stop, 200);
+          assert.equal(await count('invitees'), 0);
+          assert.equal(deliveries.length, start + 1);
+          await db.exec(
+            "update waitlist_private.settings set email_day=(now() at time zone 'utc')::date - 1",
+          );
+          await client(live, body, 200);
+          assert.equal(deliveries.length, start + 2);
+          const rejoin = action(
+            JSON.parse(deliveries.at(-1).body).text.split('\n\n')[2],
+          );
+          assert.deepEqual(await client(live, rejoin, 200), {
+            status: 'done',
+            receiptFailed: true,
+          });
+          assert.equal(deliveries.length, start + 2);
+          assert.equal(await count('invitees'), 1);
+          await db.exec(
+            "delete from waitlist_private.signups where email='lastslot@example.org'; update waitlist_private.settings set daily_email_limit=90, email_attempts=89",
+          );
+          const { sendWaitlistMail, MailBudgetExceeded } =
+            await vite.ssrLoadModule('/server/waitlist-mail.ts');
+          const results = await Promise.allSettled(
+            [1, 2, 3].map((i) =>
+              sendWaitlistMail(body.email, 'race/' + i, mail),
+            ),
+          );
+          assert.equal(
+            results.filter((r) => r.status === 'fulfilled').length,
+            1,
+          );
+          assert.equal(
+            results.filter((r) => r.reason instanceof MailBudgetExceeded)
+              .length,
+            2,
+          );
+          assert.equal(deliveries.length, start + 3);
+          await db.exec(
+            'update waitlist_private.settings set email_attempts=0',
+          );
         },
       );
     } finally {
@@ -500,16 +598,58 @@ test('waitlist lifecycle', async (t) => {
     }
   });
   await t.test(
+    'confirmation, rejoin and unsubscribe each have independent limits and reset',
+    async () => {
+      await db.exec('delete from waitlist_private.rate_limits');
+      const pending = await post(signup('independent@example.com'));
+      for (const type of ['confirm', 'rejoin', 'unsubscribe']) {
+        const bad = { action: type, token: 'invalid' };
+        for (let i = 0; i < 20; i++) await post(bad, 410);
+        await post(bad, 429);
+        if (type === 'confirm') {
+          await post(action(pending.preview.confirm), 429);
+          assert.equal(await count('invitees'), 0);
+        }
+      }
+      await db.exec(
+        "update waitlist_private.rate_limits set expires_at = now() - interval '1 second'",
+      );
+      await post(action(pending.preview.confirm));
+      assert.equal(await count('invitees'), 1);
+      await db.exec(
+        "delete from waitlist_private.signups where email='independent@example.com'; delete from waitlist_private.rate_limits",
+      );
+    },
+  );
+  await t.test(
+    'expired requests are deleted and a new request requires a new link',
+    async () => {
+      const expired = signup('expired@example.com');
+      const old = action((await post(expired)).preview.confirm);
+      await db.exec(
+        "update waitlist_private.signups set requested_at=now()-interval '25 hours', challenge_until=now()-interval '1 hour', expires_at=now()-interval '1 hour'",
+      );
+      await post(old, 410);
+      await db.exec('select waitlist_private.cleanup()');
+      assert.equal(await count('signups'), 0);
+      const fresh = action((await post(expired)).preview.confirm);
+      assert.notEqual(fresh.token, old.token);
+      await post(old, 410);
+      await post(fresh);
+      assert.equal(await count('invitees'), 1);
+      await db.exec(
+        "delete from waitlist_private.signups where email='expired@example.com'",
+      );
+    },
+  );
+  await t.test(
     'verified inbox deletion removes only the requested entry',
     async () => {
       const pool = new Pool({ connectionString: process.env.POSTGRES_URL });
       try {
         const body = signup('request@example.com');
         await post(body);
-        assert.equal(
-          await handleRequest(pool, body.email),
-          'joined (email unverified)',
-        );
+        assert.equal(await handleRequest(pool, body.email), 'pending');
         const before = await count('rate_limits');
         assert.equal(
           await handleRequest(pool, body.email.toUpperCase(), true),
@@ -525,7 +665,7 @@ test('waitlist lifecycle', async (t) => {
         await handleRequest(pool, body.email, true);
         await post(action(pending.preview.rejoin), 410);
         assert.equal(await handleRequest(pool, body.email), 'no signup found');
-        assert.equal(await count('signups'), 1);
+        assert.equal(await count('signups'), 0);
       } finally {
         await pool.end();
       }
@@ -539,7 +679,7 @@ test('waitlist lifecycle', async (t) => {
         await post(signup('more' + i + '@example.com'));
       await post(signup('extra@example.com'), 429);
       await db.exec(
-        "update waitlist_private.rate_limits set expires_at=now()-interval '1 second'; update waitlist_private.signups set requested_at=now()-interval '13 months', joined_at=now()-interval '13 months', expires_at=now()-interval '1 month' where email='inbox@example.org'; select waitlist_private.cleanup()",
+        "update waitlist_private.rate_limits set expires_at=now()-interval '1 second'; select waitlist_private.cleanup()",
       );
       assert.equal(await count('rate_limits'), 0);
       assert.equal(await count('signups'), 10);
@@ -548,7 +688,7 @@ test('waitlist lifecycle', async (t) => {
       );
       assert.deepEqual(await post(first, 503), { error: 'signup_paused' });
       assert.equal(await count('signups'), 0);
-      assert.equal(await count('suppressions'), 5);
+      assert.equal(await count('suppressions'), 4);
       for (const role of ['anon', 'authenticated']) {
         await db.exec('set role ' + role);
         await assert.rejects(
@@ -561,6 +701,14 @@ test('waitlist lifecycle', async (t) => {
         );
         await assert.rejects(
           db.query('select waitlist_private.confirm_rejoin(gen_random_uuid())'),
+          { code: '42501' },
+        );
+        await assert.rejects(
+          db.query('select * from waitlist_private.invitees'),
+          { code: '42501' },
+        );
+        await assert.rejects(
+          db.query('select waitlist_private.reserve_email()'),
           { code: '42501' },
         );
         await assert.rejects(db.query('select waitlist_private.cleanup()'), {

@@ -1,15 +1,19 @@
 import {
   applyEmailAction,
-  confirmRejoin,
+  reserveLinkAttempt,
+  reservePreview,
   joinWaitlist,
   recordReceipt,
   recordVerification,
 } from '../server/waitlist-store.js';
 import {
+  confirmationMessage,
+  MailBudgetExceeded,
   waitlistReceipt,
   rejoinMessage,
   sendWaitlistMail,
 } from '../server/waitlist-mail.js';
+import { renderPreview } from '../server/waitlist-receipt.js';
 import { acceptsOrigin, deploymentMode } from '../server/waitlist-config.js';
 
 // Same-origin Vercel Function. The browser can request beta emails only after
@@ -20,6 +24,12 @@ function reply(status: number, error: string) {
   const headers = new Headers({ 'Cache-Control': 'no-store' });
   if (status === 405) headers.set('Allow', 'POST');
   return Response.json({ error }, { status, headers });
+}
+
+function rateLimited(seconds: number) {
+  const response = reply(429, 'rate_limited');
+  response.headers.set('Retry-After', String(seconds));
+  return response;
 }
 
 function isEmail(value: unknown): value is string {
@@ -102,34 +112,37 @@ async function handleWaitlist(request: Request): Promise<Response> {
       return reply(403, 'invalid_origin');
     }
     try {
-      if (data.action === 'rejoin') {
-        if (!localTest && deploymentMode() !== 'open')
-          return reply(503, 'signup_paused');
-        const signup = await confirmRejoin(data.token);
-        if (!signup) return reply(410, 'link_unavailable');
-        const fixture =
-          localTest && signup.recipient.toLowerCase().endsWith('@example.com');
-        const receipt = waitlistReceipt(
-          signup.signup_id,
-          fixture ? url : undefined,
-        );
-        const receiptFailed =
-          !fixture &&
-          !(await deliverReceipt(signup.recipient, signup.signup_id, receipt));
-        return Response.json(
-          {
-            status: 'done',
-            preview: fixture ? receipt : undefined,
-            receiptFailed: receiptFailed || undefined,
-          },
-          { headers: { 'Cache-Control': 'no-store' } },
-        );
-      }
-      const applied = await applyEmailAction(data.action, data.token);
-      if (!applied) return reply(410, 'link_unavailable');
+      if (
+        data.action !== 'unsubscribe' &&
+        !localTest &&
+        deploymentMode() !== 'open'
+      )
+        return reply(503, 'signup_paused');
+      const retry = await reserveLinkAttempt(request, data.action);
+      if (retry > 0) return rateLimited(retry);
+
+      const result = await applyEmailAction(data.action, data.token);
+      if (!result) return reply(410, 'link_unavailable');
+      const headers = { 'Cache-Control': 'no-store' };
+      if (result === true)
+        return Response.json({ status: 'done' }, { headers });
+
+      const fixture =
+        localTest && result.recipient.toLowerCase().endsWith('@example.com');
+      const receipt = waitlistReceipt(
+        result.signup_id,
+        fixture ? url : undefined,
+      );
+      const receiptFailed =
+        !fixture &&
+        !(await deliverReceipt(result.recipient, result.signup_id, receipt));
       return Response.json(
-        { status: 'done' },
-        { headers: { 'Cache-Control': 'no-store' } },
+        {
+          status: 'done',
+          preview: fixture ? receipt : undefined,
+          receiptFailed: receiptFailed || undefined,
+        },
+        { headers },
       );
     } catch {
       return reply(503, 'storage_unavailable');
@@ -189,62 +202,50 @@ async function handleWaitlist(request: Request): Promise<Response> {
   }
 
   try {
-    const signup = await joinWaitlist(request, email);
-    if (signup.retry_after > 0) {
-      const response = reply(429, 'rate_limited');
-      response.headers.set('Retry-After', String(signup.retry_after));
-      return response;
-    }
-    if (signup.outcome === 'closed') return reply(503, 'signup_paused');
-    if (signup.outcome === 'verify_rejoin') {
-      let message;
-      if (signup.receipt_id && signup.recipient) {
-        message = rejoinMessage(signup.receipt_id, preview ? url : undefined);
-        if (!preview) {
-          try {
-            await sendWaitlistMail(
-              signup.recipient,
-              signup.receipt_id,
-              message,
-            );
-            await recordVerification(signup.receipt_id);
-          } catch {
-            return reply(503, 'verification_failed');
-          }
-        }
-      }
+    if (mode === 'verify' && !preview) {
+      const { retry, key } = await reservePreview(request, email);
+      if (retry > 0) return rateLimited(retry);
+      await sendWaitlistMail(email, 'beta-test/' + key, renderPreview());
       return Response.json(
-        { status: 'check_email', preview: preview ? message : undefined },
+        { status: 'test_sent' },
         { headers: { 'Cache-Control': 'no-store' } },
       );
     }
-    if (signup.outcome !== 'joined') return reply(422, 'signup_unavailable');
-    // Only the allowlisted Preview inbox can get a membership-specific reply.
-    // Public requests stay idempotent without exposing a lookup by email.
-    if (!signup.receipt_id || !signup.recipient) {
-      if (onPreview && mode === 'verify') return reply(409, 'already_joined');
-      return joinedResponse();
-    }
-    const message = waitlistReceipt(
-      signup.receipt_id,
-      preview ? url : undefined,
-    );
-    if (preview) return joinedResponse(message);
-    if (
-      !(await deliverReceipt(
-        mode === 'verify' ? email : signup.recipient,
-        signup.receipt_id,
-        message,
-      ))
-    ) {
-      return joinedResponse(undefined, true);
-    }
-  } catch {
-    // Database errors can include addresses or credentials.
-    return reply(503, 'storage_unavailable');
-  }
 
-  return joinedResponse();
+    const signup = await joinWaitlist(request, email);
+    if (signup.retry_after > 0) return rateLimited(signup.retry_after);
+    if (signup.outcome === 'closed') return reply(503, 'signup_paused');
+    if (signup.outcome === 'budget') return reply(503, 'email_limit');
+
+    // Repeated and confirmed addresses receive the same public acknowledgement.
+    const { request_id: id, recipient, challenge_id: challenge } = signup;
+    let message;
+    if (id && recipient) {
+      const local = preview ? url : undefined;
+      if (signup.outcome === 'confirm' && challenge) {
+        message = confirmationMessage(id, challenge, local);
+      } else if (signup.outcome === 'rejoin') {
+        message = rejoinMessage(id, local);
+      } else {
+        return reply(503, 'storage_unavailable');
+      }
+      if (!preview) {
+        const deliveryKey = challenge
+          ? 'beta-confirm/' + challenge
+          : 'beta-rejoin/' + id;
+        await sendWaitlistMail(recipient, deliveryKey, message);
+        await recordVerification(id, challenge);
+      }
+    }
+    return Response.json(
+      { status: 'check_email', preview: preview ? message : undefined },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
+  } catch (error) {
+    if (error instanceof MailBudgetExceeded) return reply(503, 'email_limit');
+    // Database errors can include addresses or credentials.
+    return reply(503, 'verification_failed');
+  }
 }
 
 // Membership is already durable. A delivery outage must not undo it.
@@ -254,23 +255,13 @@ async function deliverReceipt(
   receipt: ReturnType<typeof waitlistReceipt>,
 ) {
   try {
-    await sendWaitlistMail(email, id, receipt);
+    await sendWaitlistMail(email, 'beta-receipt/' + id, receipt);
     await recordReceipt(id);
     return true;
   } catch {
     console.error('Waitlist receipt delivery or recording failed');
     return false;
   }
-}
-
-function joinedResponse(
-  preview?: ReturnType<typeof waitlistReceipt>,
-  receiptFailed?: boolean,
-) {
-  return Response.json(
-    { status: 'joined', preview, receiptFailed },
-    { headers: { 'Cache-Control': 'no-store' } },
-  );
 }
 
 export default { fetch: handleWaitlist };

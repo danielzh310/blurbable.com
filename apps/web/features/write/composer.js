@@ -131,6 +131,7 @@ function updateComposer() {
       ? 'save blurb'
       : 'send blurb';
   $('entry-body').readOnly = sending;
+  $('photo-alt').readOnly = sending || photoLoading;
   $('add-photo').disabled = sending || photoLoading;
   $('remove-photo').disabled = sending;
   $('entry-photo').disabled = sending;
@@ -226,13 +227,11 @@ $('composer').addEventListener('submit', async (event) => {
   closeTagPicker(false);
   const audience =
     $('entry-audience').value === 'private' ? 'private' : 'friends';
-  saveBlurb(
-    moment,
-    body,
-    audience,
-    draftPhoto,
-    audience === 'private' ? [] : [...draftTags].filter(canTag),
-  );
+  saveBlurb(moment, body, audience, {
+    photo: draftPhoto,
+    photoAlt: $('photo-alt').value,
+    tags: audience === 'private' ? [] : [...draftTags].filter(canTag),
+  });
   draftTags.clear();
   renderDraftTags();
   if (draftPhoto) usedPhotoHours.add(hourSlot);

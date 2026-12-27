@@ -28,9 +28,9 @@ export function ProviderReview() {
             <tr>
               <th scope="row">vercel</th>
               <td>
-                website and demo hosting. web analytics counts public pages
-                and standalone demo visits. the embedded preview and email
-                action screens are excluded.{' '}
+                website and demo hosting. web analytics counts public pages and
+                standalone demo visits. the embedded preview and email action
+                screens are excluded.{' '}
                 <a href="https://vercel.com/legal/privacy-notice">
                   privacy notice
                 </a>
@@ -57,9 +57,9 @@ export function ProviderReview() {
             <tr>
               <th scope="row">resend</th>
               <td>
-                sends html and plain-text waitlist receipts. production uses a
-                signed unsubscribe link. test receipts route unsubscribe
-                requests to the project inbox.
+                sends verification links and waitlist receipts. production uses
+                a signed unsubscribe link. preview sends a delivery test without
+                enrolling the recipient.
               </td>
               <td>
                 verify the sending domain, restrict the sending key, keep open

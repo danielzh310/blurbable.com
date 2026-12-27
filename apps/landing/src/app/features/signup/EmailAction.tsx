@@ -9,7 +9,7 @@ export type EmailLink = {
 
 export function EmailAction({ link }: { link: EmailLink }) {
   const [state, setState] = useState<
-    'ready' | 'sending' | 'done' | 'expired' | 'error'
+    'ready' | 'sending' | 'done' | 'expired' | 'error' | 'limited' | 'paused'
   >('ready');
   const confirming = link.action === 'confirm';
   const rejoining = link.action === 'rejoin';
@@ -57,13 +57,17 @@ export function EmailAction({ link }: { link: EmailLink }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(link),
       });
-      if (response.status === 410) {
+      if (response.status === 429) {
+        setState('limited');
+      } else if (response.status === 410) {
         setState('expired');
       } else {
         const result = await response.json();
         if (response.ok && result.status === 'done') {
           setReceiptFailed(Boolean(result.receiptFailed));
           setState('done');
+        } else if (result.error === 'signup_paused') {
+          setState('paused');
         } else {
           setState('error');
         }
@@ -101,13 +105,23 @@ export function EmailAction({ link }: { link: EmailLink }) {
               we couldn’t confirm delivery of your receipt.
             </p>
           )}
+          {state === 'limited' && (
+            <p className="waitlist-note" role="alert">
+              too many attempts. try again in 10 minutes or contact us for help.
+            </p>
+          )}
+          {state === 'paused' && (
+            <p className="waitlist-note" role="alert">
+              signups are paused. please try again later.
+            </p>
+          )}
           {state === 'error' && (
             <p className="waitlist-note" role="alert">
               couldn’t save that change. please try again.
             </p>
           )}
           {finished ? (
-            rejoining && state === 'expired' ? (
+            (confirming || rejoining) && state === 'expired' ? (
               <a className="primary-button" href="/join">
                 request a new link
               </a>

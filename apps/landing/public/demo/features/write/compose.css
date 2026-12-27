@@ -403,15 +403,31 @@
   animation: arrive 0.18s ease;
 }
 #photo-preview {
+  flex: none;
   width: 56px;
   height: 56px;
   object-fit: cover;
   border-radius: 12px;
 }
-#photo-field span {
+.photo-description {
   flex: 1;
+  min-width: 0;
+}
+.photo-description label {
+  margin: 0 0 5px;
+  line-height: 1.35;
+}
+#photo-alt {
+  display: block;
+  min-height: 44px;
+  padding: 6px 9px;
+  resize: none;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+#photo-alt::placeholder {
   color: var(--muted);
-  font-size: 13px;
+  opacity: 1;
 }
 /* Empty feeds, attachment removal, and compose success states. */
 .feed-empty {

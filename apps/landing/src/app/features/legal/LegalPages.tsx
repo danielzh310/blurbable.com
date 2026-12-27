@@ -39,29 +39,25 @@ function WaitlistPrivacy() {
         waitlist and email you about beta access.
       </p>
       <p>
-        first-time signups join when the form is submitted. resend receives your
-        address and the email we send, including any links. if someone used your
-        email without permission, you can unsubscribe or contact us.
-      </p>
-      <p>
-        if you sign up again after unsubscribing, we send a verification link
-        that expires in 24 hours. you stay unsubscribed until you confirm. we
-        store your pending address separately and remove expired requests during
-        hourly cleanup.
+        we send a link through resend to verify your email. confirm within 24
+        hours to join. if you previously unsubscribed, you stay unsubscribed
+        until you confirm. if you didn’t request the email, you can ignore it.
+        resend receives the address and email contents, including links.
       </p>
       <p>
         to limit repeated requests, we use temporary coded identifiers derived
         from your email and network address. the email counter expires after one
-        hour. the network counter expires after ten minutes. the counters don’t
-        store the original addresses.
+        hour. network counters for signup and email links expire after ten
+        minutes. the counters don’t store the original addresses.
       </p>
       <h2>leaving the waitlist</h2>
       <p>
-        earlier pending requests expire after {retentionPolicy.unconfirmedDays}{' '}
-        days. waitlist entries expire after {retentionPolicy.joinedMonths}{' '}
-        months or {retentionPolicy.closedWaitlistDays} days after the waitlist
-        closes, whichever comes first. cleanup runs hourly to remove expired
-        entries and counters.
+        new pending requests expire after 24 hours. earlier requests expire
+        after {retentionPolicy.unconfirmedDays} days. waitlist entries expire
+        after {retentionPolicy.joinedMonths} months or{' '}
+        {retentionPolicy.closedWaitlistDays} days after the waitlist closes,
+        whichever comes first. cleanup runs hourly to remove expired entries and
+        counters.
       </p>
       <p>
         use the unsubscribe link or <a href="/contact">contact us</a> to stop
@@ -84,10 +80,10 @@ export function LegalPage({ page }: { page: LegalTab }) {
       <h1 className="page-title">{titles[page]}</h1>
       <p className="small-copy">
         updated:{' '}
-        {page === 'privacy' || page === 'cookies'
-          ? 'december 21, 2026'
-          : page === 'terms'
-            ? 'december 20, 2026'
+        {page === 'privacy' || page === 'terms'
+          ? 'december 27, 2026'
+          : page === 'cookies'
+            ? 'december 21, 2026'
             : siteDetails.policyDate}
       </p>
       {import.meta.env.DEV && <p className="small-copy">local preview</p>}
@@ -215,10 +211,10 @@ export function LegalPage({ page }: { page: LegalTab }) {
           <p>
             {!acceptingSignups && 'public signups are paused. '}
             joining is free and optional. use your own email address and confirm
-            you’re at least {siteDetails.minimumAge}. by joining, you request a
-            signup receipt and a beta invitation by email if a spot opens for
-            you. you can unsubscribe at any time. joining does not guarantee
-            access or a release date.
+            you’re at least {siteDetails.minimumAge}. we send you a verification
+            link. confirming requests a signup receipt and a beta invitation by
+            email if a spot opens for you. you can unsubscribe at any time.
+            joining does not guarantee access or a release date.
           </p>
           <h2>using the demo</h2>
           <p>

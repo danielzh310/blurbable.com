@@ -24,6 +24,11 @@ let draftPhoto = null,
   viewedPost = null,
   photoOpener = null;
 const photoHour = () => Math.floor(demoMoment().date.getTime() / hourMs);
+function updatePreviewAlt() {
+  $('photo-preview').alt = $('photo-alt').value.trim() || 'your attached photo';
+}
+$('photo-alt').addEventListener('input', updatePreviewAlt);
+
 function updateDraftPhoto() {
   $('photo-field').hidden = !draftPhoto;
   if (draftPhoto) $('photo-preview').src = draftPhoto;
@@ -40,6 +45,8 @@ function clearDraftPhoto(release = true) {
   photoLoading = false;
   if (release && draftPhoto) URL.revokeObjectURL(draftPhoto);
   draftPhoto = null;
+  $('photo-alt').value = '';
+  updatePreviewAlt();
   $('entry-photo').value = '';
   updateDraftPhoto();
 }
@@ -197,8 +204,12 @@ $('entry-photo').addEventListener('change', async () => {
     );
     if (!blob) throw new Error('image conversion');
     if (request !== photoRequest) return;
+    // Keep the current photo and description if the replacement fails.
+    const nextPhoto = URL.createObjectURL(blob);
     if (draftPhoto) URL.revokeObjectURL(draftPhoto);
-    draftPhoto = URL.createObjectURL(blob);
+    draftPhoto = nextPhoto;
+    $('photo-alt').value = '';
+    updatePreviewAlt();
   } catch {
     if (request === photoRequest)
       composeError('couldn’t open that photo. try a smaller jpg, png or webp.');

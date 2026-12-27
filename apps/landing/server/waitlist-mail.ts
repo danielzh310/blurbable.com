@@ -1,7 +1,12 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { siteDetails } from '../src/app/siteDetails.js';
 import { publicOrigin } from './waitlist-config.js';
-import { renderReceipt, renderRejoin } from './waitlist-receipt.js';
+import {
+  renderConfirmation,
+  renderReceipt,
+  renderRejoin,
+} from './waitlist-receipt.js';
+import { database } from './waitlist-db.js';
 
 type Action = 'confirm' | 'unsubscribe' | 'rejoin';
 
@@ -40,6 +45,23 @@ function fixtureOrigin(localFixture?: URL) {
     : null;
 }
 
+export function confirmationMessage(
+  id: string,
+  challenge: string,
+  localFixture?: URL,
+) {
+  const origin = fixtureOrigin(localFixture) ?? publicOrigin;
+  const value = id + '.' + challenge;
+  return renderConfirmation(
+    origin + '/#confirm/' + value + '.' + sign('confirm:' + value),
+    unsubscribeLink(origin, id),
+  );
+}
+
+function unsubscribeLink(origin: string, id: string) {
+  return origin + '/#unsubscribe/' + id + '.' + sign('unsubscribe:' + id);
+}
+
 export function rejoinMessage(requestId: string, localFixture?: URL) {
   const origin = fixtureOrigin(localFixture) ?? publicOrigin;
   return renderRejoin(
@@ -56,15 +78,15 @@ export function waitlistReceipt(signupId: string, localFixture?: URL) {
       `mailto:${siteDetails.contactEmail}?subject=unsubscribe`,
     );
   }
-  const signature = sign('unsubscribe:' + signupId);
-  const path = '/#unsubscribe/' + signupId + '.' + signature;
-  return renderReceipt((local ?? publicOrigin) + path);
+  return renderReceipt(unsubscribeLink(local ?? publicOrigin, signupId));
 }
+
+export class MailBudgetExceeded extends Error {}
 
 export async function sendWaitlistMail(
   email: string,
-  signupId: string,
-  message: ReturnType<typeof waitlistReceipt | typeof rejoinMessage>,
+  deliveryKey: string,
+  message: { subject: string; text: string; html: string },
 ) {
   const key = process.env.RESEND_API_KEY;
   const sender = process.env.WAITLIST_FROM?.trim();
@@ -72,6 +94,11 @@ export async function sendWaitlistMail(
   const address = mailbox?.[1] ?? mailbox?.[2];
   if (!key || !address || !/^[a-z0-9._+-]+@[a-z0-9.-]+$/i.test(address))
     throw new Error('Email delivery is not configured');
+  // Reserve immediately before every provider call, including retries and receipts.
+  const budget = await database().query<{ allowed: boolean }>(
+    'select waitlist_private.reserve_email() as allowed',
+  );
+  if (budget.rows[0]?.allowed !== true) throw new MailBudgetExceeded();
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     redirect: 'error',
@@ -79,8 +106,7 @@ export async function sendWaitlistMail(
     headers: {
       Authorization: 'Bearer ' + key,
       'Content-Type': 'application/json',
-      'Idempotency-Key':
-        ('rejoin' in message ? 'beta-rejoin/' : 'beta-receipt/') + signupId,
+      'Idempotency-Key': deliveryKey,
     },
     body: JSON.stringify({
       from: `blurbable <${address}>`,

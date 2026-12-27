@@ -1,5 +1,40 @@
 import { siteDetails, waitlistCopy } from '../src/app/siteDetails.js';
 
+export function renderConfirmation(confirm: string, unsubscribe: string) {
+  const subject = 'confirm your email for the blurbable beta';
+  const next =
+    'confirm within 24 hours to join the free waitlist and get beta emails.';
+  const footer =
+    'didn’t request this? ignore this email and you won’t be added.';
+  const text = [
+    subject + '.',
+    next,
+    confirm,
+    footer,
+    'unsubscribe:',
+    unsubscribe,
+  ].join('\n\n');
+  const html = template(
+    subject,
+    'one more step.',
+    next,
+    footer + ` <a href="${unsubscribe}" style="color:#0a4b39;">unsubscribe</a>`,
+    `<a href="${confirm}" style="display:block;margin-top:24px;border-radius:8px;padding:13px 16px;background-color:#0a4b39;color:#fff;text-decoration:none;text-align:center;font-weight:600;">review request</a>`,
+  );
+  return { subject, text, html, confirm, unsubscribe };
+}
+
+export function renderPreview() {
+  const subject = 'blurbable beta email preview';
+  const text =
+    'delivery test only. no confirmation is needed and no membership was activated.';
+  return {
+    subject,
+    text,
+    html: template(subject, 'your test arrived.', text, 'blurbable'),
+  };
+}
+
 export function renderReceipt(unsubscribe: string) {
   const subject = 'you’re on the blurbable beta waitlist';
   const next =
