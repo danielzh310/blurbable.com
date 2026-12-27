@@ -60,4 +60,48 @@ for (const file of files) {
   )
     throw new Error('Unexpected personal mailbox in public build');
 }
+// Check the deployed documents themselves, before any client JavaScript runs.
+const sitemap = await readFile('dist/sitemap.xml', 'utf8');
+const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const origin = 'https://www.blurbable.com';
+const titles = new Set();
+const descriptions = new Set();
+const links = new Set();
+for (const url of urls) {
+  const { pathname } = new URL(url);
+  if (url !== origin + pathname || !/^\/[a-z-]*$/.test(pathname))
+    throw new Error('Unexpected sitemap URL');
+  const html = await readFile(join('dist', pathname, 'index.html'), 'utf8');
+  const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+  const description = html.match(
+    /<meta name="description" content="([^"]+)"/,
+  )?.[1];
+  if (
+    !title ||
+    titles.has(title) ||
+    !description ||
+    descriptions.has(description) ||
+    !html.includes(`rel="canonical" href="${url}"`) ||
+    /<meta[^>]+noindex/i.test(html)
+  )
+    throw new Error('Check search metadata for ' + pathname);
+  titles.add(title);
+  descriptions.add(description);
+  for (const match of html.matchAll(/<a\s[^>]*href="(\/[^"]*)"/g))
+    links.add(origin + match[1]);
+}
+for (const path of [
+  '/',
+  '/join',
+  '/demo',
+  '/how-it-works',
+  '/updates',
+  '/privacy',
+  '/contact',
+]) {
+  if (!urls.includes(origin + path))
+    throw new Error('Missing sitemap entry for ' + path);
+}
+if (urls.some((url) => !links.has(url)))
+  throw new Error('Missing internal page link');
 console.log('Public build checks passed.');

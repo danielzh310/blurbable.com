@@ -64,6 +64,8 @@
   transform: translateX(100%);
 }
 .nav-link {
+  display: grid;
+  place-items: center;
   position: relative;
   z-index: 1;
   min-height: 44px;

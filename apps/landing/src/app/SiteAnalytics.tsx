@@ -1,7 +1,5 @@
 import { Analytics, type BeforeSendEvent } from '@vercel/analytics/react';
-import type { Tab } from './shell/Header';
-
-const productionOrigin = 'https://www.blurbable.com';
+import { origin as productionOrigin, pagePath, type Tab } from './pages';
 
 // Keep only page views. Drop query strings and fragments even if the browser
 // loaded the page from a campaign link or a legacy signup URL.
@@ -12,10 +10,10 @@ function pageViewsOnly(event: BeforeSendEvent) {
   return { ...event, url: productionOrigin + url.pathname };
 }
 
-// The router uses hashes. Report the displayed tab as a stable path instead
-// of recording every hash change or opening of the waitlist overlay.
-export function SiteAnalytics({ page }: { page: Exclude<Tab, 'join'> }) {
+// Opening a waitlist dialog over the current page is not another page view.
+export function SiteAnalytics({ page }: { page: Tab }) {
   if (
+    import.meta.env.SSR ||
     !import.meta.env.PROD ||
     window.location.origin !== productionOrigin ||
     page === 'checklist'
@@ -23,6 +21,6 @@ export function SiteAnalytics({ page }: { page: Exclude<Tab, 'join'> }) {
     return null;
   }
 
-  const path = page === 'home' ? '/' : '/' + page;
+  const path = pagePath(page);
   return <Analytics route={path} path={path} beforeSend={pageViewsOnly} />;
 }

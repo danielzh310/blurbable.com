@@ -13,17 +13,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 
 import { policyLinks } from '../navigation';
+import { pagePath, type Tab } from '../pages';
 import { BrandMark } from './BrandMark';
-import type { LegalTab } from '../features/legal/LegalPages';
-export type Tab = 'home' | 'updates' | 'join' | LegalTab | 'checklist';
 
-export function Header({
-  active,
-  onChange,
-}: {
-  active: Tab;
-  onChange: (t: Tab) => void;
-}) {
+export function Header({ active }: { active: Tab }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDialogElement | null>(null);
   const toggleRef = useRef<HTMLButtonElement | null>(null);
@@ -54,9 +47,11 @@ export function Header({
     const closeOnNavigation = () => setOpen(false);
     desktop.addEventListener('change', closeOnDesktop);
     window.addEventListener('hashchange', closeOnNavigation);
+    window.addEventListener('popstate', closeOnNavigation);
     return () => {
       desktop.removeEventListener('change', closeOnDesktop);
       window.removeEventListener('hashchange', closeOnNavigation);
+      window.removeEventListener('popstate', closeOnNavigation);
       menu.close();
       Object.assign(document.body.style, previous);
       window.scrollTo({ top: scrollY, behavior: 'instant' });
@@ -72,14 +67,9 @@ export function Header({
       <div className="header-inner">
         {/* Desktop */}
         <div className="header-desktop hidden md:flex items-center justify-between relative">
-          <button
-            type="button"
-            onClick={() => onChange('home')}
-            className="brand-wordmark"
-            aria-label="go to home"
-          >
+          <a href="/" className="brand-wordmark" aria-label="go to home">
             blurbable
-          </button>
+          </a>
 
           <nav
             className="desktop-nav"
@@ -88,15 +78,14 @@ export function Header({
           >
             <span className="nav-indicator" aria-hidden="true" />
             {desktopTabs.map((t) => (
-              <button
+              <a
                 key={t}
-                type="button"
-                onClick={() => onChange(t)}
+                href={pagePath(t)}
                 className="nav-link"
                 aria-current={active === t ? 'page' : undefined}
               >
                 {t}
-              </button>
+              </a>
             ))}
           </nav>
 
@@ -105,17 +94,9 @@ export function Header({
 
         {/* Mobile */}
         <div className="header-mobile md:hidden relative flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => {
-              onChange('home');
-              setOpen(false);
-            }}
-            className="mobile-brand"
-            aria-label="blurbable home"
-          >
+          <a href="/" className="mobile-brand" aria-label="blurbable home">
             <BrandMark />
-          </button>
+          </a>
           <button
             ref={toggleRef}
             type="button"
@@ -140,17 +121,14 @@ export function Header({
             }}
           >
             <div className="mobile-menu-header">
-              <button
-                type="button"
+              <a
+                href="/"
                 className="mobile-brand"
                 aria-label="blurbable home"
-                onClick={() => {
-                  onChange('home');
-                  setOpen(false);
-                }}
+                onClick={() => setOpen(false)}
               >
                 <BrandMark />
-              </button>
+              </a>
               <button
                 ref={closeRef}
                 type="button"
@@ -170,7 +148,7 @@ export function Header({
                 {desktopTabs.map((t) => (
                   <a
                     key={t}
-                    href={`#${t}`}
+                    href={pagePath(t)}
                     className="mobile-nav-link"
                     onClick={() => setOpen(false)}
                     aria-current={active === t ? 'page' : undefined}
@@ -185,7 +163,7 @@ export function Header({
                   {policyLinks.map(({ page, label }) => (
                     <a
                       key={page}
-                      href={`#${page}`}
+                      href={`/${page}`}
                       onClick={() => setOpen(false)}
                       aria-current={active === page ? 'page' : undefined}
                     >

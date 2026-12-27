@@ -3,7 +3,19 @@ const updates = [
   {
     date: 'december 2026',
     title: 'try blurbable',
-    body: 'the demo is live and the beta waitlist is open.',
+    body: (
+      <>
+        the{' '}
+        <a className="text-link" href="/demo">
+          demo
+        </a>{' '}
+        is live and the{' '}
+        <a className="text-link" href="/join">
+          beta waitlist
+        </a>{' '}
+        is open.
+      </>
+    ),
   },
   {
     date: 'july 2026',

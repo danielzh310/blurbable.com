@@ -1,4 +1,5 @@
 import { Readable } from 'node:stream';
+import { existsSync } from 'node:fs';
 import { defineConfig, type Connect, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import waitlist from './api/waitlist';
@@ -34,6 +35,19 @@ const localDemo: Plugin = {
   },
   configurePreviewServer(server) {
     server.middlewares.use(demoRoute);
+    // Mirror Vercel's clean directory URLs for the generated HTML pages.
+    server.middlewares.use((req, _res, next) => {
+      const url = req.url ?? '';
+      const [path] = url.split('?');
+      if (
+        /^\/[a-z-]+\/?$/.test(path) &&
+        existsSync('dist' + path + '/index.html')
+      ) {
+        req.url =
+          path.replace(/\/$/, '') + '/index.html' + url.slice(path.length);
+      }
+      next();
+    });
   },
 };
 
@@ -75,9 +89,10 @@ const localWaitlist: Plugin = {
   },
 };
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
+  build: isSsrBuild ? { target: 'node20', copyPublicDir: false } : {},
   define: {
     'import.meta.env.WAITLIST_MODE': JSON.stringify(deploymentMode()),
   },
   plugins: [react(), localDemo, localWaitlist],
-});
+}));

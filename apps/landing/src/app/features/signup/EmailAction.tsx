@@ -108,11 +108,11 @@ export function EmailAction({ link }: { link: EmailLink }) {
           )}
           {finished ? (
             rejoining && state === 'expired' ? (
-              <a className="primary-button" href="#join">
+              <a className="primary-button" href="/join">
                 request a new link
               </a>
             ) : (
-              <a className="primary-button" href="#home">
+              <a className="primary-button" href="/">
                 back to blurbable
               </a>
             )
@@ -133,8 +133,8 @@ export function EmailAction({ link }: { link: EmailLink }) {
             </button>
           )}
           <div className="email-action-links">
-            {!finished && <a href="#home">back to blurbable</a>}
-            <a href="#contact">contact us</a>
+            {!finished && <a href="/">back to blurbable</a>}
+            <a href="/contact">contact us</a>
           </div>
         </div>
       </article>

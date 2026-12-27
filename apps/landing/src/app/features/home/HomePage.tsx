@@ -1,6 +1,6 @@
 import { AppDemo } from '../demo/AppDemo';
 
-export function HomePage({ onJoin }: { onJoin: () => void }) {
+export function HomePage() {
   return (
     <div className="home-layout">
       <div className="w-full">
@@ -16,22 +16,21 @@ export function HomePage({ onJoin }: { onJoin: () => void }) {
               <p className="hero-description reveal-second">
                 share short updates and plan events with friends.
               </p>
-              <button
-                type="button"
-                onClick={onJoin}
+              <a
+                href="/join"
                 className="primary-button hero-cta reveal-third"
                 aria-haspopup="dialog"
                 aria-controls="join-dialog"
               >
                 join the waitlist
-              </button>
+              </a>
             </div>
           </div>
 
           {/* Interactive app preview */}
           <div className="preview-stage w-full min-w-0 reveal-third">
             <div className="w-full">
-              <AppDemo onJoin={onJoin} />
+              <AppDemo />
             </div>
           </div>
         </div>

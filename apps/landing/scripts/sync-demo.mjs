@@ -49,9 +49,18 @@ let snapshot = html
   .replace(/ *<aside class="notes">[\s\S]*?<\/aside>\r?\n/, '')
   .replace(/^ *<!--(?! Blurbable ©).*?-->\r?\n/gm, '')
   .replace('href="./index.html"', 'href="/demo"')
+  .replace('<div class="workbench">', '<div class="workbench" data-nosnippet>')
   .replace(
     /<title>.*?<\/title>/,
-    '<title>blurbable \u2014 interactive demo</title>\n    <meta name="robots" content="noindex">',
+    `<title>try the blurbable demo – chats, events and blurbs</title>
+    <meta name="description" content="try blurbable in your browser. explore sample group chats, plan an event and write a short blurb. no account needed." />
+    <link rel="canonical" href="https://www.blurbable.com/demo" />
+    <link rel="icon" type="image/png" href="/favicon/blurbable.png" />
+    <meta property="og:title" content="try the blurbable demo" />
+    <meta property="og:description" content="explore group chats, plan an event and write a blurb. no account needed." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.blurbable.com/demo" />
+    <meta property="og:image" content="https://www.blurbable.com/favicon/blurbable.png" />`,
   )
   .replace(
     /(?=  <\/head>)/,

@@ -112,7 +112,8 @@
   backdrop-filter: none;
 }
 .demo-join-link {
-  display: block;
+  display: grid;
+  place-items: center;
   width: fit-content;
   min-height: 44px;
   margin: 8px auto 0;

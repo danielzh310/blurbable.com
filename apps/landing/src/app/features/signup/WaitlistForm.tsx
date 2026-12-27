@@ -424,11 +424,11 @@ function SignupForm({
           </p>
           <p className="waitlist-privacy">
             by joining, you agree to our{' '}
-            <a className="text-link" href="#terms" onClick={onDismiss}>
+            <a className="text-link" href="/terms" onClick={onDismiss}>
               terms
             </a>
             . read our{' '}
-            <a className="text-link" href="#privacy" onClick={onDismiss}>
+            <a className="text-link" href="/privacy" onClick={onDismiss}>
               privacy policy
             </a>
             .

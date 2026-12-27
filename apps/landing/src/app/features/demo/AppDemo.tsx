@@ -5,18 +5,20 @@ import { DemoSkeleton } from './DemoSkeleton';
 const MOBILE_DEMO_QUERY =
   '(max-width: 767px), (max-width: 1024px) and (pointer: coarse)';
 
-export function AppDemo({ onJoin }: { onJoin: () => void }) {
+const useBrowserLayout = import.meta.env.SSR ? useEffect : useLayoutEffect;
+
+export function AppDemo() {
   const demoUrl = '/demo';
   const [device, setDevice] = useState<'iphone' | 'android'>('iphone');
   const frameRef = useRef<HTMLIFrameElement>(null);
   const previewRef = useRef<HTMLElement>(null);
   const [mobile, setMobile] = useState(
-    () => window.matchMedia(MOBILE_DEMO_QUERY).matches,
+    () => import.meta.env.SSR || window.matchMedia(MOBILE_DEMO_QUERY).matches,
   );
   const [version, setVersion] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
-  useLayoutEffect(() => {
+  useBrowserLayout(() => {
     const preview = previewRef.current;
     if (!preview || mobile) return;
     const shell = preview.closest('.site-shell');
@@ -100,15 +102,14 @@ export function AppDemo({ onJoin }: { onJoin: () => void }) {
           <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
         </a>
         <p>take a look around. no account needed.</p>
-        <button
+        <a
           className="demo-join-link"
-          type="button"
-          onClick={onJoin}
+          href="/join"
           aria-haspopup="dialog"
           aria-controls="join-dialog"
         >
           join the waitlist
-        </button>
+        </a>
       </div>
     );
   }

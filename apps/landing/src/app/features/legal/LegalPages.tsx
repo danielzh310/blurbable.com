@@ -64,7 +64,7 @@ function WaitlistPrivacy() {
         entries and counters.
       </p>
       <p>
-        use the unsubscribe link or <a href="#contact">contact us</a> to stop
+        use the unsubscribe link or <a href="/contact">contact us</a> to stop
         beta emails. we remove your waitlist entry and keep a coded identifier
         of the address and the opt-out date for as long as needed to prevent
         further beta emails. you can also ask us to delete your data. provider
@@ -120,8 +120,8 @@ export function LegalPage({ page }: { page: LegalTab }) {
             zone. if you choose “use my location,” the demo asks your browser
             for one location reading and rounds it to estimate sunrise and
             sunset. the demo keeps the rounded coordinates in memory only and
-            doesn’t send them to blurbable or a map service. switch back to
-            your time zone, choose light or dark, or reload to clear them.
+            doesn’t send them to blurbable or a map service. switch back to your
+            time zone, choose light or dark, or reload to clear them.
           </p>
 
           <h2>hosting and providers</h2>
@@ -134,9 +134,9 @@ export function LegalPage({ page }: { page: LegalTab }) {
           <p>
             we use vercel web analytics to count visits and see which pages
             people use. reports include page views, referring sites, approximate
-            location, browser and device type. vercel uses a temporary identifier
-            that expires after 24 hours. we don’t send form entries, email
-            action links, demo messages or photos to analytics.{' '}
+            location, browser and device type. vercel uses a temporary
+            identifier that expires after 24 hours. we don’t send form entries,
+            email action links, demo messages or photos to analytics.{' '}
             <a href="https://vercel.com/docs/analytics/privacy-policy">
               how vercel measures visits
             </a>
@@ -183,7 +183,7 @@ export function LegalPage({ page }: { page: LegalTab }) {
             will respond within applicable deadlines and explain any necessary
             verification or reason a request cannot be fulfilled. you may also
             contact your relevant privacy regulator. to clear the demo and its
-            theme, visit <a href="#contact">contact &amp; data requests</a>.
+            theme, visit <a href="/contact">contact &amp; data requests</a>.
           </p>
           <p>
             if you joined an earlier waitlist, use the same contact address for
@@ -235,12 +235,12 @@ export function LegalPage({ page }: { page: LegalTab }) {
             design remain protected under the repository license. reuse requires
             written permission and credit where that license requires it; credit
             alone is not permission. third-party materials retain their own
-            licenses, listed in <a href="#credits">credits</a>.
+            licenses, listed in <a href="/credits">credits</a>.
           </p>
           <h2>privacy and questions</h2>
           <p>
-            see our <a href="#privacy">privacy policy</a> for data handling and{' '}
-            <a href="#contact">contact us</a> with questions. these terms do not
+            see our <a href="/privacy">privacy policy</a> for data handling and{' '}
+            <a href="/contact">contact us</a> with questions. these terms do not
             exclude rights or liabilities that applicable law does not allow us
             to exclude. we will update this page when these terms change.
           </p>
@@ -262,15 +262,14 @@ export function LegalPage({ page }: { page: LegalTab }) {
           <p>
             we use vercel web analytics to count page views without analytics
             cookies. we don’t use advertising cookies. the demo uses local
-            storage for the theme you choose, under the key
-            “blurbable-theme,” until you clear it. demo posts, edits, and
-            selected photos stay in temporary browser memory until the demo
-            reloads.
+            storage for the theme you choose, under the key “blurbable-theme,”
+            until you clear it. demo posts, edits, and selected photos stay in
+            temporary browser memory until the demo reloads.
           </p>
           <h2>your choices</h2>
           <p>
             clear site storage in your browser or use the reset on our{' '}
-            <a href="#contact">contact page</a>. the landing page also removes
+            <a href="/contact">contact page</a>. the landing page also removes
             an obsolete signup preference when browser storage is available.
             opening an external link or email app is subject to that service’s
             own storage practices. we will review consent requirements before
@@ -289,7 +288,7 @@ export function LegalPage({ page }: { page: LegalTab }) {
             </a>
             .
           </p>
-          <ContactForm />
+          {!import.meta.env.SSR && <ContactForm />}
           <h2>personal-data requests</h2>
           <p>
             tell us what you need: access, correction, deletion, withdrawal, or
@@ -305,18 +304,20 @@ export function LegalPage({ page }: { page: LegalTab }) {
             removes its saved theme. it does not delete emails or earlier
             waitlist records; request those separately by email.
           </p>
-          <button
-            className="secondary-button"
-            onClick={() => {
-              try {
-                localStorage.removeItem('blurbable-theme');
-              } catch {}
-              window.dispatchEvent(new Event('blurbable-reset-demo'));
-              setReset(true);
-            }}
-          >
-            reset local demo and theme
-          </button>
+          {!import.meta.env.SSR && (
+            <button
+              className="secondary-button"
+              onClick={() => {
+                try {
+                  localStorage.removeItem('blurbable-theme');
+                } catch {}
+                window.dispatchEvent(new Event('blurbable-reset-demo'));
+                setReset(true);
+              }}
+            >
+              reset local demo and theme
+            </button>
+          )}
           {reset && (
             <p role="status">
               the embedded demo and saved theme have been reset. reload any
@@ -337,7 +338,7 @@ export function LegalPage({ page }: { page: LegalTab }) {
           <p>
             accessibility is ongoing work. real-device screen-reader testing
             remains to be completed. if something prevents you from using the
-            site, <a href="#contact">let us know</a>.
+            site, <a href="/contact">let us know</a>.
           </p>
         </>
       )}
