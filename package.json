@@ -1,5 +1,7 @@
 {
   "scripts": {
+    "privacy:install": "git config --local core.hooksPath .githooks",
+    "privacy:check": "node apps/landing/scripts/check-staged.mjs",
     "lint": "eslint eslint.config.mjs apps/landing apps/web --max-warnings 0"
   },
   "dependencies": {

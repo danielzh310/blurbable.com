@@ -64,7 +64,15 @@ test('waitlist lifecycle', async (t) => {
   const endpoint = origin + '/api/waitlist';
   const get = globalThis.fetch;
   const deliveries = [];
+  let botVerdict = { isBot: false };
   t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (
+      String(url).startsWith('https://api.vercel.com/bot-protection/v1/is-bot?')
+    ) {
+      assert.equal(JSON.parse(options.body).forceCheckLevel, 'basic');
+      if (!botVerdict) throw Error('test outage');
+      return Response.json(botVerdict);
+    }
     assert.equal(url, 'https://api.resend.com/emails');
     deliveries.push(options);
     if (deliveries.length === 1) return new Response(null, { status: 503 });
@@ -95,6 +103,64 @@ test('waitlist lifecycle', async (t) => {
     return data;
   }
   await t.test(
+    'legacy cleanup has one 14-day deadline and a private summary',
+    async () => {
+      const {
+        rows: [monitor],
+      } = await db.query(`
+      select legacy_unverified::int, legacy_cleanup_at - now() between interval '335 hours' and interval '336 hours' as grace,
+        not has_table_privilege('anon','waitlist_private.signup_monitor','select')
+          and not has_table_privilege('authenticated','waitlist_private.signup_monitor','select') as restricted
+      from waitlist_private.signup_monitor`);
+      assert.deepEqual(monitor, {
+        legacy_unverified: 1,
+        grace: true,
+        restricted: true,
+      });
+      await db.exec('select waitlist_private.cleanup()');
+      assert.equal(await count('signups'), 1);
+      await db.exec(
+        'begin; update waitlist_private.settings set legacy_cleanup_at = now(); select waitlist_private.cleanup()',
+      );
+      assert.equal(await count('signups'), 0);
+      await db.exec('rollback');
+    },
+  );
+  await t.test(
+    'personal Gmail variants hit the same hourly limit',
+    async () => {
+      const { emailBucket } = await vite.ssrLoadModule(
+        '/server/waitlist-limits.ts',
+      );
+      const mailbox = (name, domain = 'gmail.com') =>
+        emailBucket(name + '@' + domain);
+      assert.notDeepEqual(mailbox('sample'), mailbox('sample2'));
+      assert.notDeepEqual(
+        mailbox('sam.ple', 'example.org'),
+        mailbox('sample', 'example.org'),
+      );
+      assert.notDeepEqual(
+        mailbox('sample+tag', 'example.org'),
+        mailbox('sample', 'example.org'),
+      );
+      for (const [index, key] of [
+        mailbox('sa.mple'),
+        mailbox('SAMPLE+test'),
+        mailbox('sample', 'googlemail.com'),
+        mailbox('sample'),
+      ].entries()) {
+        const {
+          rows: [row],
+        } = await db.query(
+          'select waitlist_private.reserve_signup_attempt($1,$2) as retry',
+          [randomBytes(32), key],
+        );
+        assert.equal(row.retry > 0, index === 3);
+      }
+      await db.exec('delete from waitlist_private.rate_limits');
+    },
+  );
+  await t.test(
     'previous direct signups keep their ID and need verification before invitations',
     async () => {
       const entries = async () =>
@@ -108,10 +174,14 @@ test('waitlist lifecycle', async (t) => {
       assert.equal(before.confirmed_at, null);
       assert.equal(await count('invitees'), 0);
       const pending = await post(signup('earlier@example.com'));
+      await db.exec(
+        'update waitlist_private.settings set legacy_cleanup_at = now(); select waitlist_private.cleanup()',
+      );
       assert.deepEqual(await entries(), [
         { id: before.id, joined_at: null, confirmed_at: null },
       ]);
       await post(action(pending.preview.confirm));
+      await db.exec('select waitlist_private.cleanup()');
       assert.equal(await count('invitees'), 1);
       assert.equal((await entries())[0].id, before.id);
       await db.exec(
@@ -313,6 +383,14 @@ test('waitlist lifecycle', async (t) => {
       '/server/waitlist-db.ts',
     );
     const env = { ...process.env };
+    const context = Symbol.for('@vercel/request-context');
+    const original = globalThis[context];
+    t.after(() => {
+      if (original) globalThis[context] = original;
+      else delete globalThis[context];
+    });
+    let country = 'US';
+    let challenge = true;
     const client = async (host, body, status, expected = 'check_email') => {
       const request = new Request(host + '/api/waitlist', {
         method: 'POST',
@@ -320,9 +398,25 @@ test('waitlist lifecycle', async (t) => {
           origin: host,
           'content-type': 'application/json',
           'x-vercel-forwarded-for': '192.0.2.40',
+          ...(body.action
+            ? { 'x-vercel-ip-country': 'CA' }
+            : {
+                ...(country && { 'x-vercel-ip-country': country }),
+                ...(challenge && { 'x-is-human': 'test' }),
+              }),
         },
         body: JSON.stringify(body),
       });
+      globalThis[context] = {
+        get: () => ({
+          headers: {
+            ...Object.fromEntries(request.headers),
+            'x-vercel-oidc-token': 'test',
+          },
+          url: request.url,
+          mutateResponseHeadersBeforeFlush: () => {},
+        }),
+      };
       const response = await handler.fetch(request);
       const result = await response.json();
       assert.equal(response.status, status, result.error);
@@ -420,6 +514,41 @@ test('waitlist lifecycle', async (t) => {
         process.env[key] = saved;
       }
       assert.equal(deliveries.length, initialCount + 1);
+      await t.test(
+        'only US signups with a valid human verdict reach storage or mail',
+        async () => {
+          const buckets = await count('rate_limits');
+          for (country of ['CA', '', 'US, CA']) {
+            assert.deepEqual(await client(live, visitor, 403), {
+              error: 'us_only',
+            });
+          }
+          country = 'US';
+          challenge = false;
+          assert.deepEqual(await client(live, visitor, 403), {
+            error: 'check_required',
+          });
+          challenge = true;
+          for (botVerdict of [
+            { isBot: true },
+            { isBot: false, isVerifiedBot: true },
+            { isBot: false, bypassed: true },
+            {},
+          ]) {
+            assert.deepEqual(await client(live, visitor, 403), {
+              error: 'check_required',
+            });
+          }
+          botVerdict = null;
+          assert.deepEqual(await client(live, visitor, 503), {
+            error: 'check_unavailable',
+          });
+          botVerdict = { isBot: false };
+          assert.equal(await count('signups'), 0);
+          assert.equal(await count('rate_limits'), buckets);
+          assert.equal(deliveries.length, initialCount + 1);
+        },
+      );
       await client(live, visitor, 200);
       const verification = JSON.parse(deliveries.at(-1).body);
       assert.deepEqual(verification.to, [visitor.email]);

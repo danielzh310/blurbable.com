@@ -1,7 +1,8 @@
 // Inspect the exact static payload, including copied public files. Never log
 // matching content or include private identifiers in the patterns themselves.
 import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
+import { privateDataIssue } from './private-data.mjs';
 
 const privateValues = Object.entries(process.env)
   .filter(
@@ -57,14 +58,8 @@ for (const file of files) {
   for (const [label, pattern] of rules) {
     if (pattern.test(text)) throw new Error('Public build contains ' + label);
   }
-  // Third-party licenses include required upstream attribution.
-  if (
-    !path.includes('licenses') &&
-    /[\w.+-]+@(?:gmail|outlook|hotmail|icloud|yahoo)\.com\b/i.test(
-      text.replaceAll('blurbable.contact@gmail.com', ''),
-    )
-  )
-    throw new Error('Unexpected personal mailbox in public build');
+  const issue = privateDataIssue(relative('dist', path), bytes);
+  if (issue) throw new Error('Public build contains ' + issue);
 }
 // Check the deployed documents themselves, before any client JavaScript runs.
 const sitemap = await readFile('dist/sitemap.xml', 'utf8');

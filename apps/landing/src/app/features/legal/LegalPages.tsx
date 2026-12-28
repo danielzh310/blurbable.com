@@ -45,16 +45,27 @@ function WaitlistPrivacy() {
         resend receives the address and email contents, including links.
       </p>
       <p>
+        new signups are limited to u.s. networks. we use the country vercel
+        estimates from your network address and vercel botid to check for
+        automated requests. this check uses browser and network signals and
+        doesn’t ask for your precise location. our security reports use counts
+        and reason labels without email addresses or ip addresses.
+      </p>
+      <p>
         to limit repeated requests, we use temporary coded identifiers derived
         from your email and network address. the email counter expires after one
         hour. network counters for signup and email links expire after ten
-        minutes. the counters don’t store the original addresses.
+        minutes. personal gmail addresses with different dots or plus tags share
+        a counter. the counters don’t store the original addresses.
       </p>
       <h2>leaving the waitlist</h2>
       <p>
-        new pending requests expire after 24 hours. earlier requests expire
-        after {retentionPolicy.unconfirmedDays} days. waitlist entries expire
-        after {retentionPolicy.joinedMonths} months or{' '}
+        new pending requests expire after 24 hours. we remove older signups made
+        without email verification on january 11, 2027, after a{' '}
+        {retentionPolicy.legacyGraceDays}-day grace period. sign up again and
+        confirm by email to keep your spot. other earlier pending requests
+        expire after {retentionPolicy.unconfirmedDays} days. confirmed waitlist
+        entries expire after {retentionPolicy.joinedMonths} months or{' '}
         {retentionPolicy.closedWaitlistDays} days after the waitlist closes,
         whichever comes first. cleanup runs hourly to remove expired entries and
         counters.
@@ -80,11 +91,9 @@ export function LegalPage({ page }: { page: LegalTab }) {
       <h1 className="page-title">{titles[page]}</h1>
       <p className="small-copy">
         updated:{' '}
-        {page === 'privacy' || page === 'terms'
-          ? 'december 27, 2026'
-          : page === 'cookies'
-            ? 'december 21, 2026'
-            : siteDetails.policyDate}
+        {page === 'privacy' || page === 'terms' || page === 'cookies'
+          ? 'december 28, 2026'
+          : siteDetails.policyDate}
       </p>
       {import.meta.env.DEV && <p className="small-copy">local preview</p>}
 
@@ -210,11 +219,12 @@ export function LegalPage({ page }: { page: LegalTab }) {
           <h2>beta waitlist</h2>
           <p>
             {!acceptingSignups && 'public signups are paused. '}
-            joining is free and optional. use your own email address and confirm
-            you’re at least {siteDetails.minimumAge}. we send you a verification
-            link. confirming requests a signup receipt and a beta invitation by
-            email if a spot opens for you. you can unsubscribe at any time.
-            joining does not guarantee access or a release date.
+            joining is free and optional. new signups are limited to the u.s.
+            use your own email address and confirm you’re at least{' '}
+            {siteDetails.minimumAge}. we send you a verification link.
+            confirming requests a signup receipt and a beta invitation by email
+            if a spot opens for you. you can unsubscribe at any time. joining
+            does not guarantee access or a release date.
           </p>
           <h2>using the demo</h2>
           <p>
@@ -261,6 +271,10 @@ export function LegalPage({ page }: { page: LegalTab }) {
             storage for the theme you choose, under the key “blurbable-theme,”
             until you clear it. demo posts, edits, and selected photos stay in
             temporary browser memory until the demo reloads.
+          </p>
+          <p>
+            when you request a signup link, vercel botid runs a browser check to
+            protect the form against automated requests.
           </p>
           <h2>your choices</h2>
           <p>

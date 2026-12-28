@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node apps/landing/scripts/check-staged.mjs

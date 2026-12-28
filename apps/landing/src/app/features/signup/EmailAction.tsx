@@ -3,6 +3,10 @@ import { waitlistCopy } from '../../siteDetails';
 import { WaitlistMark } from './WaitlistMark';
 import { retryNotice } from './retryNotice';
 
+// Signed links share the endpoint but must work independently of the
+// signup-only browser challenge, even after opening the form in this tab.
+const sendEmailAction = globalThis.fetch.bind(globalThis);
+
 export type EmailLink = {
   action: 'confirm' | 'unsubscribe' | 'rejoin';
   token: string;
@@ -61,7 +65,7 @@ export function EmailAction({ link }: { link: EmailLink }) {
     pending.current = controller;
     setState('sending');
     try {
-      const response = await fetch('/api/waitlist', {
+      const response = await sendEmailAction('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(link),

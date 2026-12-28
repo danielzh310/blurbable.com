@@ -19,6 +19,7 @@ export const waitlistCopy = {
 
 /** Keep these limits in sync with the waitlist migrations. */
 export const retentionPolicy = {
+  legacyGraceDays: 14,
   unconfirmedDays: 30,
   joinedMonths: 12,
   closedWaitlistDays: 30,

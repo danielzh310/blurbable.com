@@ -10,6 +10,7 @@
 */
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { initBotId } from 'botid/client/core';
 import { isEmail } from '../../../../shared/email';
 import { retryNotice } from './retryNotice';
 import { Check } from 'lucide-react';
@@ -17,6 +18,21 @@ import { siteDetails } from '../../siteDetails';
 import { WaitlistMark } from './WaitlistMark';
 
 type Receipt = 'test_sent' | 'check_email';
+
+let protectedSignup = false;
+function protectSignup() {
+  if (protectedSignup || import.meta.env.WAITLIST_MODE !== 'open') return;
+  initBotId({
+    protect: [
+      {
+        path: '/api/waitlist',
+        method: 'POST',
+        advancedOptions: { checkLevel: 'basic' },
+      },
+    ],
+  });
+  protectedSignup = true;
+}
 
 // Preserve the mailbox, including plus tags. Only normalize the domain.
 function cleanEmail(value: string) {
@@ -84,6 +100,7 @@ function SignupForm({
 
   useEffect(() => {
     if (!open) return;
+    protectSignup();
     const frame = requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
     });
@@ -149,6 +166,12 @@ function SignupForm({
       } else if (response.ok && result.status === 'test_sent') {
         setReceipt('test_sent');
         setEmail('');
+      } else if (result.error === 'us_only') {
+        setNotice('we can only accept signups from u.s. networks right now.');
+      } else if (result.error === 'check_required') {
+        setNotice('we couldn’t verify your browser. refresh and try again.');
+      } else if (result.error === 'check_unavailable') {
+        setNotice('our signup check is unavailable. please try again later.');
       } else if (result.error === 'email_limit') {
         setNotice('we hit our daily email limit. please try again tomorrow.');
       } else if (result.error === 'verification_failed') {
@@ -308,7 +331,7 @@ function SignupForm({
                 <span>i’m {siteDetails.minimumAge} or older.</span>
               </label>
             ) : (
-              <p>confirm by email to join.</p>
+              <p>u.s. only · confirm by email to join.</p>
             )}
           </div>
           {emailError && (

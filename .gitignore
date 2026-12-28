@@ -11,6 +11,43 @@ build
 .env.*
 !.env.example
 
+# Keep private exports and inbox requests outside source control.
+private-data/
+user-requests/
+privacy-requests/
+exports/
+backups/
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.jsonl
+*.ndjson
+*.log
+*.eml
+*.msg
+*.har
+*.dump
+*.backup
+*.sqlite*
+*.db
+*.sql.gz
+*.sql
+!/apps/landing/supabase/migrations/*.sql
+*waitlist*.json
+*signup*.json
+*request*.json
+*waitlist*.txt
+*signup*.txt
+*request*.txt
+*invitees*.json
+*subscribers*.json
+*suppressions*.json
+*request*.pdf
+*request*.docx
+*request*.zip
+*waitlist*.zip
+
 # Local planning notes; visual app prototypes belong in apps/web.
 /docs/
 

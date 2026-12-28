@@ -1,3 +1,4 @@
+import { checkBotId } from 'botid/server';
 import { isEmail } from '../shared/email.js';
 import {
   applyEmailAction,
@@ -28,9 +29,45 @@ function reply(status: number, error: string) {
 }
 
 function rateLimited(seconds: number) {
+  console.info('waitlist.rate_limited');
   const response = reply(429, 'rate_limited');
   response.headers.set('Retry-After', String(seconds));
   return response;
+}
+
+// Production only. Vercel supplies the country and validates the browser
+// challenge. Reject before opening a database connection or sending mail.
+// Log fixed reasons only, never request details or vendor error objects.
+async function screenSignup(request: Request) {
+  const country = request.headers.get('x-vercel-ip-country');
+  if (country !== 'US') {
+    console.info(
+      country ? 'waitlist.region_blocked' : 'waitlist.region_unknown',
+    );
+    return reply(403, 'us_only');
+  }
+  if (!request.headers.has('x-is-human')) {
+    console.info('waitlist.challenge_missing');
+    return reply(403, 'check_required');
+  }
+  try {
+    const verdict = await checkBotId({
+      developmentOptions: { isDevelopment: false },
+      advancedOptions: { checkLevel: 'basic' },
+    });
+    if (
+      verdict.isBot === false &&
+      verdict.isHuman &&
+      !verdict.isVerifiedBot &&
+      !verdict.bypassed
+    )
+      return;
+    console.info('waitlist.bot_blocked');
+    return reply(403, 'check_required');
+  } catch {
+    console.warn('waitlist.check_unavailable');
+    return reply(503, 'check_unavailable');
+  }
 }
 
 async function handleWaitlist(request: Request): Promise<Response> {
@@ -168,8 +205,15 @@ async function handleWaitlist(request: Request): Promise<Response> {
     email = inbox;
   }
 
-  if ('website' in data && data.website !== '')
+  if ('website' in data && data.website !== '') {
+    console.info('waitlist.trap_blocked');
     return reply(422, 'signup_unavailable');
+  }
+
+  if (mode === 'open') {
+    const rejection = await screenSignup(request);
+    if (rejection) return rejection;
+  }
 
   if (
     (process.env.WAITLIST_LINK_SECRET?.length ?? 0) < 32 ||

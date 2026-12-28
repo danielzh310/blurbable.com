@@ -159,9 +159,9 @@ export default function App({ initialPage }: { initialPage?: Tab }) {
               <article className="text-page legal-page">
                 <h1 className="page-title">join the blurbable beta</h1>
                 <p>
-                  the beta is free for adults 18 and older. if a spot opens for
-                  you, we’ll send an invite to your email. you can unsubscribe
-                  anytime.
+                  the free beta is open to adults 18 and older in the u.s. if a
+                  spot opens for you, we’ll send an invite to your email. you
+                  can unsubscribe anytime.
                 </p>
                 {!import.meta.env.SSR && (
                   <button

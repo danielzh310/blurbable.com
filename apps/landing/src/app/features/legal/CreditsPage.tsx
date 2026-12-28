@@ -27,6 +27,10 @@ export function CreditsPage() {
         bundled notices are included in{' '}
         <a href="/licenses/third-party-notices.txt">third-party notices</a>.
       </p>
+      <p>
+        the waitlist uses vercel botid under the{' '}
+        <a href="https://vercel.com/legal/terms">vercel terms of service</a>.
+      </p>
     </section>
   );
 }
