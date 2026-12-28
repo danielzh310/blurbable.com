@@ -241,6 +241,12 @@
   font-size: 1.0625rem;
   line-height: 1.4;
 }
+.waitlist-region {
+  max-width: none;
+  margin: 4px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
 .waitlist-email-field {
   position: relative;
   margin-top: 20px;

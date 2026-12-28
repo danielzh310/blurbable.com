@@ -68,6 +68,19 @@
     box-shadow 240ms ease,
     opacity 180ms ease;
 }
+.hero-join {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  gap: 8px;
+}
+.launch-note {
+  display: block;
+  color: var(--color-gray-500);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: center;
+}
 .hero-cta {
   margin-top: 28px;
   width: 100%;

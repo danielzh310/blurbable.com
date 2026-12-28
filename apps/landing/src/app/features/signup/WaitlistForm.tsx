@@ -261,6 +261,9 @@ function SignupForm({
           <h2 ref={heading} id="join-title" tabIndex={-1} autoFocus>
             join the waitlist.
           </h2>
+          <p id="join-description" className="waitlist-region">
+            currently available in the u.s. only.
+          </p>
 
           <div className="waitlist-email-field">
             <input
@@ -331,7 +334,7 @@ function SignupForm({
                 <span>i’m {siteDetails.minimumAge} or older.</span>
               </label>
             ) : (
-              <p>u.s. only · confirm by email to join.</p>
+              <p>confirm by email to join.</p>
             )}
           </div>
           {emailError && (
@@ -349,11 +352,11 @@ function SignupForm({
             className="primary-button"
             disabled={!adult || !hasEmail || !!emailError}
             aria-disabled={sending || undefined}
-            aria-describedby="join-description"
+            aria-describedby="waitlist-consent"
           >
             {sending ? 'requesting your link…' : 'send link'}
           </button>
-          <p id="join-description" className="waitlist-email-consent">
+          <p id="waitlist-consent" className="waitlist-email-consent">
             confirm to get beta emails. unsubscribe anytime.
           </p>
           <p className="waitlist-privacy">

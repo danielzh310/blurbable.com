@@ -9,9 +9,9 @@ const updates = [
         <a className="text-link" href="/demo">
           demo
         </a>{' '}
-        is live and the{' '}
+        is live. our{' '}
         <a className="text-link" href="/join">
-          beta waitlist
+          u.s. beta waitlist
         </a>{' '}
         is open.
       </>

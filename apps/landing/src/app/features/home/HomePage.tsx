@@ -1,4 +1,5 @@
 import { AppDemo } from '../demo/AppDemo';
+import { WaitlistLink } from '../signup/WaitlistLink';
 
 export function HomePage() {
   return (
@@ -16,14 +17,7 @@ export function HomePage() {
               <p className="hero-description reveal-second">
                 share short updates and plan events with friends.
               </p>
-              <a
-                href="/join"
-                className="primary-button hero-cta reveal-third"
-                aria-haspopup="dialog"
-                aria-controls="join-dialog"
-              >
-                join the waitlist
-              </a>
+              <WaitlistLink />
             </div>
           </div>
 

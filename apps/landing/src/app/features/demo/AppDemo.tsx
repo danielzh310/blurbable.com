@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { DemoSkeleton } from './DemoSkeleton';
+import { WaitlistLink } from '../signup/WaitlistLink';
 
 const MOBILE_DEMO_QUERY =
   '(max-width: 767px), (max-width: 1024px) and (pointer: coarse)';
@@ -105,14 +106,7 @@ export function AppDemo() {
             <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
           </a>
           <p>take a look around. no account needed.</p>
-          <a
-            className="demo-join-link"
-            href="/join"
-            aria-haspopup="dialog"
-            aria-controls="join-dialog"
-          >
-            join the waitlist
-          </a>
+          <WaitlistLink mobile />
         </div>
       )}
       {(!mobile || loaded) && (
