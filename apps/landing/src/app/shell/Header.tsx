@@ -1,5 +1,5 @@
 /*
-  Blurbable © 2025–2026
+  Blurbable © 2025–2027
 
   This file is part of the Blurbable project.
   All rights reserved.

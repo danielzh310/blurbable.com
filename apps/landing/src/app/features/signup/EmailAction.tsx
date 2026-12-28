@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { waitlistCopy } from '../../siteDetails';
+import { siteDetails, waitlistCopy } from '../../siteDetails';
 import { WaitlistMark } from './WaitlistMark';
 import { retryNotice } from './retryNotice';
 
@@ -30,12 +30,12 @@ export function EmailAction({ link }: { link: EmailLink }) {
       : 'stopping beta emails…';
   useEffect(() => () => pending.current?.abort(), []);
   let title = confirming ? 'confirm your email.' : 'stop beta emails?';
-  let description = confirming
-    ? 'join the free beta waitlist. you can unsubscribe anytime.'
-    : 'we’ll take you off the waitlist and stop sending beta emails.';
+  let description =
+    confirming || rejoining
+      ? waitlistCopy.consent
+      : 'we’ll take you off the waitlist and stop sending beta emails.';
   if (rejoining) {
     title = 'rejoin the waitlist?';
-    description = 'get beta emails again. you can unsubscribe anytime.';
   }
   if (state === 'expired') {
     title = 'this link isn’t available.';
@@ -68,7 +68,11 @@ export function EmailAction({ link }: { link: EmailLink }) {
       const response = await sendEmailAction('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(link),
+        body: JSON.stringify(
+          link.action === 'unsubscribe'
+            ? link
+            : { ...link, notice: siteDetails.policyEdition },
+        ),
         signal: controller.signal,
       });
       if (response.status === 429) {

@@ -30,13 +30,30 @@ const acceptingSignups = import.meta.env.WAITLIST_MODE === 'open';
 function WaitlistPrivacy() {
   return (
     <>
-      <h2>joining the free beta</h2>
+      <h2>what we ask for</h2>
       <p>
-        joining is optional. when we accept a request, we use supabase to store
-        your email address, your 18+ declaration, your request for beta emails,
-        the consent version, when you joined and when we sent your receipt. we
-        don’t ask for a birth date. we use this information to manage the
-        waitlist and email you about beta access.
+        your email address is the only contact detail we ask for on the
+        waitlist. you also confirm you’re 18 or older. we don’t ask for your
+        name, phone number or date of birth. we never sell your email address or
+        other personal information.
+      </p>
+      <h2>what we’ll email you</h2>
+      <p>
+        we send a verification link, a receipt when you join and an invite if a
+        spot opens for you. we may also send occasional updates about changes to
+        privacy settings, features we’ve added and what we’re building behind
+        the scenes. we don’t send a newsletter.
+      </p>
+      <p>
+        you can unsubscribe anytime. if you joined under an earlier notice,
+        we’ll stick to the emails you agreed to receive.
+      </p>
+      <h2>how signup works</h2>
+      <p>
+        we use supabase to store your email address, your 18+ declaration, your
+        request for beta emails and the version of the notice you accepted. we
+        record when you sign up, when you confirm, when we send a receipt and
+        when your entry expires.
       </p>
       <p>
         we send a link through resend to verify your email. confirm within 24
@@ -60,12 +77,8 @@ function WaitlistPrivacy() {
       </p>
       <h2>leaving the waitlist</h2>
       <p>
-        new pending requests expire after 24 hours. we remove older signups made
-        without email verification on january 11, 2027, after a{' '}
-        {retentionPolicy.legacyGraceDays}-day grace period. sign up again and
-        confirm by email to keep your spot. other earlier pending requests
-        expire after {retentionPolicy.unconfirmedDays} days. confirmed waitlist
-        entries expire after {retentionPolicy.joinedMonths} months or{' '}
+        unconfirmed requests expire after 24 hours. confirmed waitlist entries
+        expire after {retentionPolicy.joinedMonths} months or{' '}
         {retentionPolicy.closedWaitlistDays} days after the waitlist closes,
         whichever comes first. cleanup runs hourly to remove expired entries and
         counters.
@@ -90,16 +103,16 @@ export function LegalPage({ page }: { page: LegalTab }) {
     <article className="text-page legal-page">
       <h1 className="page-title">{titles[page]}</h1>
       <p className="small-copy">
-        updated:{' '}
-        {page === 'privacy' || page === 'terms' || page === 'cookies'
-          ? 'december 28, 2026'
-          : siteDetails.policyDate}
+        {page === 'privacy' || page === 'terms'
+          ? `${siteDetails.policyEdition} edition · effective ${siteDetails.policyEffectiveDate}`
+          : page === 'cookies'
+            ? 'updated december 28, 2026'
+            : 'updated november 4, 2026'}
       </p>
       {import.meta.env.DEV && <p className="small-copy">local preview</p>}
 
       {page === 'privacy' && (
         <>
-          <h2>about this demo</h2>
           <p>
             blurbable is an independently run project. this notice covers our
             website, interactive demo and beta waitlist.{' '}
@@ -111,6 +124,7 @@ export function LegalPage({ page }: { page: LegalTab }) {
             .
           </p>
 
+          <WaitlistPrivacy />
           <h2>what stays on your device</h2>
           <p>
             demo profiles, posts, and activity are fictional. text, profile
@@ -162,7 +176,6 @@ export function LegalPage({ page }: { page: LegalTab }) {
             .
           </p>
 
-          <WaitlistPrivacy />
           <h2>when you email us</h2>
           <p>
             the contact form prepares an editable draft in your email app. this
@@ -221,10 +234,12 @@ export function LegalPage({ page }: { page: LegalTab }) {
             {!acceptingSignups && 'public signups are paused. '}
             joining is free and optional. new signups are limited to the u.s.
             use your own email address and confirm you’re at least{' '}
-            {siteDetails.minimumAge}. we send you a verification link.
-            confirming requests a signup receipt and a beta invitation by email
-            if a spot opens for you. you can unsubscribe at any time. joining
-            does not guarantee access or a release date.
+            {siteDetails.minimumAge}. we send you a verification link. when you
+            confirm, you agree to a signup receipt, a beta invitation if a spot
+            opens and occasional emails about privacy settings, new features and
+            development. we don’t send a newsletter. you can unsubscribe at any
+            time to leave the waitlist. joining does not guarantee access or a
+            release date.
           </p>
           <h2>using the demo</h2>
           <p>

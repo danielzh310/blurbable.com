@@ -14,7 +14,7 @@ import {
 } from '../journal/journal.js';
 import { isLive } from '../../data/post-store.js';
 
-/* Blurbable © 2025–2026. Subject to the repository LICENSE. */
+/* Blurbable © 2025–2027. Subject to the repository LICENSE. */
 
 // The header heart opens this panel. Unseen likes and pending requests share
 // one badge. Button markup lives in index.html; visual rules in activity.css.

@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 
 // Backend upgrades are explicit, so rebuilding a website release is repeatable.
-const revision = '790484ebcc28cc817deb2de474a682a840512609';
+const revision = '717b6583916bd2d383385247f5ba30efe0d86bae';
 const output = resolve('backend-runtime');
 mkdirSync(output, { recursive: true });
 const handler = join(output, 'waitlist.mjs');

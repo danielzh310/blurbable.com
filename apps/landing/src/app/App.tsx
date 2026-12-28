@@ -1,5 +1,5 @@
 /*
-  Blurbable © 2025–2026
+  Blurbable © 2025–2027
 
   This file is part of the Blurbable project.
   All rights reserved.
@@ -158,9 +158,10 @@ export default function App({ initialPage }: { initialPage?: Tab }) {
               <article className="text-page legal-page">
                 <h1 className="page-title">join the blurbable beta</h1>
                 <p>
-                  the free beta is open to adults 18 and older in the u.s. if a
-                  spot opens for you, we’ll send an invite to your email. you
-                  can unsubscribe anytime.
+                  the free beta is open to adults 18 and older in the u.s. we’ll
+                  email you if a spot opens and occasionally share privacy
+                  changes, new features and development updates. unsubscribe
+                  anytime.
                 </p>
                 {!import.meta.env.SSR && (
                   <button

@@ -1,4 +1,4 @@
-/* Blurbable © 2025–2026. Subject to the repository LICENSE. */
+/* Blurbable © 2025–2027. Subject to the repository LICENSE. */
 
 /**
  * Apply the saved appearance or estimated daylight before the first paint.

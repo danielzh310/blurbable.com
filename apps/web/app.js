@@ -8,7 +8,7 @@ import { setView } from './shell/navigation.js';
 import { refresh, startDemo } from './shell/runtime.js';
 import { scheduleNextSlot } from './shell/timers.js';
 
-/* Blurbable © 2025–2026. Subject to the repository LICENSE. */
+/* Blurbable © 2025–2027. Subject to the repository LICENSE. */
 
 // Entry point for the static demo. Wire the screens after their shared state is ready.
 requireTypedBlurb($('entry-body'), $('compose-status'));

@@ -1,5 +1,5 @@
 /*
-  Blurbable © 2025–2026
+  Blurbable © 2025–2027
 
   This file is part of the Blurbable project.
   All rights reserved.
@@ -14,7 +14,7 @@ import { initBotId } from 'botid/client/core';
 import { isEmail } from '../../../../shared/email';
 import { retryNotice } from './retryNotice';
 import { Check } from 'lucide-react';
-import { siteDetails } from '../../siteDetails';
+import { siteDetails, waitlistCopy } from '../../siteDetails';
 import { WaitlistMark } from './WaitlistMark';
 
 type Receipt = 'test_sent' | 'check_email';
@@ -357,7 +357,7 @@ function SignupForm({
             {sending ? 'requesting your link…' : 'send link'}
           </button>
           <p id="waitlist-consent" className="waitlist-email-consent">
-            confirm to get beta emails. unsubscribe anytime.
+            {waitlistCopy.consent}
           </p>
           <p className="waitlist-privacy">
             by joining, you agree to our{' '}

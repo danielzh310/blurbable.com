@@ -9,18 +9,19 @@ export const siteDetails = {
   betaPrice: 0,
   minimumAge: 18,
   agePolicyConfirmed: true,
-  policyDate: 'November 4, 2026',
+  policyEdition: '2027',
+  policyEffectiveDate: 'december 28, 2026',
 };
 
 export const waitlistCopy = {
+  consent:
+    'confirm to get a beta invite if a spot opens and occasional emails about privacy settings, new features and what we’re building. unsubscribe anytime.',
   title: 'you’re on the waitlist.',
   next: 'we’ll email your invite.',
 };
 
 /** Keep these limits in sync with the waitlist migrations. */
 export const retentionPolicy = {
-  legacyGraceDays: 14,
-  unconfirmedDays: 30,
   joinedMonths: 12,
   closedWaitlistDays: 30,
   requestTargetDays: 30,
