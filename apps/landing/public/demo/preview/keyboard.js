@@ -120,11 +120,13 @@
     }
     render();
   });
+  // Let the active dialog handle Escape first. Elsewhere, dismiss only the
+  // simulated keyboard so a hardware keyboard can keep editing the field.
   document.addEventListener('keydown', (event) => {
-    if (field && event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      field.blur();
-    }
-  }, true);
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
+        !field || event.target !== field) return;
+    field = null;
+    keyboard.hidden = true;
+    phone.classList.remove('preview-typing');
+  });
 })();

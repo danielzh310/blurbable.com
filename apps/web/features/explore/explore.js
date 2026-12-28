@@ -1,4 +1,4 @@
-import { $, createIcon, element } from '../../shared/dom.js';
+import { $, createIcon, element, onEscape } from '../../shared/dom.js';
 import { motionQuery } from '../../shell/navigation.js';
 import { revealBlurb } from '../blurbs/feedback.js';
 import { postingRing } from '../blurbs/posting-ring.js';
@@ -26,7 +26,7 @@ import { people } from '../../data/people.js';
 import { canTag } from '../people/relationships.js';
 import { friendsPosts, ownPosts, publicPosts } from '../../data/posts.js';
 import { closePhoto, viewedPost } from '../photos/photos.js';
-import { closeRead, openRead, readingPost } from '../replies/replies.js';
+import { closeRead, openRead, readButton, readingPost } from '../replies/replies.js';
 import { addBubbleOutline, clearBubbles } from '../blurbs/cards.js';
 
 /* Blurbable © 2025–2026. Subject to the repository LICENSE. */
@@ -86,12 +86,7 @@ function createExplore() {
     if (event.target === gate && !sheet.hidden) dismissCheckIn();
   });
   $('check-in-cancel').addEventListener('click', dismissCheckIn);
-  sheet.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      dismissCheckIn();
-    }
-  });
+  onEscape(sheet, dismissCheckIn);
   thought.maxLength = blurbCharacterLimit;
   thought.addEventListener('input', updateCheckIn);
   // Keep the sheet above the keyboard until its submit action finishes.
@@ -288,10 +283,8 @@ function createExplore() {
         card = element('div', 'blurb-card discover-front');
       const column = (start + index) % 2;
       tile.dataset.side = column ? 'right' : 'left';
-      const open = element('button', 'discover-open');
-      open.type = 'button';
+      const open = readButton(post, 'discover-open');
       open.setAttribute('aria-label', 'read blurb by ' + post.name);
-      open.setAttribute('aria-haspopup', 'dialog');
       const author = element('span', 'author-identity');
       author.append(
         element('strong', '', post.name),

@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Generated from shell/document.html and features/. Edit those sources. -->
 <!-- Blurbable © 2025–2026. Subject to the repository LICENSE. -->
-<html lang="en">
+<html lang="en" data-demo-state="error">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -49,28 +49,20 @@
             <div class="demo-boot" role="status">
               <span class="sr-only boot-message">opening blurbable…</span>
               <div class="loading-shell" aria-hidden="true">
-                <div class="loading-row">
-                  <span class="loading-avatar"></span>
-                  <span class="loading-bar"></span>
+                <div class="loading-header">blurbable</div>
+                <div class="loading-content">
+                  <div class="loading-heading"></div>
+                  <div class="loading-blurbs">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="loading-reply"></div>
+                  <div class="loading-row"><span></span><span></span></div>
+                  <div class="loading-row"><span></span><span></span></div>
+                  <div class="loading-row"><span></span><span></span></div>
+                  <div class="loading-row"><span></span><span></span></div>
                 </div>
-                <div class="loading-chats">
-                  <div class="loading-row">
-                    <span class="loading-avatar"></span>
-                    <span class="loading-bar"></span>
-                  </div>
-                  <div class="loading-row">
-                    <span class="loading-avatar"></span>
-                    <span class="loading-bar"></span>
-                  </div>
-                  <div class="loading-row">
-                    <span class="loading-avatar"></span>
-                    <span class="loading-bar"></span>
-                  </div>
-                </div>
-                <div class="loading-tabs">
-                  <span class="loading-bar"></span>
-                  <span class="loading-bar"></span>
-                  <span class="loading-bar"></span>
+                <div class="loading-nav">
+                  <span></span><span></span><span></span>
                 </div>
               </div>
               <div class="boot-error">
@@ -838,10 +830,11 @@
               </button>
               <section class="people-sheet">
                 <div class="people-handle" aria-hidden="true"></div>
-                <h2 id="post-likes-title" tabindex="-1">liked by</h2>
+                <h2 id="post-likes-title">liked by</h2>
                 <div
                   id="post-likes-list"
                   role="list"
+                  tabindex="0"
                   aria-label="people who liked this blurb"
                 ></div>
               </section>

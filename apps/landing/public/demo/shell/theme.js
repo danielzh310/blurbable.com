@@ -28,10 +28,14 @@ applyTheme(savedAppearance());
 
 // Show the shell only while app.js initializes; never add an artificial delay.
 document.documentElement.dataset.demoState = 'loading';
-const demoBootTimeout = window.setTimeout(() => {
+function showBootError() {
   if (document.documentElement.dataset.demoState === 'loading')
     document.documentElement.dataset.demoState = 'error';
-}, 15000);
+}
+// app.js initializes synchronously before DOMContentLoaded. If a dependency
+// failed or threw during startup, offer retry as soon as the browser knows.
+document.addEventListener('DOMContentLoaded', showBootError, { once: true });
+const demoBootTimeout = window.setTimeout(showBootError, 15000);
 window.addEventListener(
   'blurbable-demo-ready',
   () => {

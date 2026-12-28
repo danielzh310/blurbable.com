@@ -5,7 +5,7 @@ import {
 } from '../features/journal/journal.js';
 import { stopPeopleScroll } from '../features/people/discovery.js';
 import { chats, closeCheckIn, renderExplore } from './runtime.js';
-import { $ } from '../shared/dom.js';
+import { $, onEscape } from '../shared/dom.js';
 import { closePerson } from '../features/people/profiles.js';
 import {
   closeLikes,
@@ -71,5 +71,9 @@ document
     button.addEventListener('click', () => setView(button.dataset.view)),
   );
 $('journal-write').addEventListener('click', () => setView('write'));
+onEscape($('write'), () => {
+  setView('journal', false);
+  $('journal-write').focus({ preventScroll: true });
+});
 
 export { motionQuery, setView };

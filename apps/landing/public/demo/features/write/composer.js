@@ -1,4 +1,4 @@
-import { $ } from '../../shared/dom.js';
+import { $, onEscape } from '../../shared/dom.js';
 import { closeTagPicker, draftTags, renderDraftTags } from './tags.js';
 import { demoMoment, hourMs, usedPhotoHours } from '../../data/clock.js';
 import { clearDraftPhoto, draftPhoto, photoLoading } from '../photos/photos.js';
@@ -52,13 +52,10 @@ audienceOptions.forEach((option) =>
     closeAudience();
   }),
 );
+onEscape($('audience-menu'), () => closeAudience());
 $('audience-menu').addEventListener('keydown', (event) => {
   const index = audienceOptions.indexOf(document.activeElement);
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    event.stopPropagation();
-    closeAudience();
-  } else if (event.key === 'Tab') {
+  if (event.key === 'Tab') {
     closeAudience();
   } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
     event.preventDefault();

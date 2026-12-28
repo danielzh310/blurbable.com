@@ -1,4 +1,4 @@
-import { $, createIcon, element } from '../../shared/dom.js';
+import { $, createIcon, element, onEscape } from '../../shared/dom.js';
 import { profile } from '../../data/people.js';
 import { identity, isLive } from '../../data/post-store.js';
 import {
@@ -136,8 +136,11 @@ function openLikes(post, opener) {
   list.replaceChildren();
   $('post-likes-title').textContent =
     'liked by' + (names.length ? ' · ' + names.length : '');
-  if (!names.length)
-    list.append(element('p', 'activity-empty', 'no likes yet.'));
+  if (!names.length) {
+    const empty = element('p', 'activity-empty', 'no likes yet.');
+    empty.setAttribute('role', 'listitem');
+    list.append(empty);
+  }
   names.forEach((person) => {
     const row = element('div', 'people-row');
     row.setAttribute('role', 'listitem');
@@ -151,7 +154,7 @@ function openLikes(post, opener) {
   $('likes-viewer').hidden = false;
   list.scrollTop = 0;
   syncOverlays();
-  $('post-likes-title').focus({ preventScroll: true });
+  list.focus({ preventScroll: true });
 }
 function closeLikes() {
   $('likes-viewer').hidden = true;
@@ -183,16 +186,15 @@ $('close-likes').addEventListener('click', closeLikes);
 $('likes-viewer').addEventListener('click', (event) => {
   if (event.target === $('likes-viewer')) closeLikes();
 });
+onEscape($('likes-viewer'), closeLikes);
 $('likes-viewer').addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    event.stopPropagation();
-    closeLikes();
-  }
-  if (event.key === 'Tab') {
-    event.preventDefault();
-    $('close-likes').focus({ preventScroll: true });
-  }
+  if (event.key !== 'Tab') return;
+  const first = $('close-likes');
+  const last = $('post-likes-list');
+  // Wrap at the boundaries and leave scrolling to the browser.
+  if (event.target !== (event.shiftKey ? first : last)) return;
+  event.preventDefault();
+  (event.shiftKey ? last : first).focus({ preventScroll: true });
 });
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') hideLikesPreview();

@@ -242,6 +242,14 @@
   overscroll-behavior: contain;
   margin-top: 14px;
 }
+#post-likes-list:focus-visible {
+  border-radius: var(--small-button-radius);
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+#close-likes:focus-visible {
+  z-index: 1;
+}
 #post-likes-list .people-row {
   min-height: 62px;
 }

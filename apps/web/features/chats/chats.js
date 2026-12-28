@@ -1,4 +1,4 @@
-import { $, createIcon, element } from '../../shared/dom.js';
+import { $, createIcon, element, onEscape } from '../../shared/dom.js';
 import { motionQuery, setView } from '../../shell/navigation.js';
 import { createChatComposer } from './chat-composer.js';
 import { groupPortrait } from './chat-identity.js';
@@ -593,6 +593,7 @@ function createChats({ profile, people, now }) {
     return item;
   }
 
+  let publicDraft = '';
   function publicBlurb() {
     const form = element('form', 'chat-event-form public-blurb');
     const title = element('h1', '', 'public blurb');
@@ -601,6 +602,7 @@ function createChats({ profile, people, now }) {
     body.maxLength = blurbCharacterLimit;
     body.required = true;
     body.placeholder = 'what is on your mind?';
+    body.value = publicDraft;
     label.append(body);
     const status = element('p', 'chat-error');
     status.setAttribute('role', 'status');
@@ -617,13 +619,12 @@ function createChats({ profile, people, now }) {
     }
     body.addEventListener('input', update);
     requireTypedBlurb(body, status);
-    form.append(
-      back('new blurb', () => newChat(false, 'back')),
-      title,
-      label,
-      actions,
-      status,
-    );
+    function returnToPicker() {
+      publicDraft = body.value;
+      newChat(false, 'back', 'everyone');
+    }
+    onEscape(form, returnToPicker);
+    form.append(back('new blurb', returnToPicker), title, label, actions, status);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       update();
@@ -631,6 +632,7 @@ function createChats({ profile, people, now }) {
       const moment = demoMoment();
       const origin = body.getBoundingClientRect();
       saveBlurb(moment, body.value.trim().toLowerCase(), 'public');
+      publicDraft = '';
       $('explore-search').value = '';
       refresh();
       setView('explore');
@@ -641,7 +643,7 @@ function createChats({ profile, people, now }) {
     body.focus({ preventScroll: true });
   }
 
-  function newChat(groupMode = false, direction = 'forward') {
+  function newChat(groupMode = false, direction = 'forward', focus = 'title') {
     selected = null;
     const picker = element('div', 'contact-picker');
     const title = element('h1', '', groupMode ? 'new group' : 'new blurb');
@@ -685,10 +687,13 @@ function createChats({ profile, people, now }) {
       updateGroup();
     }
     picker.append(search);
+    let focusTarget = title;
     if (!groupMode) {
       const actions = element('div');
+      const everyone = contactRow('everyone', 'public blurb', publicBlurb, 'globe');
+      if (focus === 'everyone') focusTarget = everyone;
       actions.append(
-        contactRow('everyone', 'public blurb', publicBlurb, 'globe'),
+        everyone,
         contactRow(
           'new group',
           'start a group chat',
@@ -737,7 +742,7 @@ function createChats({ profile, people, now }) {
     picker.append(sectionTitle, list, empty);
     if (groupMode) picker.append(start);
     showPage([picker], direction);
-    title.focus({ preventScroll: true });
+    focusTarget.focus({ preventScroll: true });
   }
   $('new-chat').addEventListener('click', () => newChat());
   document.addEventListener('visibilitychange', () => {

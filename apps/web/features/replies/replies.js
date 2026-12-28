@@ -1,4 +1,4 @@
-import { $, element } from '../../shared/dom.js';
+import { $, element, onEscape } from '../../shared/dom.js';
 import { canRead, identity, isLive, postedAt } from '../../data/post-store.js';
 import { profile } from '../../data/people.js';
 import { motionQuery } from '../../shell/navigation.js';
@@ -14,6 +14,17 @@ import { blurbFeedback, removalMarker } from '../blurbs/feedback.js';
 
 let readingPost = null,
   readOpener = null;
+
+// Saving edits can rebuild the feed while the thread is still open.
+// Match the replacement button by post, even when two blurbs have the same text.
+const openerPosts = new WeakMap();
+function readButton(post, className, text) {
+  const button = element('button', className, text);
+  button.type = 'button';
+  button.setAttribute('aria-haspopup', 'dialog');
+  openerPosts.set(button, post);
+  return button;
+}
 
 const replyDrafts = new WeakMap();
 let replyTarget = null,
@@ -343,9 +354,15 @@ function closeRead() {
   $('read-viewer').hidden = true;
   clearBubbles($('read-content'));
   $('reply-list').replaceChildren();
-  readingPost = null;
   syncOverlays();
-  if (readOpener?.isConnected) readOpener.focus({ preventScroll: true });
+  if (!readOpener?.isConnected && readingPost) {
+    readOpener = [...document.querySelectorAll('button[aria-haspopup="dialog"]')]
+      .find((button) =>
+        openerPosts.get(button) === readingPost && !button.closest('[hidden],[inert]'),
+      );
+  }
+  readingPost = null;
+  if (readOpener) readOpener.focus({ preventScroll: true });
   else if (!$('person-viewer').hidden)
     $('person-title').focus({ preventScroll: true });
   else
@@ -358,12 +375,9 @@ $('close-read').addEventListener('click', closeRead);
 $('read-viewer').addEventListener('click', (event) => {
   if (event.target === $('read-viewer')) closeRead();
 });
+onEscape($('blurb-actions'), () => closeActions());
+onEscape($('read-viewer'), closeRead);
 $('read-viewer').addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    if ($('blurb-actions').hidden) closeRead();
-    else closeActions();
-  }
   if (
     event.key === 'Enter' &&
     (event.ctrlKey || event.metaKey) &&
@@ -394,4 +408,4 @@ $('read-viewer').addEventListener('keydown', (event) => {
   }
 });
 
-export { closeRead, openRead, readingPost };
+export { closeRead, openRead, readButton, readingPost };

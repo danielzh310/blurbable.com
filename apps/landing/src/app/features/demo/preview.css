@@ -67,6 +67,16 @@
   opacity: 0;
   visibility: hidden;
 }
+.demo-device[data-device='android'] .loading-shell {
+  --safe-top: 48px;
+  --safe-bottom: 24px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-embed,
+  .demo-loading-overlay {
+    transition: none;
+  }
+}
 .demo-load-error {
   position: absolute;
   inset: 0;

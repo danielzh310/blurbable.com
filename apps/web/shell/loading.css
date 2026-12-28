@@ -7,24 +7,133 @@
   --skeleton-fill: #294439;
   --skeleton-glint: #bad8c21c;
 }
+/* The same left-aligned preview appears in the phone and the landing iframe. */
 .loading-shell {
-  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: max(28px, var(--safe-top, 42px)) 24px
-    max(24px, var(--safe-bottom, 26px));
-  background: var(--surface, #fff);
   box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  padding: calc(var(--safe-top, 59px) + 12px) 0
+    calc(var(--safe-bottom, 34px) + 10px) 20px;
+  background: var(--surface, #fff);
+  color: var(--green, #0a4b39);
 }
-.loading-row {
+.loading-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  padding-right: 20px;
+  font: 800 25px/1.2 system-ui, sans-serif;
+  letter-spacing: -1.2px;
+}
+.loading-header::after,
+.loading-row::before {
+  content: '';
+  width: 38px;
+  height: 38px;
+  background: var(--skeleton-fill);
+  border-radius: 30%;
+}
+.loading-content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 26px;
+}
+.loading-heading {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.loading-heading::before,
+.loading-heading::after {
+  content: '';
+  width: 48%;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--skeleton-fill);
+}
+.loading-heading::after {
+  width: 18%;
+}
+/* A hint of a third blurb, then one wider reply facing the other way. */
+.loading-blurbs {
+  display: grid;
+  grid-template-columns: repeat(3, 39%);
   gap: 12px;
 }
-.loading-row .loading-bar {
-  width: 42%;
+.loading-blurbs span,
+.loading-reply {
+  background: var(--skeleton-fill);
+  border-radius: 22px 22px 22px 5px;
 }
+.loading-blurbs span {
+  aspect-ratio: 1 / 1.08;
+}
+.loading-reply {
+  margin: 16px 20px 24px 0;
+  height: clamp(96px, 19%, 148px);
+  border-radius: 22px 22px 5px 22px;
+}
+.loading-row {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  align-items: center;
+  gap: 7px 12px;
+  margin: 0 20px 22px 0;
+}
+.loading-row::before {
+  grid-row: span 2;
+}
+.loading-row span,
+.loading-nav span {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--skeleton-fill);
+}
+.loading-row span:first-child {
+  width: 34%;
+}
+.loading-row span:last-child {
+  width: 78%;
+}
+.loading-row:nth-child(even) span:first-child {
+  width: 45%;
+}
+.loading-row:nth-child(even) span:last-child {
+  width: 62%;
+}
+.loading-nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  flex: 0 0 64px;
+  margin-right: 20px;
+}
+.loading-nav span {
+  width: 17%;
+  height: 8px;
+}
+/* Sweep once across the whole layout, keeping the wordmark steady. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-demo-state='loading'] .loading-content,
+  .demo-device[data-loaded='false'] .loading-content {
+    mask-image: linear-gradient(105deg, #000 34%, #0005 50%, #000 66%);
+    mask-size: 280% 100%;
+    animation: loading-wave 2.1s ease-in-out infinite;
+  }
+}
+@keyframes loading-wave {
+  from {
+    mask-position: 100% 0;
+  }
+  85%, to {
+    mask-position: 0 0;
+  }
+}
+
+/* Chat and photo placeholders load independently after startup. */
 .loading-bar,
 .loading-avatar {
   position: relative;
@@ -53,22 +162,6 @@
   );
   transform: translateX(-100%);
   animation: skeleton-sweep 1.8s ease-in-out infinite;
-}
-.loading-chats {
-  flex: 1;
-  display: grid;
-  align-content: start;
-  gap: 24px;
-}
-.loading-tabs {
-  display: flex;
-  justify-content: space-around;
-  gap: 18px;
-  padding: 18px 6px 0;
-}
-.loading-tabs .loading-bar {
-  width: 23%;
-  height: 8px;
 }
 @keyframes skeleton-sweep {
   to {

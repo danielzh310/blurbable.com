@@ -13,7 +13,7 @@ import { hideLikesPreview } from '../reactions/reactions.js';
 import { motionQuery, setView } from '../../shell/navigation.js';
 import { syncRelationships } from '../people/relationships.js';
 import { dateLabel, demoDate } from '../../data/clock.js';
-import { openRead } from '../replies/replies.js';
+import { openRead, readButton } from '../replies/replies.js';
 
 // Journal collections and tab transitions
 // Renders feed, liked, tagged, and private collections with the shared post
@@ -40,9 +40,7 @@ function findJournalCard(panel, post) {
   );
 }
 function journalBody(post) {
-  const open = element('button', 'journal-open prose', post.body);
-  open.type = 'button';
-  open.setAttribute('aria-haspopup', 'dialog');
+  const open = readButton(post, 'journal-open prose', post.body);
   open.addEventListener('click', () => openRead(post, open));
   return open;
 }

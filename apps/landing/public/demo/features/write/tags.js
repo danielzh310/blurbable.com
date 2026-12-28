@@ -1,4 +1,4 @@
-import { $, element } from '../../shared/dom.js';
+import { $, element, onEscape } from '../../shared/dom.js';
 import { people } from '../../data/people.js';
 import { canTag } from '../people/relationships.js';
 import { closeAudience, sending } from './composer.js';
@@ -106,12 +106,8 @@ $('tag-toggle').addEventListener('click', () => {
     });
 });
 $('tag-search').addEventListener('input', renderTagOptions);
+onEscape($('tag-picker'), () => closeTagPicker());
 $('tag-picker').addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    event.stopPropagation();
-    closeTagPicker();
-  }
   if (event.key === 'Enter' && event.target === $('tag-search'))
     event.preventDefault();
 });

@@ -6,7 +6,7 @@ import {
 } from '../blurbs/cards.js';
 import { publicPosts } from '../../data/posts.js';
 import { isLive, newestFirst } from '../../data/post-store.js';
-import { openRead } from '../replies/replies.js';
+import { openRead, readButton } from '../replies/replies.js';
 import { stopPeopleScroll } from './discovery.js';
 import { createFollowButton, updateFollowButton } from './relationships.js';
 import { syncOverlays } from '../../shell/overlays.js';
@@ -47,10 +47,8 @@ function renderPersonPosts() {
     );
   posts.forEach((post) => {
     const card = element('article', 'blurb-card'),
-      open = element('button', 'person-post-open');
-    open.type = 'button';
+      open = readButton(post, 'person-post-open');
     open.setAttribute('aria-label', 'open blurb and replies by ' + post.name);
-    open.setAttribute('aria-haspopup', 'dialog');
     open.append(element('p', 'prose', post.body));
     open.addEventListener('click', () => openRead(post, open));
     card.append(open, blurbFooter(post));

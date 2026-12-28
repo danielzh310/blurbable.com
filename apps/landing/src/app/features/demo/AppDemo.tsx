@@ -72,12 +72,12 @@ export function AppDemo() {
     const timeout = window.setTimeout(() => setFailed(true), 15000);
     return () => window.clearTimeout(timeout);
   }, [mobile, loaded, failed, version]);
+  function reset() {
+    setLoaded(false);
+    setFailed(false);
+    setVersion((value) => value + 1);
+  }
   useEffect(() => {
-    const reset = () => {
-      setLoaded(false);
-      setFailed(false);
-      setVersion((value) => value + 1);
-    };
     window.addEventListener('blurbable-reset-demo', reset);
     return () => window.removeEventListener('blurbable-reset-demo', reset);
   }, []);
@@ -127,9 +127,11 @@ export function AppDemo() {
           aria-busy={!loaded && !failed}
         >
           <div className="demo-screen device-screen">
-            <div className="demo-loading-overlay" aria-hidden="true">
-              <DemoSkeleton />
-            </div>
+            {!failed && (
+              <div className="demo-loading-overlay" aria-hidden="true">
+                <DemoSkeleton />
+              </div>
+            )}
             {!loaded && !failed && (
               <span className="sr-only" role="status">
                 opening blurbable…
@@ -138,6 +140,9 @@ export function AppDemo() {
             {failed && (
               <div className="demo-load-error" role="status">
                 <p>the demo couldn’t open.</p>
+                <button type="button" className="primary-button" onClick={reset}>
+                  try again
+                </button>
                 <a href={demoUrl} className="text-link">
                   try opening it directly
                 </a>
