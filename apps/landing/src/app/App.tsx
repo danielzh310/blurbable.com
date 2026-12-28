@@ -29,7 +29,6 @@ import {
   type LegalTab,
 } from './features/legal/LegalPages';
 import { SiteFooter } from './shell/SiteFooter';
-import { LaunchChecklist } from './features/checklist/LaunchChecklist';
 
 // Accept old bookmarks without ever turning signed email fragments into paths.
 function legacyPage() {
@@ -186,7 +185,6 @@ export default function App({ initialPage }: { initialPage?: Tab }) {
             {legalTabs.includes(tab as LegalTab) && (
               <LegalPage page={tab as LegalTab} />
             )}
-            {import.meta.env.DEV && tab === 'checklist' && <LaunchChecklist />}
           </div>
         )}
       </main>

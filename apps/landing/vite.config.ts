@@ -1,16 +1,6 @@
-import { Readable } from 'node:stream';
 import { existsSync } from 'node:fs';
 import { defineConfig, type Connect, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import waitlist from './api/waitlist';
-import { closeDatabase } from './server/waitlist-db';
-import { deploymentChecks, deploymentMode } from './server/waitlist-config';
-
-// Keep troubleshooting details in the build log, out of client code and API responses.
-if (process.env.VERCEL || process.env.VERCEL_ENV) {
-  const issues = deploymentChecks();
-  if (issues.length) console.warn('[waitlist] paused — ' + issues.join(' / '));
-}
 
 // Mirror the clean public routes when running Vite locally. The static demo
 // lives in public/, so Vite's SPA fallback must not return the landing page.
@@ -51,40 +41,16 @@ const localDemo: Plugin = {
   },
 };
 
-// Vite doesn't serve Vercel Functions. Use the same handler in the local preview.
-const localWaitlist: Plugin = {
-  name: 'local-waitlist',
-  apply: 'serve',
-  closeBundle: closeDatabase,
+// Public checkouts can preview the form without connecting to a database.
+const localPreview: Plugin = {
+  name: 'waitlist-preview',
   configureServer(server) {
-    server.middlewares.use('/api/waitlist', async (req, res, next) => {
-      if (req.url !== '/') return next();
-      try {
-        const headers = new Headers();
-        if (req.socket.remoteAddress) {
-          headers.set('x-vercel-forwarded-for', req.socket.remoteAddress);
-        }
-        for (const name of ['origin', 'content-type']) {
-          const value = req.headers[name];
-          if (value) headers.set(name, value);
-        }
-        const init: RequestInit & { duplex: 'half' } = {
-          method: req.method,
-          headers,
-          duplex: 'half',
-          body:
-            req.method === 'POST'
-              ? (Readable.toWeb(req) as ReadableStream)
-              : null,
-        };
-        const url = 'http://' + req.headers.host + '/api/waitlist';
-        const response = await waitlist.fetch(new Request(url, init));
-        res.statusCode = response.status;
-        response.headers.forEach((value, name) => res.setHeader(name, value));
-        res.end(await response.text());
-      } catch {
-        res.writeHead(400, { 'Cache-Control': 'no-store' }).end();
-      }
+    server.middlewares.use('/api/waitlist', (_request, response) => {
+      response.writeHead(503, {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+      });
+      response.end(JSON.stringify({ error: 'signup_paused' }));
     });
   },
 };
@@ -92,7 +58,12 @@ const localWaitlist: Plugin = {
 export default defineConfig(({ isSsrBuild }) => ({
   build: isSsrBuild ? { target: 'node20', copyPublicDir: false } : {},
   define: {
-    'import.meta.env.WAITLIST_MODE': JSON.stringify(deploymentMode()),
+    'import.meta.env.WAITLIST_MODE': JSON.stringify(
+      process.env.VERCEL_ENV === 'production' &&
+        process.env.WAITLIST_MODE === 'open'
+        ? 'open'
+        : 'paused',
+    ),
   },
-  plugins: [react(), localDemo, localWaitlist],
+  plugins: [react(), localDemo, localPreview],
 }));

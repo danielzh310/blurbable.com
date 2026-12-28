@@ -11,9 +11,6 @@ export function SiteFooter() {
             {label}
           </a>
         ))}
-        {import.meta.env.DEV && (
-          <a href="#checklist">launch checklist (local)</a>
-        )}
       </nav>
     </footer>
   );

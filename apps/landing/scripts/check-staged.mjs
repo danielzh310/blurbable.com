@@ -11,6 +11,14 @@ function git(...args) {
 }
 
 try {
+  // Check filenames before reading contents, even on forced additions.
+  const files = git('ls-files', '--cached', '-z').toString().split('\0');
+  for (const file of files) {
+    if (file && privateDataIssue(file, Buffer.alloc(0))) {
+      console.error('Commit blocked: private file or SQL in the public repository.');
+      process.exit(1);
+    }
+  }
   const paths = git(
     'diff',
     '--cached',

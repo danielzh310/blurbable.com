@@ -16,8 +16,11 @@ export function privateDataIssue(path, bytes) {
     /(?:waitlist|signups?|requests?|invitees|subscribers|suppressions)[^/]*\.(?:json|txt|zip|pdf|docx?)$/i.test(
       file,
     ) ||
-    (/\.sql$/i.test(file) &&
-      !/^apps\/landing\/supabase\/migrations\/[^/]+\.sql$/.test(file)) ||
+    /\.(?:sql|psql|pgsql|ddl|dml|pem|key)(?:\.|$)/i.test(file) ||
+    /(?:^|\/)(?:backend-runtime|supabase|server)(?:\/|$)/i.test(file) ||
+    /(?:^|\/)(?:waitlist-request\.mjs|waitlist\.test\.mjs|features\/checklist\/)/i.test(
+      file,
+    ) ||
     /(?:^|\/)\.env(?!\.example$)(?:\.|$)/i.test(file)
   )
     return 'private export or environment file';
@@ -25,6 +28,12 @@ export function privateDataIssue(path, bytes) {
   const text = bytes.toString(
     bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf16le' : 'utf8',
   );
+  if (
+    /-----BEGIN [A-Z ]*PRIVATE KEY-----|postgres(?:ql)?:\/\/[^\s/]+@/i.test(
+      text,
+    )
+  )
+    return 'private credential';
   if (
     /\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\.[\w-]{43}(?![\w-])/i.test(
       text,

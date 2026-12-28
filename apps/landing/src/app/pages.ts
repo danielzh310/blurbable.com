@@ -67,20 +67,18 @@ export const pages = {
 >;
 
 export type PublicPage = keyof typeof pages;
-export type Tab = PublicPage | 'checklist';
+export type Tab = PublicPage;
 
 export const pagePath = (page: Tab) => (page === 'home' ? '/' : '/' + page);
 
 export function pageForPath(path: string): Tab | undefined {
   if (path === '/') return 'home';
-  if (import.meta.env.DEV && path === '/checklist') return 'checklist';
   return (Object.keys(pages) as PublicPage[]).find(
     (page) => pagePath(page) === path,
   );
 }
 
 export function updateMetadata(page: Tab) {
-  if (page === 'checklist') return;
   const { title, description } = pages[page];
   const url = origin + pagePath(page);
   document.title = title;

@@ -15,8 +15,7 @@ export function SiteAnalytics({ page }: { page: Tab }) {
   if (
     import.meta.env.SSR ||
     !import.meta.env.PROD ||
-    window.location.origin !== productionOrigin ||
-    page === 'checklist'
+    window.location.origin !== productionOrigin
   ) {
     return null;
   }

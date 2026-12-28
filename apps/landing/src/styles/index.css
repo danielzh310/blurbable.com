@@ -4,7 +4,6 @@
 @import './foundation.css';
 @import '../app/features/legal/legal.css';
 @import './form-controls.css';
-@import '../app/features/checklist/checklist.css';
 @import '../app/shell/header.css';
 @import '../app/features/home/home.css';
 @import '../app/features/demo/preview.css';

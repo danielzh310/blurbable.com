@@ -31,9 +31,23 @@ backups/
 *.backup
 *.sqlite*
 *.db
-*.sql.gz
-*.sql
-!/apps/landing/supabase/migrations/*.sql
+*.[sS][qQ][lL]
+*.[sS][qQ][lL].*
+*.psql
+*.pgsql
+*.ddl
+*.dml
+*.sqlitedb
+*.pem
+*.key
+
+# Server code and operational data belong in the private project.
+/apps/landing/backend-runtime/
+/apps/landing/server/
+/apps/landing/supabase/
+/apps/landing/scripts/waitlist-request.mjs
+/apps/landing/src/app/features/checklist/
+/apps/landing/tests/waitlist.test.mjs
 *waitlist*.json
 *signup*.json
 *request*.json

@@ -7,7 +7,7 @@ import { privateDataIssue } from './private-data.mjs';
 const privateValues = Object.entries(process.env)
   .filter(
     ([name, value]) =>
-      /^(?:WAITLIST_.+_SECRET|WAITLIST_TEST_RECIPIENT|POSTGRES_.+|RESEND_API_KEY|SUPABASE_.+|VERCEL_URL|VERCEL_BRANCH_URL|VERCEL_GIT_COMMIT_AUTHOR_EMAIL)$/.test(
+      /^(?:BACKEND_READ_KEY|BACKEND_REPOSITORY|WAITLIST_.+_SECRET|WAITLIST_TEST_RECIPIENT|POSTGRES_.+|RESEND_API_KEY|SUPABASE_.+|VERCEL_URL|VERCEL_BRANCH_URL|VERCEL_GIT_COMMIT_AUTHOR_EMAIL)$/.test(
         name,
       ) &&
       value?.length >= 10 &&
