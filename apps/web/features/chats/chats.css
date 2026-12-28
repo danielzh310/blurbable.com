@@ -293,34 +293,36 @@
 .chat-back svg {
   transform: rotate(180deg);
 }
-.pending-turn {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  opacity: 0;
-  animation: show-pending-turn 140ms ease-out 120ms forwards;
+/* Reserve the composer area and use the same byline as a loaded conversation. */
+.pending-messages .chat-byline .loading-bar {
+  width: 23%;
 }
-.pending-turn.mine {
-  flex-direction: row-reverse;
+.pending-messages .loading-avatar {
+  width: 22px;
+  height: 22px;
 }
-.pending-turn .loading-bar {
-  width: 54%;
+.pending-bubble {
+  width: 62%;
   height: 2.5rem;
-  border-radius: 18px 18px 18px 6px;
+  border-radius: 21px;
 }
-.pending-turn.mine .loading-bar {
-  width: 39%;
-  border-radius: 18px 18px 6px 18px;
+.chat-byline:not([hidden]) + .pending-bubble {
+  margin-left: 14px;
 }
-@keyframes show-pending-turn {
-  to {
-    opacity: 1;
-  }
+.pending-bubble.mine {
+  width: 42%;
+  margin: 15px 0 0 auto;
 }
-@media (prefers-reduced-motion: reduce) {
-  .pending-turn {
-    opacity: 1;
-  }
+.pending-label {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  padding-block: 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.chat-thread-pending .chat-action {
+  align-self: center;
 }
 .chat-unread-boundary {
   display: flex;

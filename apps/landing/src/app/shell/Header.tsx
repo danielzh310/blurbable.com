@@ -25,6 +25,7 @@ export function Header({ active }: { active: Tab }) {
   useEffect(() => {
     if (!open) return;
     const menu = menuRef.current!;
+    const toggle = toggleRef.current;
     const scrollY = window.scrollY;
     const previous = {
       position: document.body.style.position,
@@ -55,8 +56,8 @@ export function Header({ active }: { active: Tab }) {
       menu.close();
       Object.assign(document.body.style, previous);
       window.scrollTo({ top: scrollY, behavior: 'instant' });
-      if (toggleRef.current?.getClientRects().length)
-        toggleRef.current.focus({ preventScroll: true });
+      if (toggle?.getClientRects().length)
+        toggle.focus({ preventScroll: true });
     };
   }, [open]);
 

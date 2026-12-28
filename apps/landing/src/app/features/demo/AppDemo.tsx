@@ -7,6 +7,17 @@ const MOBILE_DEMO_QUERY =
 
 const useBrowserLayout = import.meta.env.SSR ? useEffect : useLayoutEffect;
 
+// Update the existing document so posts, drafts and navigation survive.
+function syncDevice(
+  frame: HTMLIFrameElement | null,
+  device: 'iphone' | 'android',
+) {
+  const root = frame?.contentDocument?.documentElement;
+  if (!root) return;
+  root.dataset.device = device;
+  frame?.contentWindow?.dispatchEvent(new Event('resize'));
+}
+
 export function AppDemo() {
   const demoUrl = '/demo';
   const [device, setDevice] = useState<'iphone' | 'android'>('iphone');
@@ -27,6 +38,7 @@ export function AppDemo() {
     const controls = preview.querySelector('.demo-controls');
     const hero = preview.closest<HTMLElement>('.hero-grid');
     const fit = () => {
+      if (!hero?.clientWidth) return;
       const chrome = [header, footer, controls].reduce(
         (sum, element) => sum + (element?.getBoundingClientRect().height || 0),
         0,
@@ -56,16 +68,8 @@ export function AppDemo() {
       window.removeEventListener('resize', fit);
     };
   }, [mobile]);
-  // Update chrome on the existing document: posts, drafts and navigation survive.
-  const syncDevice = (frame: HTMLIFrameElement | null) => {
-    const root = frame?.contentDocument?.documentElement;
-    if (root) {
-      root.dataset.device = device;
-      frame?.contentWindow?.dispatchEvent(new Event('resize'));
-    }
-  };
   useEffect(() => {
-    syncDevice(frameRef.current);
+    syncDevice(frameRef.current, device);
   }, [device]);
   useEffect(() => {
     if (mobile || loaded || failed) return;
@@ -86,103 +90,115 @@ export function AppDemo() {
     const media = window.matchMedia(MOBILE_DEMO_QUERY);
     const update = () => {
       setMobile(media.matches);
-      setLoaded(false);
-      setFailed(false);
     };
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
   }, []);
 
   // Do not mount or download the app on phones until someone chooses to try it.
-  if (mobile) {
-    return (
-      <div className="demo-mobile">
-        <a className="demo-open-button" href={demoUrl}>
-          try the demo{' '}
-          <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
-        </a>
-        <p>take a look around. no account needed.</p>
-        <a
-          className="demo-join-link"
-          href="/join"
-          aria-haspopup="dialog"
-          aria-controls="join-dialog"
-        >
-          join the waitlist
-        </a>
-      </div>
-    );
-  }
-
   return (
-    <section ref={previewRef} className="app-demo" aria-labelledby="demo-title">
-      <h2 id="demo-title" className="sr-only">
-        a little look inside
-      </h2>
-      <div className="demo-preview-space">
-        <div
-          className="demo-device device-frame"
-          data-device={device}
-          data-loaded={loaded}
-          aria-busy={!loaded && !failed}
+    <>
+      {mobile && (
+        <div className="demo-mobile">
+          <a className="demo-open-button" href={demoUrl}>
+            try the demo{' '}
+            <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+          </a>
+          <p>take a look around. no account needed.</p>
+          <a
+            className="demo-join-link"
+            href="/join"
+            aria-haspopup="dialog"
+            aria-controls="join-dialog"
+          >
+            join the waitlist
+          </a>
+        </div>
+      )}
+      {(!mobile || loaded) && (
+        <section
+          hidden={mobile}
+          ref={previewRef}
+          className="app-demo"
+          aria-labelledby="demo-title"
         >
-          <div className="demo-screen device-screen">
-            {!failed && (
-              <div className="demo-loading-overlay" aria-hidden="true">
-                <DemoSkeleton />
-              </div>
-            )}
-            {!loaded && !failed && (
-              <span className="sr-only" role="status">
-                opening blurbable…
-              </span>
-            )}
-            {failed && (
-              <div className="demo-load-error" role="status">
-                <p>the demo couldn’t open.</p>
-                <button type="button" className="primary-button" onClick={reset}>
-                  try again
-                </button>
-                <a href={demoUrl} className="text-link">
-                  try opening it directly
-                </a>
-              </div>
-            )}
-            <iframe
-              ref={frameRef}
-              key={version}
-              className="demo-embed"
-              src={demoUrl}
-              title="try blurbable: chats, explore, and your journal"
-              tabIndex={loaded ? 0 : -1}
-              aria-hidden={!loaded}
-              onLoad={(event) => {
-                syncDevice(event.currentTarget);
-                const ready =
-                  event.currentTarget.contentDocument?.documentElement?.dataset
-                    .demoState === 'ready';
-                setLoaded(ready);
-                setFailed(!ready);
-              }}
-              onError={() => setFailed(true)}
-            />
-          </div>
-        </div>
-      </div>
-      <div className="demo-controls">
-        <div className="device-switch" role="group" aria-label="preview device">
-          {(['iphone', 'android'] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={device === option}
-              onClick={() => setDevice(option)}
+          <h2 id="demo-title" className="sr-only">
+            a little look inside
+          </h2>
+          <div className="demo-preview-space">
+            <div
+              className="demo-device device-frame"
+              data-device={device}
+              data-loaded={loaded}
+              aria-busy={!loaded && !failed}
             >
-              {option}
-            </button>
-          ))}
-        </div>
-      </div>
-    </section>
+              <div className="demo-screen device-screen">
+                {!failed && (
+                  <div className="demo-loading-overlay" aria-hidden="true">
+                    <DemoSkeleton />
+                  </div>
+                )}
+                {!loaded && !failed && (
+                  <span className="sr-only" role="status">
+                    opening blurbable…
+                  </span>
+                )}
+                {failed && (
+                  <div className="demo-load-error" role="status">
+                    <p>the demo couldn’t open.</p>
+                    <button
+                      type="button"
+                      className="primary-button"
+                      onClick={reset}
+                    >
+                      try again
+                    </button>
+                    <a href={demoUrl} className="text-link">
+                      try opening it directly
+                    </a>
+                  </div>
+                )}
+                <iframe
+                  ref={frameRef}
+                  key={version}
+                  className="demo-embed"
+                  src={demoUrl}
+                  title="try blurbable: chats, explore, and your journal"
+                  tabIndex={loaded ? 0 : -1}
+                  aria-hidden={!loaded}
+                  onLoad={(event) => {
+                    syncDevice(event.currentTarget, device);
+                    const ready =
+                      event.currentTarget.contentDocument?.documentElement
+                        ?.dataset.demoState === 'ready';
+                    setLoaded(ready);
+                    setFailed(!ready);
+                  }}
+                  onError={() => setFailed(true)}
+                />
+              </div>
+            </div>
+          </div>
+          <div className="demo-controls">
+            <div
+              className="device-switch"
+              role="group"
+              aria-label="preview device"
+            >
+              {(['iphone', 'android'] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={device === option}
+                  onClick={() => setDevice(option)}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </>
   );
 }

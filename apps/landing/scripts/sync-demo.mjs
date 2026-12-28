@@ -5,6 +5,7 @@
  */
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { format, resolveConfig } from 'prettier';
 import './build-icons.mjs';
 
 const source = new URL('../../web/', import.meta.url);
@@ -38,7 +39,12 @@ html = html.replace(
   '<!doctype html>',
   '<!doctype html>\n<!-- Generated from shell/document.html and features/. Edit those sources. -->',
 );
-await writeFile(new URL('index.html', source), html);
+// Keep the assembled workbench consistent with its source fragments.
+const workbench = new URL('index.html', source);
+await writeFile(
+  workbench,
+  await format(html, { ...(await resolveConfig(workbench)), parser: 'html' }),
+);
 const embedStyles = await readFile(
   new URL('demo-embed.css', import.meta.url),
   'utf8',
@@ -63,7 +69,7 @@ let snapshot = html
     <meta property="og:image" content="https://www.blurbable.com/favicon/blurbable.png" />`,
   )
   .replace(
-    /(?=  <\/head>)/,
+    /(?= {2}<\/head>)/,
     '    <link rel="stylesheet" href="./demo-embed.css">\n' +
       '    <script defer src="/demo-analytics.js"></script>\n',
   );

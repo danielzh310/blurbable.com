@@ -1,5 +1,6 @@
 // NOAA solar position equations, https://gml.noaa.gov/grad/solcalc/solareqns.PDF
 // Use actual UTC time, independent of the demo's simulated posting clock.
+/* exported isDaylight, timeZonePoint */
 function isDaylight(now, [latitude, longitude]) {
   const { PI, sin, cos } = Math;
   const rad = PI / 180;

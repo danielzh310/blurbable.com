@@ -189,15 +189,10 @@
   color: var(--ink);
   pointer-events: none;
 }
-.event-editor .event-expiry,
-.event-editor .chat-error {
+.event-editor .event-expiry {
   margin: -5px 0 3px;
   color: var(--muted);
   font-size: 0.8125rem;
-}
-.event-editor .chat-error {
-  color: var(--green);
-  font-weight: 600;
 }
 .event-editor .primary {
   font-size: 1rem;

@@ -65,42 +65,46 @@
   .demo-controls {
     max-width: calc(424px * var(--preview-scale, 0.7));
   }
-  .site-shell:has(.home-layout, .updates-page) {
+  .site-shell:has(.page-panel:not([hidden]) .home-layout, .updates-page) {
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
   }
-  .page-layout:has(.home-layout) {
+  .page-layout:has(.page-panel:not([hidden]) .home-layout) {
     display: grid;
     align-items: center;
     flex: 1;
     width: 100%;
   }
-  .site-shell:has(.home-layout, .updates-page) .site-header {
+  .site-shell:has(.page-panel:not([hidden]) .home-layout, .updates-page)
+    .site-header {
     padding-top: 16px;
   }
-  .site-shell:has(.home-layout, .updates-page) .site-footer {
+  .site-shell:has(.page-panel:not([hidden]) .home-layout, .updates-page)
+    .site-footer {
     padding-block: 6px;
     font-size: 12px;
   }
-  .site-shell:has(.home-layout, .updates-page) .site-footer nav {
+  .site-shell:has(.page-panel:not([hidden]) .home-layout, .updates-page)
+    .site-footer
+    nav {
     margin-top: 0;
   }
 }
 
 @media (max-width: 767px), (max-width: 1024px) and (pointer: coarse) {
-  .site-shell:has(.home-layout) {
+  .site-shell:has(.page-panel:not([hidden]) .home-layout) {
     display: flex;
     flex-direction: column;
     min-height: 100svh;
   }
-  .page-layout:has(.home-layout) {
+  .page-layout:has(.page-panel:not([hidden]) .home-layout) {
     display: grid;
     align-items: center;
     flex: 1;
     width: 100%;
   }
-  .site-shell:has(.home-layout) .site-header {
+  .site-shell:has(.page-panel:not([hidden]) .home-layout) .site-header {
     padding-top: 20px;
   }
   .home-layout {

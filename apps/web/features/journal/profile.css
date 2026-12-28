@@ -78,12 +78,6 @@
 #profile-save {
   font-size: 15px;
 }
-#profile-status {
-  min-height: 18px;
-  margin: 12px 0;
-  font-size: 13px;
-  color: var(--ink);
-}
 #viewer-username {
   display: block;
   margin-top: 4px;

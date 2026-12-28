@@ -2,6 +2,7 @@
 // Public-domain IANA tzdb zone.tab and backward aliases, retrieved 2026-12-21.
 // https://data.iana.org/time-zones/tzdb/zone.tab
 // https://data.iana.org/time-zones/tzdb/backward
+/* exported zonePoints */
 const zonePoints = {
   'Africa/Abidjan': [5.32, -4.03],
   'Africa/Accra': [5.55, -0.22],

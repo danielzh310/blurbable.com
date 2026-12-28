@@ -11,6 +11,7 @@ const timeInterval = 30 * 60_000;
 // The avatar and byline belong to a speaker's turn. Each message keeps its own bubble.
 export function createChatThread(profile, chat, now) {
   const thread = element('div', 'chat-thread');
+  thread.tabIndex = 0;
   thread.setAttribute('role', 'log');
   thread.setAttribute('aria-label', 'messages');
   let previous;

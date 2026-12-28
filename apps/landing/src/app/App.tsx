@@ -9,7 +9,13 @@
   in the repository's LICENSE. Credit alone is not permission.
 */
 
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from 'react';
 import { SiteAnalytics } from './SiteAnalytics';
 import { Header } from './shell/Header';
 import { pageForPath, pagePath, updateMetadata, type Tab } from './pages';
@@ -37,13 +43,15 @@ function currentPage(): Tab {
   );
 }
 
+const useBrowserLayout = import.meta.env.SSR ? useEffect : useLayoutEffect;
+
 export default function App({ initialPage }: { initialPage?: Tab }) {
   const [tab, setTab] = useState<Tab>(() => initialPage ?? currentPage());
-  const [visibleTab, setVisibleTab] = useState<Tab>(tab);
+  const [visitedHome, setVisitedHome] = useState(tab === 'home');
   const [joinOpen, setJoinOpen] = useState(tab === 'join');
-  const [leaving, setLeaving] = useState(false);
+  const newPage = useRef(false);
   const mainRef = useRef<HTMLElement>(null);
-  const previousTab = useRef(visibleTab);
+  const previousTab = useRef(tab);
   // Normal links still work without the router, in a new tab or with a modifier.
   function followLink(event: MouseEvent<HTMLDivElement>) {
     if (
@@ -73,7 +81,10 @@ export default function App({ initialPage }: { initialPage?: Tab }) {
       setJoinOpen(true);
       return;
     }
-    if (next !== tab) history.pushState(null, '', pagePath(next));
+    if (next !== tab) {
+      newPage.current = true;
+      history.pushState(null, '', pagePath(next));
+    }
     setTab(next);
     setJoinOpen(next === 'join');
   }
@@ -96,39 +107,23 @@ export default function App({ initialPage }: { initialPage?: Tab }) {
     };
   }, []);
   useEffect(() => {
-    updateMetadata(visibleTab);
-  }, [visibleTab]);
+    updateMetadata(tab);
+  }, [tab]);
 
-  useEffect(() => {
-    if (tab === visibleTab) {
-      setLeaving(false);
-      return;
-    }
-    const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-    setLeaving(!reducedMotion);
-    const timer = window.setTimeout(
-      () => {
-        setVisibleTab(tab);
-        setLeaving(false);
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      },
-      reducedMotion ? 0 : 140,
-    );
-    return () => window.clearTimeout(timer);
-  }, [tab, visibleTab]);
-
-  useEffect(() => {
-    if (previousTab.current !== visibleTab) {
+  useBrowserLayout(() => {
+    if (tab === 'home') setVisitedHome(true);
+    if (previousTab.current !== tab) {
+      // Leave history traversal to the browser's scroll restoration.
+      if (newPage.current) window.scrollTo({ top: 0, behavior: 'instant' });
+      newPage.current = false;
       mainRef.current?.focus({ preventScroll: true });
-      previousTab.current = visibleTab;
+      previousTab.current = tab;
     }
-  }, [visibleTab]);
+  }, [tab]);
 
   return (
     <div className="site-shell" onClick={followLink}>
-      <SiteAnalytics page={visibleTab} />
+      <SiteAnalytics page={tab} />
       <a
         className="skip-link"
         href="#main-content"
@@ -148,51 +143,52 @@ export default function App({ initialPage }: { initialPage?: Tab }) {
         ref={mainRef}
         id="main-content"
         tabIndex={-1}
-        aria-label={visibleTab}
-        aria-busy={leaving}
+        aria-label={tab}
         className="main-content page-layout"
       >
-        <div
-          key={visibleTab}
-          className={`page-panel ${leaving ? 'page-leaving' : 'page-entering'}`}
-        >
-          {visibleTab === 'home' && <HomePage />}
-          {visibleTab === 'how-it-works' && <HowItWorks />}
-          {visibleTab === 'join' && (
-            <article className="text-page legal-page">
-              <h1 className="page-title">join the blurbable beta</h1>
-              <p>
-                the beta is free for adults 18 and older. if a spot opens for
-                you, we’ll send an invite to your email. you can unsubscribe
-                anytime.
-              </p>
-              {!import.meta.env.SSR && (
-                <button
-                  type="button"
-                  className="primary-button"
-                  aria-haspopup="dialog"
-                  aria-controls="join-dialog"
-                  onClick={() => setJoinOpen(true)}
-                >
-                  join the waitlist
-                </button>
-              )}
-              <p>
-                curious first? <a href="/demo">try the demo</a> or{' '}
-                <a href="/how-it-works">see how it works</a>.
-              </p>
-            </article>
-          )}
+        {/* Keep the embedded session alive without loading it on deep links. */}
+        {(visitedHome || tab === 'home') && (
+          <div className="page-panel page-entering" hidden={tab !== 'home'}>
+            <HomePage />
+          </div>
+        )}
+        {tab !== 'home' && (
+          <div key={tab} className="page-panel page-entering">
+            {tab === 'how-it-works' && <HowItWorks />}
+            {tab === 'join' && (
+              <article className="text-page legal-page">
+                <h1 className="page-title">join the blurbable beta</h1>
+                <p>
+                  the beta is free for adults 18 and older. if a spot opens for
+                  you, we’ll send an invite to your email. you can unsubscribe
+                  anytime.
+                </p>
+                {!import.meta.env.SSR && (
+                  <button
+                    type="button"
+                    className="primary-button"
+                    aria-haspopup="dialog"
+                    aria-controls="join-dialog"
+                    onClick={() => setJoinOpen(true)}
+                  >
+                    join the waitlist
+                  </button>
+                )}
+                <p>
+                  curious first? <a href="/demo">try the demo</a> or{' '}
+                  <a href="/how-it-works">see how it works</a>.
+                </p>
+              </article>
+            )}
 
-          {visibleTab === 'updates' && <UpdatesPage />}
+            {tab === 'updates' && <UpdatesPage />}
 
-          {legalTabs.includes(visibleTab as LegalTab) && (
-            <LegalPage page={visibleTab as LegalTab} />
-          )}
-          {import.meta.env.DEV && visibleTab === 'checklist' && (
-            <LaunchChecklist />
-          )}
-        </div>
+            {legalTabs.includes(tab as LegalTab) && (
+              <LegalPage page={tab as LegalTab} />
+            )}
+            {import.meta.env.DEV && tab === 'checklist' && <LaunchChecklist />}
+          </div>
+        )}
       </main>
       <SiteFooter />
       {!import.meta.env.SSR && (

@@ -24,7 +24,9 @@
   align-items: center;
   justify-content: space-between;
   padding-right: 20px;
-  font: 800 25px/1.2 system-ui, sans-serif;
+  font:
+    800 25px/1.2 system-ui,
+    sans-serif;
   letter-spacing: -1.2px;
 }
 .loading-header::after,
@@ -128,7 +130,8 @@
   from {
     mask-position: 100% 0;
   }
-  85%, to {
+  85%,
+  to {
     mask-position: 0 0;
   }
 }

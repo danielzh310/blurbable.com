@@ -384,6 +384,20 @@
   -webkit-user-select: none;
   user-select: none;
 }
+#explore-posts > .activity-empty {
+  grid-column: 1 / -1;
+}
+.discover-front .bubble-outline {
+  transition: fill 90ms ease-out;
+}
+.discover-front:is(:active, .is-opening) {
+  --bubble-fill: var(--avatar);
+}
+@media (hover: hover) and (pointer: fine) {
+  .discover-front:hover:not(:active, .is-opening) {
+    --bubble-fill: color-mix(in srgb, var(--paper) 55%, var(--avatar));
+  }
+}
 .discover-front .tap-heart {
   position: absolute;
   inset: 0;
@@ -437,7 +451,7 @@
 }
 .discover-photo-return .photo-unavailable {
   color: var(--muted);
-  font-size: .875rem;
+  font-size: 0.875rem;
 }
 .discover-photo-return [hidden] {
   display: none;

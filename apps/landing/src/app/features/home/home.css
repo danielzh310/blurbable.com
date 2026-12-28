@@ -14,12 +14,9 @@
   width: 100%;
 }
 .page-entering {
-  animation: page-arrive 460ms var(--motion-ease) both;
+  animation: appear 180ms var(--motion-ease) both;
 }
-.page-leaving {
-  animation: page-depart 140ms ease-in both;
-  pointer-events: none;
-}
+
 .home-layout {
   padding-block: 44px 40px;
 }
@@ -95,6 +92,7 @@
 }
 .demo-open-button:active {
   transform: scale(0.98);
+  transition-duration: 75ms;
 }
 .demo-mobile p {
   margin-top: 12px;
@@ -126,7 +124,8 @@
   text-underline-offset: 4px;
   border-radius: 4px;
 }
-.primary-button:active {
+.primary-button:not(:disabled, [aria-disabled='true']):active {
+  transition-duration: 70ms;
   transform: translateY(1px) scale(0.97);
   box-shadow: none;
 }

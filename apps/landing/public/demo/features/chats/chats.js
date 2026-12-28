@@ -1,3 +1,4 @@
+import { cleanLabel, matchesPerson, personQuery } from '../../shared/fields.js';
 import { $, createIcon, element, onEscape } from '../../shared/dom.js';
 import { motionQuery, setView } from '../../shell/navigation.js';
 import { createChatComposer } from './chat-composer.js';
@@ -49,6 +50,29 @@ function createChats({ profile, people, now }) {
   let createChatThread;
   let threadLoadAttempt = 0;
   let threadSize;
+  let threadLoad;
+
+  // Warm the renderer on intent. Only opening a room may change unread state.
+  function loadThread() {
+    if (!threadLoad) {
+      const moduleUrl = threadLoadAttempt
+        ? './chat-thread.js?retry=' + threadLoadAttempt
+        : './chat-thread.js';
+      threadLoad = import(moduleUrl)
+        .then((module) => {
+          createChatThread = module.createChatThread;
+        })
+        .catch((error) => {
+          threadLoad = null;
+          threadLoadAttempt++;
+          throw error;
+        });
+    }
+    return threadLoad;
+  }
+  function warmThread() {
+    if (!threadLoad) loadThread().catch(() => {}); // Retry on open.
+  }
 
   // The destination becomes interactive immediately. Only the previous page
   // is inert while the two surfaces travel together.
@@ -284,6 +308,8 @@ function createChats({ profile, people, now }) {
   function row(chat) {
     const latest = chat.messages.at(-1);
     const el = button('', () => openRoom(chat), 'chat-row');
+    for (const type of ['pointerenter', 'focus', 'pointerdown'])
+      el.addEventListener(type, warmThread, { once: true });
     el.dataset.room = chat.id;
     el.dataset.kind = chat.kind;
     const mark = element('span', 'chat-mark');
@@ -436,7 +462,13 @@ function createChats({ profile, people, now }) {
         (event) => {
           if (Math.abs(event.deltaX) >= Math.abs(event.deltaY) || event.ctrlKey)
             return;
-          if (branches.scrollWidth <= branches.clientWidth) return;
+          const limit = branches.scrollWidth - branches.clientWidth;
+          if (
+            event.deltaY > 0
+              ? branches.scrollLeft >= limit - 1
+              : branches.scrollLeft <= 0
+          )
+            return;
           event.preventDefault();
           branches.scrollBy({
             left: Math.sign(event.deltaY) * branches.clientWidth * 0.89,
@@ -460,18 +492,22 @@ function createChats({ profile, people, now }) {
       pending = $('chat-thread-pending').content.firstElementChild.cloneNode(
         true,
       );
+      pending.querySelector('.chat-byline').hidden = chat.kind === 'direct';
+      pending.querySelector('.pending-messages').hidden = !chat.messages.length;
+      pending.querySelector('.mine').hidden = !chat.messages.some(
+        (message) => message.author === profile,
+      );
+      pending.querySelector('.pending-label').textContent = chat.messages.length
+        ? 'opening messages…'
+        : 'opening chat…';
       showPage([header, pending], direction);
       title.focus({ preventScroll: true });
       try {
-        const moduleUrl = threadLoadAttempt
-          ? './chat-thread.js?retry=' + threadLoadAttempt
-          : './chat-thread.js';
-        ({ createChatThread } = await import(moduleUrl));
+        await loadThread();
       } catch {
-        threadLoadAttempt++;
         if (header.parentElement === page && !$('friends').hidden) {
           pending.replaceChildren(
-            element('p', '', 'messages couldn’t load.'),
+            element('p', 'pending-label', 'messages couldn’t load.'),
             button('try again', () => openRoom(chat, null, fromParent)),
           );
         }
@@ -617,14 +653,23 @@ function createChats({ profile, people, now }) {
       updateRing();
       status.textContent = '';
     }
-    body.addEventListener('input', update);
+    body.addEventListener('input', () => {
+      publicDraft = body.value;
+      update();
+    });
     requireTypedBlurb(body, status);
     function returnToPicker() {
       publicDraft = body.value;
       newChat(false, 'back', 'everyone');
     }
     onEscape(form, returnToPicker);
-    form.append(back('new blurb', returnToPicker), title, label, actions, status);
+    form.append(
+      back('new blurb', returnToPicker),
+      title,
+      label,
+      actions,
+      status,
+    );
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       update();
@@ -660,7 +705,7 @@ function createChats({ profile, people, now }) {
     );
     const search = element('input', 'contact-search');
     search.type = 'search';
-    search.placeholder = 'search contacts';
+    search.placeholder = 'name or @username';
     search.setAttribute('aria-label', 'search contacts by name or username');
     const contacts = people
       .filter(canTag)
@@ -674,14 +719,24 @@ function createChats({ profile, people, now }) {
       'create group',
       () => {
         if (chosen.size >= 2 && name.value.trim())
-          openRoom(room(name.value.trim(), [profile, ...chosen]));
+          openRoom(room(cleanLabel(name.value), [profile, ...chosen]));
       },
       'primary',
     );
+    const sectionTitle = element('h2', '', 'contacts');
     function updateGroup() {
+      sectionTitle.textContent =
+        chosen.size < 2
+          ? chosen.size
+            ? 'choose one more friend'
+            : 'choose at least two friends'
+          : chosen.size +
+            ' selected' +
+            (name.value.trim() ? '' : ' · add a group name');
       start.disabled = chosen.size < 2 || !name.value.trim();
     }
     if (groupMode) {
+      sectionTitle.setAttribute('role', 'status');
       picker.append(name);
       name.addEventListener('input', updateGroup);
       updateGroup();
@@ -690,7 +745,12 @@ function createChats({ profile, people, now }) {
     let focusTarget = title;
     if (!groupMode) {
       const actions = element('div');
-      const everyone = contactRow('everyone', 'public blurb', publicBlurb, 'globe');
+      const everyone = contactRow(
+        'everyone',
+        'public blurb',
+        publicBlurb,
+        'globe',
+      );
       if (focus === 'everyone') focusTarget = everyone;
       actions.append(
         everyone,
@@ -705,11 +765,7 @@ function createChats({ profile, people, now }) {
     }
     const list = element('div');
     const empty = element('p', 'chat-preview', 'no matching contacts');
-    const sectionTitle = element(
-      'h2',
-      '',
-      groupMode ? 'choose at least two friends' : 'contacts',
-    );
+    empty.setAttribute('role', 'status');
     const rows = contacts.map((person) => {
       const item = contactRow(person.name, '@' + person.username, () => {
         if (groupMode) {
@@ -729,11 +785,9 @@ function createChats({ profile, people, now }) {
       return { person, item };
     });
     function filter() {
-      const query = search.value.trim().toLowerCase().replace(/^@/, '');
+      const query = personQuery(search.value);
       rows.forEach(({ person, item }) => {
-        item.hidden = ![person.name, person.username].some((value) =>
-          value.toLowerCase().includes(query),
-        );
+        item.hidden = !matchesPerson(person, query);
       });
       empty.hidden = rows.some(({ item }) => !item.hidden);
     }

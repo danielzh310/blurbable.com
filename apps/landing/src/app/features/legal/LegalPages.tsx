@@ -306,7 +306,9 @@ export function LegalPage({ page }: { page: LegalTab }) {
               onClick={() => {
                 try {
                   localStorage.removeItem('blurbable-theme');
-                } catch {}
+                } catch {
+                  // Reset the active demo even if browser storage is blocked.
+                }
                 window.dispatchEvent(new Event('blurbable-reset-demo'));
                 setReset(true);
               }}

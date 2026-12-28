@@ -1,19 +1,45 @@
 /* Shared control states. Feature-specific surfaces and controls keep their own styles. */
 :root {
-  --feedback-time: 140ms;
+  --feedback-time: 95ms;
 }
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
+select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 4px;
+}
+.chat-thread:focus-visible,
+.view:focus-visible,
+#explore-scroll:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+.field-feedback {
+  color: var(--error);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  margin: 6px 0 0;
+}
+.event-editor .field-feedback {
+  margin-top: -6px;
+}
+.field-feedback:empty {
+  display: none;
+}
+[aria-invalid='true'] {
+  box-shadow: inset 0 -2px var(--error);
 }
 
 /* Pointer feedback never changes a control's size or its position. */
 @media (hover: hover) and (pointer: fine) {
   .primary:enabled:hover {
-    background-color: color-mix(in srgb, var(--button-bg) 90%, var(--button-ink));
+    background-color: color-mix(
+      in srgb,
+      var(--button-bg) 90%,
+      var(--button-ink)
+    );
   }
   .bottom-nav button:not([aria-current='page']):hover,
   .topbar .quiet-button:enabled:hover {
@@ -22,7 +48,7 @@ textarea:focus-visible {
   }
 }
 .primary:enabled:active {
-  opacity: .83;
+  opacity: 0.83;
 }
 .bottom-nav button:active,
 .topbar .quiet-button:enabled:active {

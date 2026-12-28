@@ -1,7 +1,8 @@
+import { matchesPerson, personQuery } from '../../shared/fields.js';
 import { $, element, onEscape } from '../../shared/dom.js';
 import { people } from '../../data/people.js';
 import { canTag } from '../people/relationships.js';
-import { closeAudience, sending } from './composer.js';
+import { closeAudience } from './composer.js';
 import { motionQuery } from '../../shell/navigation.js';
 
 // Friend tagging
@@ -37,13 +38,9 @@ function renderDraftTags() {
     : '@ tag friends';
 }
 function renderTagOptions() {
-  const query = $('tag-search').value.trim().toLowerCase().replace(/^@/, '');
+  const query = personQuery($('tag-search').value);
   const matches = people.filter(
-    (person) =>
-      canTag(person) &&
-      (!query ||
-        person.name.includes(query) ||
-        person.username.includes(query)),
+    (person) => canTag(person) && matchesPerson(person, query),
   );
   $('tag-options').replaceChildren();
   matches.forEach((person) => {
@@ -59,8 +56,7 @@ function renderTagOptions() {
     button.setAttribute('aria-pressed', String(draftTags.has(person)));
     button.append(label, state);
     button.addEventListener('click', () => {
-      if (!canTag(person) || $('entry-audience').value === 'private' || sending)
-        return;
+      if (!canTag(person) || $('entry-audience').value === 'private') return;
       if (draftTags.has(person)) draftTags.delete(person);
       else draftTags.add(person);
       button.setAttribute('aria-pressed', String(draftTags.has(person)));
@@ -81,7 +77,7 @@ function renderTagOptions() {
     );
 }
 $('tag-toggle').addEventListener('click', () => {
-  if (sending || $('entry-audience').value === 'private') return;
+  if ($('entry-audience').value === 'private') return;
   if (!$('tag-picker').hidden) {
     closeTagPicker();
     return;

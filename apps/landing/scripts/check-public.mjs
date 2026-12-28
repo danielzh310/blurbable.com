@@ -31,20 +31,26 @@ const rules = [
     'local tools',
     /id="next-slot"|blurbable \/ local preview|before reopening signup/i,
   ],
-  ['image metadata', /XML:com\.adobe\.xmp|Exif\x00\x00/],
 ];
 
 const files = await readdir('dist', { recursive: true, withFileTypes: true });
 for (const file of files) {
   if (file.isDirectory()) {
+    if (/^(?:tests?|__tests__|coverage|test-results)$/i.test(file.name))
+      throw new Error('Test directory in public build');
     if (file.name.startsWith('.'))
       throw new Error('Hidden directory in public build');
     continue;
   }
   const path = join(file.parentPath, file.name);
+  if (/(?:^|\.)(?:test|spec)\.[cm]?[jt]sx?$/i.test(file.name))
+    throw new Error('Test file in public build');
   if (!file.isFile() || /^\.|\.map$|\.(?:pem|key|sql)$/i.test(file.name))
     throw new Error('Unexpected file in public build');
   const bytes = await readFile(path);
+  // EXIF's binary signature ends with two null bytes.
+  if (bytes.includes('Exif\0\0') || bytes.includes('XML:com.adobe.xmp'))
+    throw new Error('Public build contains image metadata');
   if (privateValues.some((value) => bytes.includes(value)))
     throw new Error('Private environment value in public build');
   const text = bytes.toString('utf8');

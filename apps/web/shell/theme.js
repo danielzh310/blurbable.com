@@ -9,7 +9,9 @@ function savedAppearance() {
   try {
     const saved = localStorage.getItem('blurbable-theme');
     if (saved === 'light' || saved === 'dark') return saved;
-  } catch {}
+  } catch {
+    // Use daylight mode if browser storage is unavailable.
+  }
   return 'auto';
 }
 function applyTheme(mode, point) {

@@ -95,7 +95,9 @@ $('suggested-people').addEventListener(
     if (
       event.ctrlKey ||
       Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
-      list.scrollWidth <= list.clientWidth
+      (event.deltaY < 0
+        ? list.scrollLeft <= 0
+        : list.scrollLeft >= list.scrollWidth - list.clientWidth - 1)
     ) {
       stopPeopleScroll();
       return;

@@ -214,8 +214,7 @@ a.settings-row {
 .topbar .quiet-button {
   border-radius: var(--button-radius);
   background: transparent;
-  transition:
-    background-color var(--feedback-time) ease-out;
+  transition: background-color var(--feedback-time) ease-out;
 }
 @supports (
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))

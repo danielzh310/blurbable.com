@@ -3,21 +3,21 @@
 /* Demo styles in cascade order. Edit the matching feature file below.
  * Chat list and thread styles are linked separately in index.html.
  */
-@import url("./shared/base.css"); /* Palette, typography, and shared control defaults. */
-@import url("./shared/interactions.css"); /* Shared pointer, focus, press, and reduced-motion rules. */
-@import url("./features/chats/chat-composer.css"); /* Message field, send control, and their focus treatment. */
-@import url("./shell/shell.css"); /* Phone viewport, header placement, and view containers. */
-@import url("./features/explore/explore.css"); /* Search field, two-column grid, card faces, and photo controls. */
-@import url("./features/replies/replies.css"); /* Expanded blurbs, reply threads, and inline reply composer. */
-@import url("./features/blurbs/blurbs.css"); /* Shared speech bubbles, reactions, and character meter. */
-@import url("./features/blurbs/actions.css"); /* Open blurb actions and posting feedback. */
-@import url("./shell/navigation.css"); /* Bottom tab bar and its selection indicator. */
-@import url("./features/journal/journal.css"); /* Profile header and journal tabs. */
-@import url("./features/people/people.css"); /* People sheets and discovery. */
-@import url("./features/settings/settings.css"); /* Settings rows. */
-@import url("./features/activity/activity.css"); /* Header heart and notification count, requests, and likes. */
-@import url("./features/journal/profile.css"); /* Pins and editable profile details. */
-@import url("./features/write/compose.css"); /* Write screen, audience picker, tags, attachments, and send feedback. */
-@import url("./features/photos/viewer.css"); /* Photo viewer and blurb photo controls. */
-@import url("./shell/layout-overrides.css"); /* Compact viewports, safe areas, loading states, glass and accessibility overrides. */
-@import url("./preview/keyboard.css");
+@import url('./shared/base.css'); /* Palette, typography, and shared control defaults. */
+@import url('./shared/interactions.css'); /* Shared pointer, focus, press, and reduced-motion rules. */
+@import url('./features/chats/chat-composer.css'); /* Message field, send control, and their focus treatment. */
+@import url('./shell/shell.css'); /* Phone viewport, header placement, and view containers. */
+@import url('./features/explore/explore.css'); /* Search field, two-column grid, card faces, and photo controls. */
+@import url('./features/replies/replies.css'); /* Expanded blurbs, reply threads, and inline reply composer. */
+@import url('./features/blurbs/blurbs.css'); /* Shared speech bubbles, reactions, and character meter. */
+@import url('./features/blurbs/actions.css'); /* Open blurb actions and posting feedback. */
+@import url('./shell/navigation.css'); /* Bottom tab bar and its selection indicator. */
+@import url('./features/journal/journal.css'); /* Profile header and journal tabs. */
+@import url('./features/people/people.css'); /* People sheets and discovery. */
+@import url('./features/settings/settings.css'); /* Settings rows. */
+@import url('./features/activity/activity.css'); /* Header heart and notification count, requests, and likes. */
+@import url('./features/journal/profile.css'); /* Pins and editable profile details. */
+@import url('./features/write/compose.css'); /* Write screen, audience picker, tags, attachments, and send feedback. */
+@import url('./features/photos/viewer.css'); /* Photo viewer and blurb photo controls. */
+@import url('./shell/layout-overrides.css'); /* Compact viewports, safe areas, loading states, glass and accessibility overrides. */
+@import url('./preview/keyboard.css');

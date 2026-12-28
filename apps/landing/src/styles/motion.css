@@ -33,16 +33,6 @@
     transform: translateY(0);
   }
 }
-@keyframes page-depart {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
 
 @media (hover: hover) {
   .brand-wordmark:hover,
@@ -60,11 +50,8 @@
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  .primary-button:hover {
+  .primary-button:not(:disabled, :active, [aria-disabled='true']):hover {
     transform: translateY(-2px);
     box-shadow: 0 9px 22px rgb(10 75 57 / 17%);
-  }
-  .primary-button:active {
-    transform: translateY(1px) scale(0.97);
   }
 }

@@ -9,7 +9,10 @@
   height: 22px;
   flex: none;
   border-radius: 50%;
-  background: conic-gradient(var(--green) var(--remaining), var(--bubble-line) 0);
+  background: conic-gradient(
+    var(--green) var(--remaining),
+    var(--bubble-line) 0
+  );
 }
 .posting-ring::before {
   content: '';

@@ -1,3 +1,4 @@
+import { matchesPerson, personQuery } from '../../shared/fields.js';
 import { createIcon, element } from '../../shared/dom.js';
 import { avatar } from './chat-identity.js';
 
@@ -48,7 +49,7 @@ export function eventGuests(parent, profile, pickPeople, onChange) {
     const chips = element('div', 'guest-chips');
     const search = element('input');
     search.type = 'search';
-    search.placeholder = 'search by name';
+    search.placeholder = 'name or @username';
     search.setAttribute('aria-label', 'search group members');
     field.append(element('span', '', 'to'), chips, search);
     const caption = element('h2', '', 'from ' + parent.name);
@@ -93,17 +94,15 @@ export function eventGuests(parent, profile, pickPeople, onChange) {
       chips.hidden = !draft.size;
       for (const { row, person } of rows)
         row.setAttribute('aria-pressed', String(draft.has(person)));
-      search.placeholder = draft.size ? 'anyone else?' : 'search by name';
+      search.placeholder = draft.size ? 'anyone else?' : 'name or @username';
       search.value = '';
       filter();
       field.scrollTop = field.scrollHeight;
     }
     function filter() {
-      const query = search.value.trim().toLowerCase().replace(/^@/, '');
+      const query = personQuery(search.value);
       for (const { row, person } of rows) {
-        row.hidden = ![person.name, person.username].some((value) =>
-          value?.toLowerCase().includes(query),
-        );
+        row.hidden = !matchesPerson(person, query);
       }
       empty.hidden = rows.some(({ row }) => !row.hidden);
     }

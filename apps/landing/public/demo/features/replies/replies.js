@@ -356,10 +356,13 @@ function closeRead() {
   $('reply-list').replaceChildren();
   syncOverlays();
   if (!readOpener?.isConnected && readingPost) {
-    readOpener = [...document.querySelectorAll('button[aria-haspopup="dialog"]')]
-      .find((button) =>
-        openerPosts.get(button) === readingPost && !button.closest('[hidden],[inert]'),
-      );
+    readOpener = [
+      ...document.querySelectorAll('button[aria-haspopup="dialog"]'),
+    ].find(
+      (button) =>
+        openerPosts.get(button) === readingPost &&
+        !button.closest('[hidden],[inert]'),
+    );
   }
   readingPost = null;
   if (readOpener) readOpener.focus({ preventScroll: true });

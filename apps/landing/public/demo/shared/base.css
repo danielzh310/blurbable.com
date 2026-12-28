@@ -9,13 +9,14 @@
   --surface: #fff;
   --own: #fcfdfc;
   --ink: #173d32;
-  --muted: #5d7168;
+  --muted: #53695e;
+  --error: #912f25;
   --line: #dbe6df;
   --bubble-line: #cbdcd2;
   --prose: #274337;
   --avatar: #e4efe8;
   --badge: #edf4f0;
-  --placeholder: #60756c;
+  --placeholder: #586e65;
   --scroll: #a8bbb0;
   --nav: #ffffffed;
   --button-bg: #0a4b39;
@@ -40,6 +41,7 @@
   --own: #254137;
   --ink: #e8f1ec;
   --muted: #a7bcb0;
+  --error: #ffafa5;
   --line: #304b3e;
   --bubble-line: #3c5b4a;
   --prose: #dce9e1;

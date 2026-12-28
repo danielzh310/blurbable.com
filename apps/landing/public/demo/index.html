@@ -16,12 +16,12 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.blurbable.com/demo" />
     <meta property="og:image" content="https://www.blurbable.com/favicon/blurbable.png" />
-    <script src="/demo/data/zone-points.js?v=241460947770"></script>
-    <script src="/demo/shell/daylight.js?v=8c7b4c5f69d6"></script>
-    <script src="/demo/shell/theme.js?v=286ac75a4507"></script>
-    <link rel="stylesheet" href="/demo/styles.css?v=2c0a318c966b" />
-    <link rel="stylesheet" href="/demo/features/chats/chats.css?v=58db9636f1b4" />
-    <link rel="stylesheet" href="/demo/shell/loading.css?v=6235c9fdee39" />
+    <script src="/demo/data/zone-points.js?v=abccf5e68051"></script>
+    <script src="/demo/shell/daylight.js?v=76d629376be6"></script>
+    <script src="/demo/shell/theme.js?v=f7cd3a246579"></script>
+    <link rel="stylesheet" href="/demo/styles.css?v=bb34e718b48a" />
+    <link rel="stylesheet" href="/demo/features/chats/chats.css?v=4b7e786d8a81" />
+    <link rel="stylesheet" href="/demo/shell/loading.css?v=dc24c168aef9" />
     <link rel="stylesheet" href="/demo/preview/device-frame.css?v=77bb822a0d78" />
     <link rel="stylesheet" href="/demo/demo-embed.css?v=7ec0f1a41ffe">
     <script defer src="/demo-analytics.js"></script>
@@ -38,16 +38,32 @@
                 <div class="loading-content">
                   <div class="loading-heading"></div>
                   <div class="loading-blurbs">
-                    <span></span><span></span><span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
                   </div>
                   <div class="loading-reply"></div>
-                  <div class="loading-row"><span></span><span></span></div>
-                  <div class="loading-row"><span></span><span></span></div>
-                  <div class="loading-row"><span></span><span></span></div>
-                  <div class="loading-row"><span></span><span></span></div>
+                  <div class="loading-row">
+                    <span></span>
+                    <span></span>
+                  </div>
+                  <div class="loading-row">
+                    <span></span>
+                    <span></span>
+                  </div>
+                  <div class="loading-row">
+                    <span></span>
+                    <span></span>
+                  </div>
+                  <div class="loading-row">
+                    <span></span>
+                    <span></span>
+                  </div>
                 </div>
                 <div class="loading-nav">
-                  <span></span><span></span><span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
                 </div>
               </div>
               <div class="boot-error">
@@ -173,13 +189,15 @@
                 <div id="chat-content"></div>
                 <template id="chat-thread-pending">
                   <div class="chat-thread chat-thread-pending" role="status">
-                    <span class="sr-only">loading messages…</span>
-                    <div class="pending-turn" aria-hidden="true">
-                      <span class="loading-avatar"></span><span class="loading-bar"></span>
+                    <div class="pending-messages" aria-hidden="true">
+                      <div class="chat-byline">
+                        <span class="loading-avatar"></span>
+                        <span class="loading-bar"></span>
+                      </div>
+                      <span class="loading-bar pending-bubble"></span>
+                      <span class="loading-bar pending-bubble mine"></span>
                     </div>
-                    <div class="pending-turn mine" aria-hidden="true">
-                      <span class="loading-avatar"></span><span class="loading-bar"></span>
-                    </div>
+                    <span class="pending-label">opening messages…</span>
                   </div>
                 </template>
                 <p id="chat-status" class="sr-only" role="status"></p>
@@ -318,7 +336,8 @@
                     <img id="photo-preview" alt="your attached photo" />
                     <div class="photo-description">
                       <label for="photo-alt">
-                        photo description <span class="optional">(optional)</span>
+                        photo description
+                        <span class="optional">(optional)</span>
                       </label>
                       <textarea
                         id="photo-alt"
@@ -428,7 +447,7 @@
                       aria-controls="photo-field"
                     >
                       <svg data-icon="image" aria-hidden="true"></svg>
-                      <span>photo</span>
+                      <span aria-live="polite">photo</span>
                     </button>
                     <button id="publish" class="primary" type="submit" disabled>
                       <span id="publish-label">send blurb</span>
@@ -619,7 +638,6 @@
                       id="profile-name-input"
                       maxlength="50"
                       autocomplete="name"
-                      aria-describedby="profile-status"
                       required
                     />
                   </div>
@@ -629,23 +647,17 @@
                     </label>
                     <input
                       id="profile-username-input"
-                      maxlength="24"
+                      placeholder="@username"
                       autocomplete="username"
                       autocapitalize="off"
                       spellcheck="false"
-                      aria-describedby="profile-status"
                       required
                     />
                   </div>
                   <div class="profile-field">
                     <label for="profile-bio-input">a little about you</label>
-                    <textarea
-                      id="profile-bio-input"
-                      maxlength="160"
-                      aria-describedby="profile-status"
-                    ></textarea>
+                    <textarea id="profile-bio-input" maxlength="160"></textarea>
                   </div>
-                  <p id="profile-status" role="status"></p>
                   <button class="primary full" id="profile-save" type="submit">
                     save changes
                   </button>
@@ -765,7 +777,11 @@
               <button data-view="friends">
                 <span class="chat-tab-icon" aria-hidden="true">
                   <svg data-icon="users-round" aria-hidden="true"></svg>
-                  <span id="chat-tab-count" class="chat-unread-count" hidden></span>
+                  <span
+                    id="chat-tab-count"
+                    class="chat-unread-count"
+                    hidden
+                  ></span>
                 </span>
                 <span>chats</span>
               </button>
@@ -1047,8 +1063,8 @@
       </div>
     </div>
     <script src="/demo/shared/icons.js?v=9d126eb21f49"></script>
-    <script type="module" src="/demo/app.js?v=23efb2134d26"></script>
+    <script type="module" src="/demo/app.js?v=d321afaa2219"></script>
     <script src="/demo/preview/device-frame.js?v=31ccfe70892e"></script>
-    <script src="/demo/preview/keyboard.js?v=57e1d48c9ee9"></script>
+    <script src="/demo/preview/keyboard.js?v=e740bf294c1f"></script>
   </body>
 </html>

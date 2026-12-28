@@ -1,3 +1,4 @@
+import { cleanLabel, fieldCheck, validateFields } from '../../shared/fields.js';
 import { createIcon, element } from '../../shared/dom.js';
 import { eventGuests } from './event-people.js';
 
@@ -93,12 +94,16 @@ export function eventEditor({
   const name = field('event name', 'text');
   name.placeholder = 'e.g. dinner at mira’s';
   name.maxLength = 48;
-  const error = element('p', 'chat-error');
-  error.setAttribute('role', 'alert');
-  const guests = eventGuests(parent, profile, pickPeople, () => {
-    error.textContent = '';
-  });
+  const nameCheck = fieldCheck(name, 'event-name-error', () =>
+    cleanLabel(name.value) ? '' : 'give the event a name.',
+  );
+  const guests = eventGuests(parent, profile, pickPeople, () =>
+    guestCheck.recheck(),
+  );
   form.append(guests.trigger);
+  const guestCheck = fieldCheck(guests.trigger, 'event-guests-error', () =>
+    guests.selected().length ? '' : 'invite at least one person.',
+  );
   const place = field('location (optional)', 'text', false);
   place.placeholder = 'place or address';
   place.maxLength = 160;
@@ -127,49 +132,56 @@ export function eventEditor({
   const summary = element('p', 'event-expiry');
   summary.setAttribute('aria-live', 'polite');
   form.append(retention, summary);
+  const startCheck = fieldCheck(start, 'event-start-error', () =>
+    start.validity.valid && new Date(start.value) >= now() - 60000
+      ? ''
+      : 'choose a start date and time from now on.',
+  );
+  const endCheck = fieldCheck(end, 'event-end-error', () =>
+    end.validity.valid && new Date(end.value) > new Date(start.value)
+      ? ''
+      : 'choose an end time after the start.',
+  );
   function updateExpiry() {
     const closes = new Date(end.value);
     closes.setDate(closes.getDate() + Number(days.value));
     summary.textContent =
-      end.validity.valid && Number.isFinite(+closes)
+      start.validity.valid && end.validity.valid && Number.isFinite(+closes)
         ? 'messages disappear ' + stamp(closes)
         : '';
   }
+  let customEnd = false;
   function updateTimes() {
     const from = new Date(start.value);
-    const until = new Date(end.value);
     if (Number.isFinite(+from)) {
       end.min = localDateTime(new Date(+from + 60000));
-      if (!end.value || until <= from) {
+      if (!customEnd) {
         end.value = localDateTime(new Date(+from + 2 * 3600000));
       }
     }
+    if (customEnd) endCheck.validate();
     updateExpiry();
   }
   updateTimes();
   start.addEventListener('change', updateTimes);
-  end.addEventListener('change', updateExpiry);
+  end.addEventListener('input', () => {
+    customEnd = true;
+    updateExpiry();
+  });
   days.addEventListener('change', updateExpiry);
 
-  form.append(error, element('button', 'primary', 'create event chat'));
+  form.noValidate = true;
+  form.append(element('button', 'primary', 'create event chat'));
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const invited = guests.selected();
-    const from = new Date(start.value);
-    const until = new Date(end.value);
-    if (!name.value.trim()) error.textContent = 'give the event a name.';
-    else if (!(until > from && from >= now() - 60000))
-      error.textContent = 'choose a start time and a later end time.';
-    else if (!invited.length) {
-      error.textContent = 'invite at least one person.';
-      guests.trigger.focus();
-    } else
-      create(name.value.trim(), [profile, ...invited], {
-        start: from,
-        end: until,
-        days: Number(days.value),
-        location: place.value.trim(),
-      });
+    if (!form.isConnected || form.closest('[inert]')) return;
+    if (!validateFields(nameCheck, guestCheck, startCheck, endCheck)) return;
+    create(cleanLabel(name.value), [profile, ...guests.selected()], {
+      start: new Date(start.value),
+      end: new Date(end.value),
+      days: Number(days.value),
+      location: cleanLabel(place.value),
+    });
   });
   return form;
 }

@@ -10,13 +10,15 @@
   <div id="chat-content"></div>
   <template id="chat-thread-pending">
     <div class="chat-thread chat-thread-pending" role="status">
-      <span class="sr-only">loading messages…</span>
-      <div class="pending-turn" aria-hidden="true">
-        <span class="loading-avatar"></span><span class="loading-bar"></span>
+      <div class="pending-messages" aria-hidden="true">
+        <div class="chat-byline">
+          <span class="loading-avatar"></span>
+          <span class="loading-bar"></span>
+        </div>
+        <span class="loading-bar pending-bubble"></span>
+        <span class="loading-bar pending-bubble mine"></span>
       </div>
-      <div class="pending-turn mine" aria-hidden="true">
-        <span class="loading-avatar"></span><span class="loading-bar"></span>
-      </div>
+      <span class="pending-label">opening messages…</span>
     </div>
   </template>
   <p id="chat-status" class="sr-only" role="status"></p>

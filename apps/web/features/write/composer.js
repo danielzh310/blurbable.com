@@ -9,14 +9,12 @@ import {
   saveBlurb,
 } from '../../data/post-store.js';
 import { selectJournalTab } from '../journal/journal.js';
-import { motionQuery, setView } from '../../shell/navigation.js';
+import { setView } from '../../shell/navigation.js';
 import { canTag } from '../people/relationships.js';
 import { refresh } from '../../shell/runtime.js';
 import { postingRing } from '../blurbs/posting-ring.js';
 
-// Compose audience and send state
-// Controls the audience picker, validation, sending state, and success screen.
-let sending = false;
+// Posts are saved locally in one step. Only photo processing is asynchronous.
 const audienceOptions = [...document.querySelectorAll('[data-audience]')];
 function closeAudience(restoreFocus = true) {
   if ($('audience-menu').hidden) return;
@@ -25,7 +23,6 @@ function closeAudience(restoreFocus = true) {
   if (restoreFocus) $('audience-toggle').focus({ preventScroll: true });
 }
 function openAudience(index) {
-  if (sending) return;
   closeTagPicker(false);
   $('audience-menu').hidden = false;
   $('audience-toggle').setAttribute('aria-expanded', 'true');
@@ -111,30 +108,17 @@ function updateComposer() {
   $('write-window-title').textContent = used
     ? 'a little piece of your day, kept.'
     : 'a tiny thought is plenty.';
-  $('composer').hidden = used && !sending;
-  $('note-sent').hidden = !used || sending;
+  $('composer').hidden = used;
+  $('note-sent').hidden = !used;
   updateRing();
   $('publish').disabled =
-    sending ||
     photoLoading ||
     used ||
     count > blurbCharacterLimit ||
     !$('entry-body').value.trim();
-  $('publish-label').textContent = sending
-    ? isPrivate
-      ? 'saving…'
-      : 'sending…'
-    : isPrivate
-      ? 'save blurb'
-      : 'send blurb';
-  $('entry-body').readOnly = sending;
-  $('photo-alt').readOnly = sending || photoLoading;
-  $('add-photo').disabled = sending || photoLoading;
-  $('remove-photo').disabled = sending;
-  $('entry-photo').disabled = sending;
-  $('entry-audience').disabled = sending;
-  $('audience-toggle').disabled = sending;
-  $('tag-toggle').disabled = sending;
+  $('publish-label').textContent = isPrivate ? 'save blurb' : 'send blurb';
+  $('photo-alt').readOnly = photoLoading;
+  $('add-photo').disabled = photoLoading;
   $('tag-toggle').hidden = isPrivate;
   if (isPrivate) {
     draftTags.clear();
@@ -193,10 +177,10 @@ $('back-to-friends').addEventListener('click', () => {
   }
   setView('explore');
 });
-$('composer').addEventListener('submit', async (event) => {
+$('composer').addEventListener('submit', (event) => {
   event.preventDefault();
   const body = $('entry-body').value.trim().toLowerCase();
-  if (sending || photoLoading) return;
+  if ($('composer').hidden || photoLoading) return;
   clearComposeError();
   const moment = demoMoment();
   if (postingWait(moment)) {
@@ -219,7 +203,6 @@ $('composer').addEventListener('submit', async (event) => {
     composeError('let this one be words. your photo already has its moment.');
     return;
   }
-  sending = true;
   closeAudience(false);
   closeTagPicker(false);
   const audience =
@@ -233,21 +216,9 @@ $('composer').addEventListener('submit', async (event) => {
   renderDraftTags();
   if (draftPhoto) usedPhotoHours.add(hourSlot);
   clearDraftPhoto(false);
-  refresh();
-  if (!motionQuery.matches) {
-    try {
-      await $('composer').animate(
-        [
-          { opacity: 1, transform: 'translateY(0)' },
-          { opacity: 0, transform: 'translateY(-10px)' },
-        ],
-        { duration: 180, easing: 'ease-out' },
-      ).finished;
-    } catch {}
-  }
   $('composer').reset();
   $('entry-audience').value = audience;
-  sending = false;
+  refresh();
   updateComposer();
   if (!$('write').hidden && !$('note-sent').hidden)
     $('sent-title').focus({ preventScroll: true });
@@ -259,10 +230,4 @@ $('entry-body').addEventListener('input', () => {
 });
 $('entry-audience').addEventListener('change', updateComposer);
 
-export {
-  clearComposeError,
-  closeAudience,
-  composeError,
-  sending,
-  updateComposer,
-};
+export { clearComposeError, closeAudience, composeError, updateComposer };

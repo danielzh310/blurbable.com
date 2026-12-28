@@ -9,44 +9,28 @@
   in the repository's LICENSE. Credit alone is not permission.
 */
 
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type FormEvent,
-} from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { isEmail } from '../../../../shared/email';
+import { retryNotice } from './retryNotice';
 import { Check } from 'lucide-react';
 import { siteDetails } from '../../siteDetails';
 import { WaitlistMark } from './WaitlistMark';
 
 type Receipt = 'test_sent' | 'check_email';
 
-// Start with the request. Keep the enlarged mark centered for the last
-// part of the animation, then hold it there until the server responds.
-function expandMark(panel: HTMLDivElement | null) {
-  const mark = panel?.querySelector<HTMLElement>('.waitlist-emblem');
-  if (
-    !panel ||
-    !mark?.animate ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-    return;
+// Preserve the mailbox, including plus tags. Only normalize the domain.
+function cleanEmail(value: string) {
+  return value
+    .trim()
+    .replace(/\s*@\s*/g, '@')
+    .replace(/@[^@]+$/, (domain) => domain.toLowerCase());
+}
 
-  const dialog = panel.closest('dialog');
-  if (!dialog) return;
-  dialog.scrollTop = 0;
-  const offset =
-    dialog.clientHeight / 2 - mark.offsetTop - mark.offsetHeight / 2;
-  const centered = `translateY(${offset}px) scale(2.25)`;
-  return mark.animate(
-    [
-      { transform: 'none', easing: 'cubic-bezier(.4, 0, .2, 1)' },
-      { transform: centered, offset: 0.58 },
-      { transform: centered },
-    ],
-    { duration: 1700, fill: 'forwards' },
-  );
+function checkEmail(value: string) {
+  if (!value.includes('@'))
+    return 'include @ and a domain, like you@example.com.';
+  if (isEmail(value)) return '';
+  return 'check the address for spaces or missing parts, like you@example.com.';
 }
 
 /** The API independently enforces the allowed origin, mode and recipient. */
@@ -91,83 +75,31 @@ function SignupForm({
   const [emailError, setEmailError] = useState('');
   const [notice, setNotice] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
-  const [settling, setSettling] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const pending = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const emailInput = useRef<HTMLInputElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const markMotion = useRef<Animation>();
-  const formHeight = useRef(0);
   const hasEmail = Boolean(email.trim());
 
-  // Move the mark and resize the sheet together. Only reveal the receipt
-  // once both animations have finished, even on a slow device.
-  useLayoutEffect(() => {
-    const element = panel.current;
-    const mark = element?.querySelector<HTMLElement>('.waitlist-emblem');
-    if (!open || !receipt || !settling) return;
-    if (
-      !mark?.animate ||
-      !element?.animate ||
-      !formHeight.current ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      markMotion.current?.cancel();
-      setSettling(false);
-      return;
-    }
-    const from = getComputedStyle(mark).transform;
-    markMotion.current?.cancel();
-    const timing = { duration: 820, easing: 'cubic-bezier(.35, 0, .2, 1)' };
-    const returnMark = mark.animate(
-      [{ transform: from }, { transform: 'none' }],
-      timing,
-    );
-    const resize = element.animate(
-      [
-        { height: formHeight.current + 'px' },
-        { height: element.offsetHeight + 'px' },
-      ],
-      timing,
-    );
-    let active = true;
-    Promise.allSettled([returnMark.finished, resize.finished]).then(() => {
-      if (active) setSettling(false);
-    });
-    return () => {
-      active = false;
-      returnMark.cancel();
-      resize.cancel();
-    };
-  }, [open, receipt, settling]);
-
   useEffect(() => {
-    if (!open || settling) return;
+    if (!open) return;
     const frame = requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
-  }, [open, receipt, settling]);
-
-  useEffect(() => {
-    if (open && emailError) emailInput.current?.focus();
-  }, [open, emailError]);
+  }, [open, receipt]);
 
   useEffect(() => {
     if (open) {
       return () => {
         pending.current?.abort();
         pending.current = null;
-        markMotion.current?.cancel();
-        markMotion.current = undefined;
       };
     }
     setEmailError('');
     setAdult(false);
     setReceipt(null);
-    setSettling(false);
     setEmail('');
     setSending(false);
     setNotice('');
@@ -177,49 +109,46 @@ function SignupForm({
   const submitSignup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!adult || !hasEmail || emailError || receipt || pending.current) return;
+    const address = cleanEmail(email);
+    setEmail(address);
+    const issue = checkEmail(address);
+    if (issue) {
+      setEmailError(issue);
+      emailInput.current?.focus();
+      return;
+    }
     const controller = new AbortController();
     pending.current = controller;
     setSending(true);
     setNotice('');
     setPreview(null);
-    markMotion.current?.cancel();
-    let showReceipt = false;
     const failure = 'couldn’t reach signup. please try again.';
     try {
-      const expansion = expandMark(panel.current);
-      markMotion.current = expansion;
-      const expanded = expansion?.finished.catch(() => undefined);
-
-      // Keep the same transition for new, repeat and returning visitors.
-      const reveal = async (outcome: Receipt) => {
-        await expanded;
-        if (controller.signal.aborted) return;
-        formHeight.current = panel.current?.offsetHeight ?? 0;
-        setSettling(Boolean(expansion));
-        showReceipt = true;
-        setReceipt(outcome);
-        setEmail('');
-      };
-
       const response = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: email.trim(),
+          email: address,
           adult,
           betaEmails: true,
           website: new FormData(event.currentTarget).get('website'),
         }),
         signal: controller.signal,
       });
+      if (response.status === 429) {
+        if (!controller.signal.aborted) setNotice(retryNotice(response));
+        return;
+      }
       const result = await response.json();
       if (controller.signal.aborted) return;
       if (response.ok && result.status === 'check_email') {
         if (import.meta.env.DEV)
           setPreview(result.preview?.confirm ?? result.preview?.rejoin ?? null);
-        await reveal('check_email');
+        setReceipt('check_email');
+        setEmail('');
       } else if (response.ok && result.status === 'test_sent') {
-        await reveal('test_sent');
+        setReceipt('test_sent');
+        setEmail('');
       } else if (result.error === 'email_limit') {
         setNotice('we hit our daily email limit. please try again tomorrow.');
       } else if (result.error === 'verification_failed') {
@@ -237,14 +166,6 @@ function SignupForm({
         setNotice('signup is unavailable in this preview.');
       } else if (result.error === 'signup_unavailable') {
         setNotice('we couldn’t add this address. contact us for help.');
-      } else if (response.status === 429) {
-        const minutes = Math.max(
-          1,
-          Math.ceil(Number(response.headers.get('Retry-After')) / 60),
-        );
-        setNotice(
-          `too many attempts. try again in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`,
-        );
       } else if (result.error === 'signup_paused') {
         setNotice('signups aren’t open yet. please check back soon.');
       } else if (result.error === 'storage_unavailable') {
@@ -258,7 +179,6 @@ function SignupForm({
       if (!controller.signal.aborted) setNotice(failure);
     } finally {
       if (pending.current === controller) {
-        if (!showReceipt) markMotion.current?.cancel();
         pending.current = null;
         setSending(false);
       }
@@ -268,22 +188,19 @@ function SignupForm({
   return (
     <div
       className="waitlist-form"
-      ref={panel}
       data-state={
-        settling
-          ? 'settling'
-          : receipt
-            ? 'joined'
-            : sending
-              ? 'sending'
-              : hasEmail
-                ? 'editing'
-                : 'empty'
+        receipt
+          ? 'joined'
+          : sending
+            ? 'sending'
+            : hasEmail
+              ? 'editing'
+              : 'empty'
       }
     >
       <WaitlistMark />
       <span className="sr-only" role="status">
-        {sending || settling ? 'requesting a link…' : ''}
+        {sending ? 'requesting a link…' : ''}
       </span>
       {receipt ? (
         <div className="waitlist-success">
@@ -307,13 +224,7 @@ function SignupForm({
           )}
         </div>
       ) : (
-        <form
-          onSubmit={submitSignup}
-          aria-busy={sending}
-          ref={(element) => {
-            if (element) element.inert = sending;
-          }}
-        >
+        <form onSubmit={submitSignup} aria-busy={sending} noValidate>
           {/* Keep the spam trap outside the tab order. */}
           <label hidden aria-hidden="true">
             website
@@ -334,14 +245,39 @@ function SignupForm({
               id="waitlist-email"
               name="email"
               type="email"
+              inputMode="email"
+              enterKeyHint={adult ? 'send' : 'next'}
+              onKeyDown={(event) => {
+                if (
+                  event.key !== 'Enter' ||
+                  event.nativeEvent.isComposing ||
+                  adult
+                )
+                  return;
+                event.preventDefault();
+                const issue = checkEmail(cleanEmail(event.currentTarget.value));
+                if (issue) setEmailError(issue);
+                else
+                  event.currentTarget.form
+                    ?.querySelector<HTMLInputElement>('input[name="adult"]')
+                    ?.focus();
+              }}
               value={email}
               readOnly={sending}
               aria-invalid={emailError ? true : undefined}
               aria-describedby={emailError ? 'waitlist-email-error' : undefined}
+              onBlur={(event) => {
+                const value = cleanEmail(event.currentTarget.value);
+                setEmail(value);
+                if (!emailError && value) setEmailError(checkEmail(value));
+              }}
               onChange={(event) => {
                 setEmail(event.target.value);
                 if (!event.target.value.trim()) setAdult(false);
-                setEmailError('');
+                if (emailError) {
+                  const value = cleanEmail(event.target.value);
+                  setEmailError(value ? checkEmail(value) : '');
+                }
                 setNotice('');
               }}
               autoComplete="email"
@@ -354,15 +290,6 @@ function SignupForm({
             <label className="waitlist-email-label" htmlFor="waitlist-email">
               email address
             </label>
-            {emailError && (
-              <p
-                id="waitlist-email-error"
-                className="waitlist-note"
-                role="alert"
-              >
-                {emailError}
-              </p>
-            )}
           </div>
           <div className="waitlist-age-slot">
             {hasEmail ? (
@@ -384,6 +311,11 @@ function SignupForm({
               <p>confirm by email to join.</p>
             )}
           </div>
+          {emailError && (
+            <p id="waitlist-email-error" className="waitlist-note" role="alert">
+              {emailError}
+            </p>
+          )}
           {notice && (
             <p className="waitlist-note" role="alert">
               {notice}
@@ -392,22 +324,34 @@ function SignupForm({
           <button
             type="submit"
             className="primary-button"
-            disabled={sending || !adult || !hasEmail || !!emailError}
+            disabled={!adult || !hasEmail || !!emailError}
+            aria-disabled={sending || undefined}
             aria-describedby="join-description"
           >
-            {sending ? 'sending…' : 'send link'}
+            {sending ? 'requesting your link…' : 'send link'}
           </button>
           <p id="join-description" className="waitlist-email-consent">
             confirm to get beta emails. unsubscribe anytime.
           </p>
           <p className="waitlist-privacy">
             by joining, you agree to our{' '}
-            <a className="text-link" href="/terms" onClick={onDismiss}>
-              terms
+            <a
+              className="text-link"
+              href="/terms"
+              target="_blank"
+              rel="noopener"
+            >
+              terms<span className="sr-only"> (opens in a new tab)</span>
             </a>
             . read our{' '}
-            <a className="text-link" href="/privacy" onClick={onDismiss}>
+            <a
+              className="text-link"
+              href="/privacy"
+              target="_blank"
+              rel="noopener"
+            >
               privacy policy
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
             .
           </p>

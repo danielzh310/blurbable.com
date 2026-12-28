@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { waitlistCopy } from '../../siteDetails';
 import { WaitlistMark } from './WaitlistMark';
+import { retryNotice } from './retryNotice';
 
 export type EmailLink = {
   action: 'confirm' | 'unsubscribe' | 'rejoin';
@@ -16,7 +17,14 @@ export function EmailAction({ link }: { link: EmailLink }) {
   const [receiptFailed, setReceiptFailed] = useState(false);
   const finished = state === 'done' || state === 'expired';
   const heading = useRef<HTMLHeadingElement>(null);
-  const pending = useRef(false);
+  const pending = useRef<AbortController | null>(null);
+  const [limitMessage, setLimitMessage] = useState('');
+  const progress = confirming
+    ? 'confirming your email…'
+    : rejoining
+      ? 'rejoining the waitlist…'
+      : 'stopping beta emails…';
+  useEffect(() => () => pending.current?.abort(), []);
   let title = confirming ? 'confirm your email.' : 'stop beta emails?';
   let description = confirming
     ? 'join the free beta waitlist. you can unsubscribe anytime.'
@@ -49,15 +57,18 @@ export function EmailAction({ link }: { link: EmailLink }) {
   async function submit() {
     // Block a second activation even before React paints the pending state.
     if (pending.current || finished) return;
-    pending.current = true;
+    const controller = new AbortController();
+    pending.current = controller;
     setState('sending');
     try {
       const response = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(link),
+        signal: controller.signal,
       });
       if (response.status === 429) {
+        setLimitMessage(retryNotice(response));
         setState('limited');
       } else if (response.status === 410) {
         setState('expired');
@@ -73,9 +84,9 @@ export function EmailAction({ link }: { link: EmailLink }) {
         }
       }
     } catch {
-      setState('error');
+      if (!controller.signal.aborted) setState('error');
     } finally {
-      pending.current = false;
+      pending.current = null;
     }
   }
 
@@ -100,6 +111,9 @@ export function EmailAction({ link }: { link: EmailLink }) {
             {title}
           </h1>
           <p id="email-description">{description}</p>
+          <span className="sr-only" role="status">
+            {state === 'sending' ? progress : ''}
+          </span>
           {receiptFailed && (
             <p className="waitlist-note" role="status">
               we couldn’t confirm delivery of your receipt.
@@ -107,7 +121,7 @@ export function EmailAction({ link }: { link: EmailLink }) {
           )}
           {state === 'limited' && (
             <p className="waitlist-note" role="alert">
-              too many attempts. try again in 10 minutes or contact us for help.
+              {limitMessage}
             </p>
           )}
           {state === 'paused' && (
@@ -138,7 +152,7 @@ export function EmailAction({ link }: { link: EmailLink }) {
               aria-disabled={state === 'sending'}
             >
               {state === 'sending'
-                ? 'saving…'
+                ? progress
                 : rejoining
                   ? 'rejoin the waitlist'
                   : confirming

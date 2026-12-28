@@ -142,7 +142,9 @@ function createActivity() {
       );
       try {
         await animation.finished;
-      } catch {}
+      } catch {
+        // A cancelled animation still needs the row cleanup below.
+      }
     }
     // A reopened panel owns new rows; an old animation must not change them.
     if (!card.isConnected) return;

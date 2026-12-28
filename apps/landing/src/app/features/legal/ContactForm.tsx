@@ -40,15 +40,38 @@ export function ContactForm() {
   const [messages, setMessages] = useState<Record<string, string>>({});
   const [status, setStatus] = useState('');
   const [coolingDown, setCoolingDown] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const copyVersion = useRef(0);
   const cooldownTimer = useRef<number>();
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const request = requestTypes.find((item) => item.id === requestId)!;
   const message = messages[requestId] ?? request.message;
 
-  useEffect(() => () => window.clearTimeout(cooldownTimer.current), []);
+  useEffect(
+    () => () => {
+      copyVersion.current++;
+      window.clearTimeout(cooldownTimer.current);
+    },
+    [],
+  );
+
+  function clearStatus() {
+    copyVersion.current++;
+    setCopying(false);
+    setStatus('');
+  }
+
+  function hasMessage() {
+    if (message.trim()) return true;
+    setStatus('add a message before opening or copying the draft.');
+    messageRef.current?.focus();
+    return false;
+  }
 
   function openDraft(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!hasMessage()) return;
+    clearStatus();
     if (coolingDown || Date.now() - lastDraftAt < draftCooldownMs) {
       setStatus(
         'give your email app a moment to open. you can also email us directly.',
@@ -71,16 +94,24 @@ export function ContactForm() {
   }
 
   async function copyMessage() {
+    if (copying || !hasMessage()) return;
+    const version = ++copyVersion.current;
+    setCopying(true);
+    setStatus('');
     const text = `to: ${siteDetails.contactEmail}\nsubject: ${request.subject}\n\n${message.trim()}`;
     try {
       await navigator.clipboard.writeText(text);
+      if (copyVersion.current !== version) return;
       setStatus('message copied. paste it into an email and send it to us.');
     } catch {
+      if (copyVersion.current !== version) return;
       messageRef.current?.focus();
       messageRef.current?.select();
       setStatus(
         'select and copy the message, then email it to the address above.',
       );
+    } finally {
+      if (copyVersion.current === version) setCopying(false);
     }
   }
 
@@ -106,7 +137,7 @@ export function ContactForm() {
               checked={requestId === item.id}
               onChange={() => {
                 setRequestId(item.id);
-                setStatus('');
+                clearStatus();
               }}
             />
             <span>{item.label}</span>
@@ -124,13 +155,14 @@ export function ContactForm() {
         maxLength={1000}
         required
         value={message}
-        aria-describedby="contact-message-help"
+        aria-invalid={!message.trim() && !!status ? true : undefined}
+        aria-describedby="contact-message-help contact-status"
         onChange={(event) => {
           setMessages((current) => ({
             ...current,
             [requestId]: event.target.value,
           }));
-          setStatus('');
+          clearStatus();
         }}
       />
       <p id="contact-message-help" className="small-copy">
@@ -141,11 +173,20 @@ export function ContactForm() {
         <button type="submit" className="primary-button" disabled={coolingDown}>
           open email draft
         </button>
-        <button type="button" className="contact-copy" onClick={copyMessage}>
-          copy message
+        <button
+          type="button"
+          className="contact-copy"
+          onClick={copyMessage}
+          aria-disabled={copying}
+        >
+          {copying ? 'copying message…' : 'copy message'}
         </button>
       </div>
-      <p className="small-copy contact-status" role="status" aria-live="polite">
+      <p
+        id="contact-status"
+        className="small-copy contact-status"
+        role="status"
+      >
         {status}
       </p>
     </form>

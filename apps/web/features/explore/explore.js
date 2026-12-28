@@ -1,3 +1,4 @@
+import { matchesPerson, personQuery } from '../../shared/fields.js';
 import { $, createIcon, element, onEscape } from '../../shared/dom.js';
 import { motionQuery } from '../../shell/navigation.js';
 import { revealBlurb } from '../blurbs/feedback.js';
@@ -26,7 +27,12 @@ import { people } from '../../data/people.js';
 import { canTag } from '../people/relationships.js';
 import { friendsPosts, ownPosts, publicPosts } from '../../data/posts.js';
 import { closePhoto, viewedPost } from '../photos/photos.js';
-import { closeRead, openRead, readButton, readingPost } from '../replies/replies.js';
+import {
+  closeRead,
+  openRead,
+  readButton,
+  readingPost,
+} from '../replies/replies.js';
 import { addBubbleOutline, clearBubbles } from '../blurbs/cards.js';
 
 /* Blurbable © 2025–2026. Subject to the repository LICENSE. */
@@ -122,11 +128,15 @@ function createExplore() {
   // open immediately, and starting a scroll or another action cancels the wait.
   let pendingTap;
   function cancelTap() {
+    pendingTap?.card.classList.remove('is-opening');
     clearTimeout(pendingTap?.timer);
     pendingTap = null;
   }
   document.addEventListener('pointerdown', (event) => {
-    if (pendingTap && event.target.closest('.discover-front') !== pendingTap.card)
+    if (
+      pendingTap &&
+      event.target.closest('.discover-front') !== pendingTap.card
+    )
       cancelTap();
   });
   document.addEventListener('keydown', cancelTap);
@@ -147,7 +157,9 @@ function createExplore() {
       showLike(card);
       return;
     }
+    card.classList.add('is-opening');
     const timer = setTimeout(() => {
+      card.classList.remove('is-opening');
       pendingTap = null;
       if (card.isConnected && !card.closest('[hidden], [inert]'))
         openRead(post, open);
@@ -241,16 +253,11 @@ function createExplore() {
       return;
     }
     $('explore-glimpse').replaceChildren();
-    const query = $('explore-search')
-      .value.trim()
-      .toLowerCase()
-      .replace(/^@/, '');
-    exploreMatches = currentPosts().filter(
-      (post) =>
-        !query ||
-        identity(post).name.includes(query) ||
-        identity(post).username.includes(query),
+    const query = personQuery($('explore-search').value);
+    exploreMatches = currentPosts().filter((post) =>
+      matchesPerson(identity(post), query),
     );
+    const priorScroll = scroll.scrollTop;
     const target = $('explore-posts');
     publicViewObserver.disconnect();
     clearBubbles(target);
@@ -260,7 +267,7 @@ function createExplore() {
           'p',
           'activity-empty',
           query
-            ? 'no visible blurbs for this search.'
+            ? 'no matches. try a name or @username.'
             : 'a little quiet here. check in later.',
         ),
       );
@@ -270,6 +277,7 @@ function createExplore() {
         element('div', 'explore-column'),
       );
     appendExplore(0);
+    scroll.scrollTop = priorScroll;
     $('explore-results').textContent =
       exploreMatches.length +
       ' shared ' +
@@ -295,7 +303,9 @@ function createExplore() {
         '--preview-lines',
         String([4, 5, 4][(start + index) % 3]),
       );
-      card.addEventListener('click', (event) => handleTap(event, card, post, open));
+      card.addEventListener('click', (event) =>
+        handleTap(event, card, post, open),
+      );
       const reactions = element('div', 'discover-reactions');
       reactions.append(createViewCount(post, { showLike: true }));
       if (post.edited)
@@ -320,7 +330,7 @@ function createExplore() {
         photo.append($('add-photo').querySelector('svg').cloneNode(true));
         reactions.append(photo);
         const back = element('div', 'blurb-card discover-back');
-        back.id = 'explore-photo-' + identity(post).username;
+        back.id = 'explore-photo-' + (start + index);
         back.inert = true;
         back.setAttribute('aria-hidden', 'true');
         photo.setAttribute('aria-controls', back.id);
@@ -332,8 +342,13 @@ function createExplore() {
         );
         const img = element('img');
         img.alt = post.photoAlt || 'photo from ' + post.name;
+        img.id = back.id + '-image';
+        returnButton.setAttribute('aria-describedby', img.id);
         img.decoding = 'async';
-        const loading = element('span', 'loading-bar explore-photo-placeholder');
+        const loading = element(
+          'span',
+          'loading-bar explore-photo-placeholder',
+        );
         loading.setAttribute('aria-hidden', 'true');
         img.addEventListener('load', () => {
           loading.hidden = true;
@@ -342,8 +357,15 @@ function createExplore() {
         img.addEventListener('error', () => {
           loading.hidden = true;
           img.hidden = true;
+          returnButton.removeAttribute('aria-describedby');
+          returnButton.setAttribute(
+            'aria-label',
+            'photo unavailable. flip back to blurb by ' + post.name,
+          );
           returnButton.setAttribute('aria-busy', 'false');
-          returnButton.append(element('span', 'photo-unavailable', 'photo unavailable'));
+          returnButton.append(
+            element('span', 'photo-unavailable', 'photo unavailable'),
+          );
         });
         returnButton.append(img);
         const heart = createLikeButton(post, 'photo');

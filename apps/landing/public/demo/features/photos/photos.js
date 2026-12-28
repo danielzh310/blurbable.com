@@ -33,9 +33,10 @@ function updateDraftPhoto() {
   $('photo-field').hidden = !draftPhoto;
   if (draftPhoto) $('photo-preview').src = draftPhoto;
   else $('photo-preview').removeAttribute('src');
+  $('photo-field').setAttribute('aria-busy', String(photoLoading));
   $('add-photo').setAttribute('aria-pressed', String(!!draftPhoto));
   $('add-photo').querySelector('span').textContent = photoLoading
-    ? 'adding…'
+    ? 'preparing…'
     : draftPhoto
       ? 'change photo'
       : 'photo';
@@ -188,6 +189,7 @@ $('entry-photo').addEventListener('change', async () => {
   let bitmap;
   try {
     bitmap = await createImageBitmap(file);
+    if (request !== photoRequest) return;
     if (bitmap.width * bitmap.height > 40 * 1000 * 1000)
       throw new Error('large image');
     const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height)),

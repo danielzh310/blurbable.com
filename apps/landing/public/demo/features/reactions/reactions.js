@@ -30,7 +30,9 @@ function updateViewCount(label, post) {
   if (heart) heart.hidden = !post.liked;
   label.setAttribute(
     'aria-label',
-    count + (count === 1 ? ' view' : ' views') + (heart && post.liked ? ', liked' : ''),
+    count +
+      (count === 1 ? ' view' : ' views') +
+      (heart && post.liked ? ', liked' : ''),
   );
 }
 function createViewCount(post, { showLike = false } = {}) {

@@ -50,7 +50,9 @@ function choose(next) {
   try {
     if (mode === 'auto') localStorage.removeItem('blurbable-theme');
     else localStorage.setItem('blurbable-theme', mode);
-  } catch {}
+  } catch {
+    // Keep the choice for this session when storage is blocked.
+  }
   renderAppearance();
 }
 for (const choice of choices)
@@ -99,6 +101,8 @@ renderAppearance();
 $('reset-local-demo').addEventListener('click', () => {
   try {
     localStorage.removeItem('blurbable-theme');
-  } catch {}
+  } catch {
+    // The page can still reset in-memory data without storage access.
+  }
   window.location.reload();
 });

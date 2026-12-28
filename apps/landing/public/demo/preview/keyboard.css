@@ -19,7 +19,9 @@
   --modifier: #3b4046;
   --key-ink: #f2f2f3;
 }
-.phone.preview-typing .bottom-nav { display: none; }
+.phone.preview-typing .bottom-nav {
+  display: none;
+}
 .phone.preview-typing .read-viewer {
   bottom: var(--preview-keyboard-height);
   padding-bottom: 8px;
@@ -40,11 +42,17 @@
   background: var(--keycap);
   box-shadow: 0 1px 0 #0004;
   color: inherit;
-  font: 21px/1 system-ui, sans-serif;
+  font:
+    21px/1 system-ui,
+    sans-serif;
   text-transform: none;
 }
-.key-row button:active { filter: brightness(.84); }
-.key-row.home-row { margin-inline: 5%; }
+.key-row button:active {
+  filter: brightness(0.84);
+}
+.key-row.home-row {
+  margin-inline: 5%;
+}
 .key-row [data-key='shift'],
 .key-row [data-key='delete'],
 .key-row [data-key='123'],
@@ -57,10 +65,21 @@
   background: var(--modifier);
   font-size: 15px;
 }
-.key-row [data-key='shift'], .key-row [data-key='delete'] { font-size: 21px; }
-.preview-keyboard[data-shift='true'] [data-key='shift'] { background: var(--keycap); }
-.key-row [data-key='space'] { flex-grow: 5; font-size: 15px; }
-.key-row.dismiss-row { justify-content: flex-end; margin: 0 8px; }
+.key-row [data-key='shift'],
+.key-row [data-key='delete'] {
+  font-size: 21px;
+}
+.preview-keyboard[data-shift='true'] [data-key='shift'] {
+  background: var(--keycap);
+}
+.key-row [data-key='space'] {
+  flex-grow: 5;
+  font-size: 15px;
+}
+.key-row.dismiss-row {
+  justify-content: flex-end;
+  margin: 0 8px;
+}
 .key-row [data-key='hide'] {
   flex: 0 0 44px;
   height: 26px;
@@ -71,12 +90,25 @@
   --key-height: clamp(25px, 4.6vh, 39px);
   padding-inline: 5px;
 }
-:root[data-device='android'] .key-row { gap: 4px; margin-bottom: 5px; }
-:root[data-device='android'] .key-row button { border-radius: 7px; }
-.number-row button { height: calc(var(--key-height) * .8); font-size: 16px; }
+:root[data-device='android'] .key-row {
+  gap: 4px;
+  margin-bottom: 5px;
+}
+:root[data-device='android'] .key-row button {
+  border-radius: 7px;
+}
+.number-row button {
+  height: calc(var(--key-height) * 0.8);
+  font-size: 16px;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .preview-keyboard { animation: keyboard-rise 160ms var(--ease-settle); }
+  .preview-keyboard {
+    animation: keyboard-rise 160ms var(--ease-settle);
+  }
   @keyframes keyboard-rise {
-    from { transform: translateY(16px); opacity: .6; }
+    from {
+      transform: translateY(16px);
+      opacity: 0.6;
+    }
   }
 }
