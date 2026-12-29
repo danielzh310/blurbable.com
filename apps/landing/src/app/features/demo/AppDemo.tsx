@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { MessageCircleMore, MessagesSquare } from 'lucide-react';
 import { DemoSkeleton } from './DemoSkeleton';
 import { WaitlistLink } from '../signup/WaitlistLink';
 
@@ -101,11 +101,30 @@ export function AppDemo() {
     <>
       {mobile && (
         <div className="demo-mobile">
-          <a className="demo-open-button" href={demoUrl}>
-            try the demo{' '}
-            <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+          <dl className="demo-highlights">
+            <div>
+              <dt>
+                <MessageCircleMore aria-hidden="true" />
+                blurbs
+              </dt>
+              <dd>
+                share a thought with friends. it stays in explore for 24 hours.
+              </dd>
+            </div>
+            <div>
+              <dt>
+                <MessagesSquare aria-hidden="true" />
+                chats
+              </dt>
+              <dd>
+                message a friend or the whole group. start a side chat for an
+                event.
+              </dd>
+            </div>
+          </dl>
+          <a className="primary-button demo-open-button" href={demoUrl}>
+            try the demo
           </a>
-          <p>take a look around. no account needed.</p>
           <WaitlistLink mobile />
         </div>
       )}

@@ -90,37 +90,46 @@
 .demo-mobile {
   text-align: center;
 }
-.demo-open-button {
-  gap: 8px;
-  width: 100%;
-  max-width: 350px;
-  background: rgb(10 75 57 / 6%);
+/* The two rows take the place of the embedded phone on narrow screens. */
+.demo-highlights {
+  display: grid;
+  gap: clamp(16px, 3svh, 26px);
+  max-width: 21rem;
+  margin: 0 auto var(--hero-gap);
+  text-align: left;
+  line-height: 1.35;
+}
+.demo-highlights > div {
+  position: relative;
+  padding-inline-start: 3rem;
+}
+.demo-highlights dt {
+  color: #183f32;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.demo-highlights svg {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2rem;
+  height: 2rem;
+  stroke-width: 1.65;
   color: var(--color-brand);
-  transition:
-    background 180ms ease,
-    transform 180ms ease;
 }
-.demo-open-button:hover {
-  background: rgb(10 75 57 / 10%);
-}
-.demo-open-button:active {
-  transform: scale(0.98);
-  transition-duration: 75ms;
-}
-.demo-mobile p {
-  margin-top: 12px;
+.demo-highlights dd {
+  margin-top: 2px;
   color: var(--color-gray-500);
-  font-size: 13px;
+  font-size: 1rem;
+  text-wrap: balance;
 }
-.demo-mobile .demo-open-button {
-  width: auto;
-  min-width: 180px;
-  background: var(--color-brand);
-  color: #fff;
-  border: 0;
-  box-shadow: 0 2px 6px rgb(10 75 57 / 8%);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+.demo-open-button {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 14px;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 .demo-join-link {
   display: grid;
@@ -132,10 +141,14 @@
   border: 0;
   background: transparent;
   color: var(--color-brand);
-  font-size: 13px;
-  text-decoration: underline;
+  font-size: 1.0625rem;
+  font-weight: 550;
   text-underline-offset: 4px;
   border-radius: 4px;
+}
+.demo-join-link:hover,
+.demo-join-link:focus-visible {
+  text-decoration: underline;
 }
 .primary-button:not(:disabled, [aria-disabled='true']):active {
   transition-duration: 70ms;

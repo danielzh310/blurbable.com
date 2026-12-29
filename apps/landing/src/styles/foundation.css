@@ -86,8 +86,7 @@ button {
 }
 /* Shared action buttons on the landing page, signup and contact forms. */
 .primary-button,
-.secondary-button,
-.demo-open-button {
+.secondary-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;

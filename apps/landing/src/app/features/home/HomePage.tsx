@@ -15,7 +15,7 @@ export function HomePage() {
               </h1>
 
               <p className="hero-description reveal-second">
-                share short updates and plan events with friends.
+                share little moments and chat with friends.
               </p>
               <WaitlistLink />
             </div>
