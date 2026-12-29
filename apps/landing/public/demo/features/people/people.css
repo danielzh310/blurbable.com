@@ -19,7 +19,6 @@
   padding: 10px 20px calc(var(--safe-bottom) + 16px);
   border-radius: 24px 24px 0 0;
   background: var(--surface);
-  animation: arrive 0.22s ease;
 }
 .people-handle {
   width: 32px;
@@ -167,11 +166,12 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    grid-template-rows 208ms ease-in-out,
     opacity 0.2s,
     visibility 0.26s;
 }
 .discover-people.is-open {
+  transition-duration: 260ms, 200ms, 0s;
   grid-template-rows: 1fr;
   opacity: 1;
   visibility: visible;

@@ -9,7 +9,13 @@
   in the repository's LICENSE. Credit alone is not permission.
 */
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 import { initBotId } from 'botid/client/core';
 import { isEmail } from '../../../../shared/email';
 import { retryNotice } from './retryNotice';
@@ -97,6 +103,34 @@ function SignupForm({
   const heading = useRef<HTMLHeadingElement>(null);
   const emailInput = useRef<HTMLInputElement>(null);
   const hasEmail = Boolean(email.trim());
+  const previousHeight = useRef(0);
+  const surface = useRef<HTMLDivElement>(null);
+
+  // Let the bubble stay in place within the form while the card contracts.
+  function showReceipt(result: Receipt) {
+    previousHeight.current = surface.current?.offsetHeight ?? 0;
+    setReceipt(result);
+    setEmail('');
+  }
+
+  useLayoutEffect(() => {
+    const node = surface.current;
+    if (
+      !node ||
+      !receipt ||
+      !previousHeight.current ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    const resize = node.animate(
+      [
+        { height: previousHeight.current + 'px' },
+        { height: node.offsetHeight + 'px' },
+      ],
+      { duration: 220, easing: 'ease-in-out' },
+    );
+    return () => resize.cancel();
+  }, [receipt]);
 
   useEffect(() => {
     if (!open) return;
@@ -114,13 +148,31 @@ function SignupForm({
         pending.current = null;
       };
     }
-    setEmailError('');
-    setAdult(false);
-    setReceipt(null);
-    setEmail('');
-    setSending(false);
-    setNotice('');
-    setPreview(null);
+    // Keep the receipt visible while the native dialog fades out.
+    const dialog = heading.current?.closest('dialog');
+    const clear = () => {
+      setEmailError('');
+      setAdult(false);
+      setReceipt(null);
+      setEmail('');
+      setSending(false);
+      setNotice('');
+      setPreview(null);
+    };
+    const animations = dialog?.getAnimations() ?? [];
+    if (!animations.length) return clear();
+    let waiting = true;
+    void Promise.allSettled(
+      animations.map((animation) => animation.finished),
+    ).then(() => {
+      if (waiting) clear();
+      waiting = false;
+    });
+    // An immediate reopen must start with a fresh form as well.
+    return () => {
+      if (waiting) clear();
+      waiting = false;
+    };
   }, [open]);
 
   const submitSignup = async (event: FormEvent<HTMLFormElement>) => {
@@ -161,11 +213,9 @@ function SignupForm({
       if (response.ok && result.status === 'check_email') {
         if (import.meta.env.DEV)
           setPreview(result.preview?.confirm ?? result.preview?.rejoin ?? null);
-        setReceipt('check_email');
-        setEmail('');
+        showReceipt('check_email');
       } else if (response.ok && result.status === 'test_sent') {
-        setReceipt('test_sent');
-        setEmail('');
+        showReceipt('test_sent');
       } else if (result.error === 'us_only') {
         setNotice('we can only accept signups from u.s. networks right now.');
       } else if (result.error === 'check_required') {
@@ -210,6 +260,7 @@ function SignupForm({
 
   return (
     <div
+      ref={surface}
       className="waitlist-form"
       data-state={
         receipt

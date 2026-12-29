@@ -1,3 +1,4 @@
+import { showLayer, hideLayer } from '../../shared/motion.js';
 import { $, element } from '../../shared/dom.js';
 import {
   addBubbleOutline,
@@ -70,13 +71,13 @@ function openPerson(person, opener) {
   updateFollowButton(button, person);
   $('person-follow').replaceChildren(button);
   renderPersonPosts();
-  $('person-viewer').hidden = false;
+  showLayer($('person-viewer'), personOpener);
   $('person-posts').scrollTop = 0;
   syncOverlays();
   $('person-title').focus({ preventScroll: true });
 }
 function closePerson() {
-  $('person-viewer').hidden = true;
+  hideLayer($('person-viewer'), personOpener);
   selectedPerson = null;
   syncOverlays();
   if (personOpener?.isConnected) personOpener.focus({ preventScroll: true });

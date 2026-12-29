@@ -1,3 +1,4 @@
+import { transitionContent } from '../../motion';
 import { useEffect, useRef, useState } from 'react';
 import { siteDetails, waitlistCopy } from '../../siteDetails';
 import { WaitlistMark } from './WaitlistMark';
@@ -79,12 +80,12 @@ export function EmailAction({ link }: { link: EmailLink }) {
         setLimitMessage(retryNotice(response));
         setState('limited');
       } else if (response.status === 410) {
-        setState('expired');
+        await transitionContent(() => setState('expired'));
       } else {
         const result = await response.json();
         if (response.ok && result.status === 'done') {
           setReceiptFailed(Boolean(result.receiptFailed));
-          setState('done');
+          await transitionContent(() => setState('done'));
         } else if (result.error === 'signup_paused') {
           setState('paused');
         } else {

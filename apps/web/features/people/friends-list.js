@@ -1,3 +1,4 @@
+import { showLayer, hideLayer, stagger } from '../../shared/motion.js';
 import { $, element } from '../../shared/dom.js';
 import {
   createFollowButton,
@@ -55,13 +56,14 @@ $('open-people').addEventListener('click', () => {
   peopleFilter = 'all';
   $('people-status').textContent = '';
   renderPeople();
-  $('people-viewer').hidden = false;
+  showLayer($('people-viewer'), $('open-people'));
+  stagger($('people-viewer'), '.people-row');
   $('people-list').scrollTop = 0;
   syncOverlays();
   $('people-title').focus({ preventScroll: true });
 });
 function closePeople() {
-  $('people-viewer').hidden = true;
+  hideLayer($('people-viewer'), $('open-people'));
   syncOverlays();
   $('open-people').focus({ preventScroll: true });
 }

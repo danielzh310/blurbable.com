@@ -53,10 +53,13 @@ function createExplore() {
 
   function showCheckIn(open) {
     const unlocked = !scroll.hidden;
+    if (open && sheet.hidden)
+      sheet.style.transformOrigin = unlocked ? 'right bottom' : 'center';
     sheet.hidden = !open;
+    sheet.inert = !open;
     scroll.inert = open;
     gate.hidden = unlocked && !open;
-    gate.classList.toggle('over-feed', unlocked && open);
+    gate.classList.toggle('over-feed', unlocked);
     $('explore-invitation').hidden = open;
     add.hidden = !unlocked || open;
     trigger.setAttribute('aria-expanded', String(open && !unlocked));

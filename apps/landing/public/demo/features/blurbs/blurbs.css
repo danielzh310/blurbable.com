@@ -222,7 +222,6 @@
   color: var(--ink);
   box-shadow: 0 5px 24px var(--phone-shadow);
   text-align: left;
-  animation: arrive 0.15s ease;
 }
 .likes-preview strong {
   display: block;
@@ -266,9 +265,6 @@
 }
 .like-button[aria-pressed='true'] svg {
   fill: currentColor;
-}
-.like-button:active svg {
-  transform: scale(0.94);
 }
 @media (hover: hover) {
   .like-button[data-like-kind='blurb']:hover {

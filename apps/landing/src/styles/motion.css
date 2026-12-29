@@ -16,7 +16,7 @@
 @keyframes join-arrive {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.98);
+    transform: translateY(16px) scale(0.95);
   }
   to {
     opacity: 1;
@@ -53,5 +53,149 @@
   .primary-button:not(:disabled, :active, [aria-disabled='true']):hover {
     transform: translateY(-2px);
     box-shadow: 0 9px 22px rgb(10 75 57 / 17%);
+  }
+}
+
+:root {
+  --motion-move: cubic-bezier(0.45, 0, 0.2, 1);
+  --motion-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Native close still restores focus immediately. Keep the top layer painted
+   for the exit where the browser supports discrete transitions. */
+.join-dialog {
+  --enter: 320ms;
+  --exit: 250ms;
+}
+.mobile-menu {
+  --enter: 220ms;
+  --exit: 175ms;
+  transform-origin: calc(100% - 42px) 48px;
+}
+:is(.join-dialog, .mobile-menu) {
+  opacity: 0;
+  transform: scale(0.95);
+  pointer-events: none;
+  transition:
+    opacity var(--exit) var(--motion-exit),
+    transform var(--exit) var(--motion-exit),
+    display var(--exit) allow-discrete,
+    overlay var(--exit) allow-discrete;
+}
+:is(.join-dialog, .mobile-menu)[open] {
+  pointer-events: auto;
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--enter);
+  transition-timing-function: var(--motion-ease);
+}
+.join-dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity 250ms,
+    display 250ms allow-discrete,
+    overlay 250ms allow-discrete;
+}
+.join-dialog[open]::backdrop {
+  opacity: 1;
+  transition-duration: 320ms;
+}
+@starting-style {
+  :is(.join-dialog, .mobile-menu)[open] {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  .join-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+}
+@keyframes acknowledge {
+  50% {
+    scale: 1.035;
+  }
+}
+.demo-highlights > div,
+.update-entry,
+.mobile-menu[open] .mobile-menu-legal,
+.legal-page > :nth-child(2),
+.contact-status span {
+  animation: settle 220ms var(--motion-ease) backwards;
+}
+.demo-highlights > div:nth-child(2),
+.update-entry:nth-of-type(2),
+.legal-page > :nth-child(2),
+.mobile-menu[open] .mobile-menu-legal {
+  animation-delay: 30ms;
+}
+.update-entry:nth-of-type(n + 3),
+.demo-highlights > div:nth-child(n + 3) {
+  animation-delay: 60ms;
+}
+.contact-status span {
+  display: inline-block;
+}
+.contact-status [data-copied='true'],
+.waitlist-form:is([data-state='joined'], [data-state='done']) .waitlist-mark {
+  animation: acknowledge 300ms var(--motion-move);
+}
+.demo-join-link:active,
+.device-switch button:active,
+.contact-copy:active,
+.nav-link:active,
+.mobile-nav-link:active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .main-content {
+    view-transition-name: page;
+  }
+  .email-action-content {
+    view-transition-name: receipt;
+  }
+  ::view-transition-group(page) {
+    animation-duration: 220ms;
+  }
+  ::view-transition-group(receipt) {
+    animation-duration: 260ms;
+  }
+  ::view-transition-group(page),
+  ::view-transition-group(receipt) {
+    animation-timing-function: var(--motion-move);
+  }
+  ::view-transition-old(page) {
+    animation-duration: 175ms;
+  }
+  ::view-transition-new(page) {
+    animation-duration: 220ms;
+  }
+  ::view-transition-old(receipt) {
+    animation-duration: 208ms;
+  }
+  ::view-transition-new(receipt) {
+    animation-duration: 260ms;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 175ms;
+  }
+  /* The snapshot handles the fade. A transition won't replay when this
+     rule stops matching after the browser removes the snapshot. */
+  :root:active-view-transition :is(.page-entering, .email-action-content) {
+    transition: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-shell :is(button, a):active {
+    transform: none !important;
+  }
+  .join-dialog::backdrop {
+    transition: none;
   }
 }

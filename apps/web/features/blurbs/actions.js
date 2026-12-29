@@ -1,3 +1,4 @@
+import { showLayer, hideLayer } from '../../shared/motion.js';
 import { $, createIcon, element } from '../../shared/dom.js';
 import { requireTypedBlurb } from '../../shared/typed-input.js';
 import {
@@ -12,8 +13,7 @@ const layer = $('blurb-actions');
 let trigger;
 function closeActions(restoreFocus = true) {
   if (layer.hidden) return;
-  layer.hidden = true;
-  layer.replaceChildren();
+  hideLayer(layer, trigger, () => layer.replaceChildren());
   document.querySelector('.read-sheet').inert = false;
   $('close-read').inert = false;
   trigger.setAttribute('aria-expanded', 'false');
@@ -37,7 +37,7 @@ function showPanel(title, ...controls) {
   panel.append(...controls, cancel);
   layer.setAttribute('aria-label', title);
   layer.replaceChildren(panel);
-  layer.hidden = false;
+  showLayer(layer, trigger);
   const focus = panel.querySelector('textarea,button:not(.is-danger)');
   focus.focus({ preventScroll: true });
 }

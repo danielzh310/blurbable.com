@@ -1,3 +1,4 @@
+import { showLayer, hideLayer } from '../../shared/motion.js';
 import { demoMoment, hourMs, usedPhotoHours } from '../../data/clock.js';
 import { $, element } from '../../shared/dom.js';
 import { identity, isLive } from '../../data/post-store.js';
@@ -99,7 +100,7 @@ function openPhoto(post, opener) {
   const heart = createLikeButton(post, 'photo');
   heart.id = 'viewer-like';
   $('viewer-reaction').replaceChildren(heart);
-  $('photo-viewer').hidden = false;
+  showLayer($('photo-viewer'), photoOpener);
   if ($('viewer-image').complete)
     finishPhotoLoad(!$('viewer-image').naturalWidth);
   else photoLoadTimeout = window.setTimeout(() => finishPhotoLoad(true), 15000);
@@ -113,8 +114,9 @@ function closePhoto() {
   )
     ? viewedPost
     : null;
-  $('photo-viewer').hidden = true;
-  $('viewer-image').removeAttribute('src');
+  hideLayer($('photo-viewer'), photoOpener, () => {
+    $('viewer-image').removeAttribute('src');
+  });
   viewedPost = null;
   syncOverlays();
   if (collectionPost) {

@@ -1,3 +1,4 @@
+import { showLayer, hideLayer, stagger } from '../../shared/motion.js';
 import { $, createIcon, element, onEscape } from '../../shared/dom.js';
 import { profile } from '../../data/people.js';
 import { identity, isLive } from '../../data/post-store.js';
@@ -153,13 +154,14 @@ function openLikes(post, opener) {
     }
     list.append(row);
   });
-  $('likes-viewer').hidden = false;
+  showLayer($('likes-viewer'), likesOpener);
+  stagger($('likes-viewer'), '.people-row');
   list.scrollTop = 0;
   syncOverlays();
   list.focus({ preventScroll: true });
 }
 function closeLikes() {
-  $('likes-viewer').hidden = true;
+  hideLayer($('likes-viewer'), likesOpener);
   likesPost = null;
   syncOverlays();
   if (likesOpener?.isConnected && !likesOpener.closest('[hidden],[inert]'))

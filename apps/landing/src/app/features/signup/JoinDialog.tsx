@@ -31,6 +31,11 @@ export function JoinDialog({
       overflow: 'hidden',
     });
     popup.showModal();
+    const anchor = opener?.getBoundingClientRect();
+    popup.style.transformOrigin =
+      anchor?.width && opener !== document.body
+        ? `${anchor.left + anchor.width / 2 - popup.offsetLeft}px ${anchor.top + anchor.height / 2 - popup.offsetTop}px`
+        : 'center';
     return () => {
       popup.close();
       Object.assign(document.body.style, previous);

@@ -61,11 +61,13 @@ $('discover-people').addEventListener('keydown', (event) => {
     $('discover-people-toggle').focus({ preventScroll: true });
   }
 });
+let edgeMotion;
 let peopleScrollFrame = 0,
   peopleScrollTarget = 0,
   peopleScrollTime = 0,
   peopleScrollDirection = 0;
 function stopPeopleScroll() {
+  if (motionQuery.matches) edgeMotion?.cancel();
   cancelAnimationFrame(peopleScrollFrame);
   peopleScrollFrame = 0;
   peopleScrollDirection = 0;
@@ -81,6 +83,22 @@ function animatePeopleScroll(now) {
   const remaining = peopleScrollTarget - list.scrollLeft;
   if (Math.abs(remaining) < 2.5) {
     list.scrollLeft = peopleScrollTarget;
+    // Yield subsequent wheel events to the page at either end of the strip.
+    if (
+      !motionQuery.matches &&
+      (peopleScrollTarget === 0 ||
+        peopleScrollTarget === list.scrollWidth - list.clientWidth)
+    ) {
+      const distance = -peopleScrollDirection * 6;
+      edgeMotion = list.animate(
+        [
+          { translate: 'none' },
+          { translate: distance + 'px 0', offset: 0.32 },
+          { translate: 'none' },
+        ],
+        { duration: 245, easing: 'ease-in-out' },
+      );
+    }
     peopleScrollFrame = 0;
     return;
   }

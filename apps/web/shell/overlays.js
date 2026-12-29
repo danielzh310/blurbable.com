@@ -15,10 +15,11 @@ function syncOverlays() {
         (el.inert =
           photoOpen || readOpen || peopleOpen || likesOpen || personOpen),
     );
-  $('read-viewer').inert = photoOpen || peopleOpen || likesOpen;
-  $('people-viewer').inert = photoOpen || readOpen || likesOpen;
-  $('photo-viewer').inert = likesOpen;
-  $('person-viewer').inert = photoOpen || readOpen || peopleOpen || likesOpen;
+  $('read-viewer').inert = !readOpen || photoOpen || peopleOpen || likesOpen;
+  $('people-viewer').inert = !peopleOpen || photoOpen || readOpen || likesOpen;
+  $('photo-viewer').inert = !photoOpen || likesOpen;
+  $('person-viewer').inert =
+    !personOpen || photoOpen || readOpen || peopleOpen || likesOpen;
 }
 
 export { syncOverlays };

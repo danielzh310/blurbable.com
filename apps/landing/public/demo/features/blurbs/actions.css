@@ -46,7 +46,6 @@
   box-shadow:
     inset 0 0 0 1px var(--line),
     0 10px 40px var(--phone-shadow);
-  animation: blurb-appear 220ms var(--ease-settle);
 }
 .blurb-panel :is(h2, label) {
   display: block;

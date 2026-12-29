@@ -1,3 +1,4 @@
+import { move } from '../../shared/motion.js';
 import { $, createIcon, element } from '../../shared/dom.js';
 import { motionQuery } from '../../shell/navigation.js';
 
@@ -77,9 +78,13 @@ function revealBlurb(origin, message) {
   tile.animate(
     [
       { opacity: 0.35, transform: `translate(${x}px,${y}px) scale(1.12)` },
+      {
+        opacity: 0.9,
+        transform: `translate(${x * 0.5 + Math.min(20, Math.abs(y) * 0.12)}px,${y * 0.5 - 10}px) scale(1.04)`,
+      },
       { opacity: 1, transform: 'translate(0,0) scale(1)' },
     ],
-    { duration: 390, easing: 'cubic-bezier(.22,1,.36,1)' },
+    { duration: 390, easing: move },
   );
   tile
     .querySelector('.bubble-outline')

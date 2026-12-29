@@ -22,7 +22,6 @@
   overflow: hidden;
   border-radius: 24px;
   background: var(--surface);
-  animation: arrive 0.2s ease;
 }
 .read-scroll {
   min-height: 0;

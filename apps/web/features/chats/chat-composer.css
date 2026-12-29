@@ -52,9 +52,6 @@
 .chat-compose button:focus-visible {
   outline-offset: -3px;
 }
-.chat-compose button:enabled:active {
-  transform: scale(0.95);
-}
 .chat-compose .chat-send {
   width: 47px;
   height: 47px;

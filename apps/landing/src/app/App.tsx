@@ -16,6 +16,7 @@ import {
   useState,
   type MouseEvent,
 } from 'react';
+import { transitionContent } from './motion';
 import { SiteAnalytics } from './SiteAnalytics';
 import { Header } from './shell/Header';
 import { pageForPath, pagePath, updateMetadata, type Tab } from './pages';
@@ -77,6 +78,8 @@ export default function App({ initialPage }: { initialPage?: Tab }) {
     event.preventDefault();
     // Home's signup sheet preserves the embedded demo and its session.
     if (next === 'join' && (tab === 'home' || tab === 'join')) {
+      // Some touch browsers do not focus the tapped link.
+      link.focus({ preventScroll: true });
       setJoinOpen(true);
       return;
     }
@@ -84,8 +87,12 @@ export default function App({ initialPage }: { initialPage?: Tab }) {
       newPage.current = true;
       history.pushState(null, '', pagePath(next));
     }
-    setTab(next);
-    setJoinOpen(next === 'join');
+    const navigate = () => {
+      setTab(next);
+      setJoinOpen(next === 'join');
+    };
+    if (next === tab || joinOpen || next === 'join') navigate();
+    else void transitionContent(navigate);
   }
 
   useEffect(() => {

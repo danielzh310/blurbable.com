@@ -21,6 +21,6 @@
   transform: translateX(calc(var(--nav-index, 1) * 100%));
   opacity: var(--nav-selected, 1);
   transition:
-    transform 0.28s var(--ease-settle),
+    transform 0.28s ease-in-out,
     opacity 0.16s;
 }

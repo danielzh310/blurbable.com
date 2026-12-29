@@ -1,3 +1,4 @@
+import { move, stagger } from '../../shared/motion.js';
 import { cleanLabel, matchesPerson, personQuery } from '../../shared/fields.js';
 import { $, createIcon, element, onEscape } from '../../shared/dom.js';
 import { motionQuery, setView } from '../../shell/navigation.js';
@@ -97,13 +98,17 @@ function createChats({ profile, people, now }) {
     page = element('div', 'chat-page');
     page.append(...children);
     content.append(page);
+    stagger(
+      page,
+      '.chat-row, .guest-row, .event-editor > label, .event-invite',
+    );
     if (!previous || !direction || motionQuery.matches || !page.animate) {
       previous?.remove();
       return;
     }
     previous.inert = true;
     const back = direction === 'back';
-    const timing = { duration: 280, easing: 'cubic-bezier(.22,.7,.2,1)' };
+    const timing = { duration: back ? 225 : 280, easing: move };
     const at = (x) => ({ transform: 'translateX(' + x + '%)' });
     previous.style.zIndex = back ? '1' : '0';
     const exit = previous.animate([at(0), at(back ? 100 : -23)], timing);

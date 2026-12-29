@@ -64,3 +64,122 @@ textarea:focus-visible {
     transition: none !important;
   }
 }
+
+/* Independently scale the press target so its existing translation survives. */
+@media (prefers-reduced-motion: no-preference) {
+  button:enabled:active {
+    scale: 0.97;
+  }
+  #blurb-feedback:not(:empty) svg {
+    animation: feedback-pulse 300ms ease-in-out;
+  }
+  @keyframes feedback-pulse {
+    50% {
+      scale: 1.12;
+    }
+  }
+
+  /* Run the two views in the same slot. Hidden views are immediately inert.
+     Older browsers can still switch views without discrete display support. */
+  main {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  main > .view {
+    grid-area: 1 / 1;
+    transition:
+      opacity 240ms var(--ease-settle),
+      display 240ms allow-discrete;
+  }
+  main > .view[hidden] {
+    opacity: 0;
+    pointer-events: none;
+    transition-duration: 192ms;
+    transition-timing-function: ease-in;
+  }
+
+  /* Compact menus return to the same edge they opened from. */
+  :is(
+    .audience-menu,
+    .tag-picker,
+    .chat-emoji,
+    .likes-preview,
+    #explore-check-in
+  ) {
+    --open-time: 180ms;
+    --close-time: 145ms;
+    transition:
+      opacity var(--open-time) var(--ease-settle),
+      scale var(--open-time) var(--ease-settle),
+      display var(--open-time) allow-discrete;
+  }
+  #explore-check-in {
+    --open-time: 240ms;
+    --close-time: 192ms;
+  }
+  .chat-emoji {
+    transform-origin: 90% bottom;
+  }
+  .tag-picker {
+    transform-origin: left top;
+  }
+  .likes-preview {
+    transform-origin: center bottom;
+  }
+  :is(
+    .audience-menu,
+    .tag-picker,
+    .chat-emoji,
+    .likes-preview,
+    #explore-check-in
+  )[hidden] {
+    opacity: 0;
+    scale: 0.95;
+    pointer-events: none;
+    transition-duration: var(--close-time);
+    transition-timing-function: ease-in;
+  }
+  #explore-gate.over-feed {
+    transition:
+      opacity 240ms ease-out,
+      display 240ms allow-discrete;
+  }
+  #explore-gate.over-feed[hidden] {
+    pointer-events: none;
+    opacity: 0;
+    transition-duration: 192ms;
+  }
+  #daylight-settings,
+  .liked-indicator {
+    transition:
+      opacity 180ms,
+      filter 180ms,
+      display 180ms allow-discrete;
+  }
+  :is(#daylight-settings, .liked-indicator)[hidden] {
+    opacity: 0;
+    filter: blur(1px);
+    transition-duration: 145ms;
+  }
+  @starting-style {
+    main > .view,
+    #explore-gate.over-feed {
+      opacity: 0;
+    }
+    :is(
+      .audience-menu,
+      .tag-picker,
+      .chat-emoji,
+      .likes-preview,
+      #explore-check-in
+    ) {
+      opacity: 0;
+      scale: 0.95;
+    }
+    #daylight-settings,
+    .liked-indicator {
+      opacity: 0;
+      filter: blur(1px);
+    }
+  }
+}

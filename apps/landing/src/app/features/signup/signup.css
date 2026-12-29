@@ -22,12 +22,22 @@
   box-shadow:
     0 0 0 1px rgb(27 60 46 / 6%),
     0 16px 48px rgb(13 40 30 / 9%);
-  animation: join-arrive 480ms ease-out both;
+  animation: join-arrive 320ms ease-out both;
 }
 .email-action
   article:is([data-state='done'], [data-state='expired'])
   .email-action-content {
-  animation: waitlist-reveal 400ms ease-out both;
+  transition:
+    opacity 260ms ease-out,
+    translate 260ms ease-out;
+}
+@starting-style {
+  .email-action
+    article:is([data-state='done'], [data-state='expired'])
+    .email-action-content {
+    opacity: 0;
+    translate: 0 5px;
+  }
 }
 #email-description {
   color: #45574e;
@@ -92,9 +102,6 @@
     0 12px 32px rgb(13 40 30 / 14%),
     0 40px 100px rgb(13 40 30 / 26%);
 }
-.join-dialog[open] {
-  animation: join-arrive 480ms ease-out both;
-}
 .join-dialog::backdrop {
   background: rgb(17 36 28 / 40%);
 }
@@ -117,7 +124,7 @@
   background: #dbe7df;
 }
 .join-close:active {
-  transform: scale(0.95);
+  transform: scale(0.97);
 }
 .signup-paused {
   padding-top: 28px;
@@ -359,7 +366,10 @@
 }
 .waitlist-age-check svg {
   opacity: 0;
-  transition: opacity 160ms ease;
+  filter: blur(1.5px);
+  transition:
+    opacity 160ms ease,
+    filter 160ms ease;
 }
 .waitlist-age-confirm input:checked + .waitlist-age-check {
   background: var(--color-brand);
@@ -367,6 +377,7 @@
 }
 .waitlist-age-confirm input:checked + .waitlist-age-check svg {
   opacity: 1;
+  filter: none;
 }
 .waitlist-age-confirm input:focus-visible + .waitlist-age-check {
   outline: 2px solid var(--color-brand);
@@ -398,7 +409,7 @@
     box-shadow 180ms ease;
 }
 .waitlist-form .primary-button:not(:disabled, [aria-disabled='true']):active {
-  transform: scale(0.98);
+  transform: scale(0.97);
   transition-duration: 75ms;
 }
 .waitlist-success .primary-button,

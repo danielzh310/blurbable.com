@@ -49,7 +49,10 @@
   color: var(--green);
   min-height: 44px;
   font-weight: 500;
-  transition: background-color var(--feedback-time) ease-out;
+  transition:
+    background-color 180ms ease-out,
+    color 180ms ease-out,
+    box-shadow 180ms ease-out;
 }
 .appearance-settings svg {
   width: 16px;

@@ -1,3 +1,4 @@
+import { stagger } from '../shared/motion.js';
 import {
   finishJournalTransition,
   renderJournalCollections,
@@ -30,9 +31,10 @@ function setView(name, focus = true) {
   closeAudience(false);
   closeTagPicker(false);
   document.querySelector('.phone').dataset.view = name;
-  document
-    .querySelectorAll('.view')
-    .forEach((el) => (el.hidden = el.id !== name));
+  document.querySelectorAll('.view').forEach((el) => {
+    el.hidden = el.id !== name;
+    el.inert = el.hidden;
+  });
   const tab = ['archive', 'profile-edit', 'settings'].includes(name)
     ? 'journal'
     : name;
@@ -49,6 +51,8 @@ function setView(name, focus = true) {
     'aria-expanded',
     String(name === 'activity'),
   );
+  if (name === 'activity') stagger($(name), '.request-card, .activity-like');
+  if (name === 'settings') stagger($(name), '.settings-group');
   if (name === 'journal' || name === 'archive') updateJournalFade();
   if (name === 'journal') renderJournalCollections();
   if (name === 'friends') chats.openInbox();

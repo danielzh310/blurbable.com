@@ -14,7 +14,12 @@
   width: 100%;
 }
 .page-entering {
-  animation: appear 180ms var(--motion-ease) both;
+  transition: opacity 220ms var(--motion-ease);
+}
+@starting-style {
+  .page-entering {
+    opacity: 0;
+  }
 }
 
 .home-layout {

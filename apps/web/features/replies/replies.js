@@ -1,3 +1,4 @@
+import { showLayer, hideLayer } from '../../shared/motion.js';
 import { $, element, onEscape } from '../../shared/dom.js';
 import { canRead, identity, isLive, postedAt } from '../../data/post-store.js';
 import { profile } from '../../data/people.js';
@@ -341,7 +342,7 @@ function openRead(post, opener) {
   const thread = $('reply-list').closest('.reply-thread');
   thread.hidden = !canReply && !post.replies?.length;
   thread.classList.toggle('is-readonly', !canReply);
-  $('read-viewer').hidden = false;
+  showLayer($('read-viewer'), readOpener);
   $('read-scroll').scrollTop = 0;
   updateReplyComposer();
   syncOverlays();
@@ -351,9 +352,10 @@ function closeRead() {
   closeActions(false);
   saveReplyDraft();
   if (replyForm.parentElement !== replyHome) replyHome.append(replyForm);
-  $('read-viewer').hidden = true;
-  clearBubbles($('read-content'));
-  $('reply-list').replaceChildren();
+  hideLayer($('read-viewer'), readOpener, () => {
+    clearBubbles($('read-content'));
+    $('reply-list').replaceChildren();
+  });
   syncOverlays();
   if (!readOpener?.isConnected && readingPost) {
     readOpener = [

@@ -147,9 +147,6 @@
     background 0.16s,
     transform 0.16s;
 }
-.audience-toggle:active {
-  transform: scale(0.97);
-}
 .audience-toggle svg {
   width: 12px;
   height: 12px;
@@ -177,7 +174,6 @@
     0 12px 40px var(--phone-shadow),
     0 3px 12px var(--card-shadow);
   transform-origin: 24px bottom;
-  animation: audience-open 0.18s var(--ease-settle);
 }
 .audience-option {
   display: flex;
@@ -233,16 +229,6 @@
     background: var(--paper);
   }
 }
-@keyframes audience-open {
-  from {
-    opacity: 0;
-    transform: translateY(5px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
 .note-actions {
   display: flex;
   align-items: center;
@@ -290,7 +276,6 @@
   border-radius: 18px;
   padding: 12px;
   margin-top: 8px;
-  animation: arrive 0.18s ease;
 }
 .tag-picker label {
   font-size: 12px;

@@ -187,7 +187,11 @@ export function ContactForm() {
         className="small-copy contact-status"
         role="status"
       >
-        {status}
+        {status && (
+          <span key={status} data-copied={status.startsWith('message copied')}>
+            {status}
+          </span>
+        )}
       </p>
     </form>
   );
