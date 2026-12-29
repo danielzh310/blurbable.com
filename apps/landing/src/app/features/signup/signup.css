@@ -152,71 +152,75 @@
   overflow-clip-margin: 8px;
 }
 .waitlist-mark {
-  display: block;
-  width: fit-content;
-  margin-bottom: 16px;
-  color: var(--color-brand);
-}
-.waitlist-mark .brand-mark {
-  display: block;
-  width: 18px;
-  height: auto;
-}
-/* The ring expands once on open. Typing gives it one small turn. */
-.waitlist-emblem {
-  position: relative;
-  z-index: 1;
-  pointer-events: none;
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 18px;
+  min-height: 72px;
+  margin: 6px auto 12px;
+  color: var(--color-brand);
+  pointer-events: none;
 }
-.waitlist-dots {
+.waitlist-bubble {
+  --bubble-color: #d3eee1;
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  padding: 12px 21px 11px;
+  border-radius: 22px;
+  background: var(--bubble-color);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  transform-origin: 85% 95%;
+}
+.waitlist-bubble svg {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  transition: transform 1100ms ease-in-out;
+  width: 20px;
+  right: 0;
+  bottom: -4px;
+  fill: var(--bubble-color);
 }
-.waitlist-dots circle {
-  transform-origin: center;
-  animation: dots-expand 1050ms ease-out 160ms both;
+@media (prefers-reduced-motion: no-preference) {
+  .waitlist-bubble {
+    animation: message-pop 440ms 140ms both;
+  }
+  .waitlist-bubble > span {
+    animation: type-letter 155ms ease-out backwards;
+    /* Hold the b for half a second after the pop settles. */
+    animation-delay: calc(1080ms + var(--letter) * 95ms);
+  }
+  .waitlist-form[data-state='sending'] .waitlist-mark {
+    animation: waitlist-lift 1.4s ease-in-out infinite;
+  }
 }
-.waitlist-dots circle:nth-child(2) {
-  animation-delay: 280ms;
-}
-.waitlist-dots circle:nth-child(3) {
-  animation-delay: 400ms;
-}
-.waitlist-form:is([data-state='editing'], [data-state='sending'])
-  .waitlist-dots {
-  transform: rotate(30deg);
-}
-/* Pause at the current angle so the ring doesn't jump when the request ends. */
-.waitlist-dots g {
-  transform-origin: center;
-  animation: dots-turn 7s linear infinite paused;
-}
-.waitlist-form[data-state='sending'] .waitlist-dots g {
-  animation-play-state: running;
-}
-.waitlist-form[data-state='joined'] .waitlist-dots {
-  transform: rotate(72deg);
-}
-@keyframes dots-expand {
+@keyframes message-pop {
   from {
     opacity: 0;
-    transform: scale(0.56) rotate(-30deg);
+    transform: translateY(10px) scale(0.55);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.05);
   }
   to {
-    opacity: 1;
-    transform: scale(1) rotate(0);
+    transform: none;
   }
 }
-@keyframes dots-turn {
+@keyframes type-letter {
+  from {
+    max-width: 0;
+    opacity: 0;
+    transform: translateY(3px);
+  }
   to {
-    transform: rotate(360deg);
+    max-width: 0.7em;
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes waitlist-lift {
+  50% {
+    transform: translateY(-3px);
   }
 }
 .waitlist-form :is(h1, h2) {

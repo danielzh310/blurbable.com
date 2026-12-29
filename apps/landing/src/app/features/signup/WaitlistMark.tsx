@@ -1,28 +1,22 @@
-import { BrandMark } from '../../shell/BrandMark';
+import type { CSSProperties } from 'react';
+import { siteDetails } from '../../siteDetails';
 
-/** The same mark stays in place from opening the dialog through joining. */
+/** Keep the first letter visible as the bubble grows to fit the wordmark. */
 export function WaitlistMark() {
+  const [initial, ...letters] = siteDetails.project;
   return (
-    <span className="waitlist-mark waitlist-emblem" aria-hidden="true">
-      <svg className="waitlist-dots" viewBox="0 0 72 72" fill="none">
-        <defs>
-          <linearGradient id="waitlist-mint" x1="0" y1="0" x2="1" y2="1">
-            <stop stopColor="#9adaba" />
-            <stop offset=".5" stopColor="#36a387" />
-            <stop offset="1" stopColor="#095d51" />
-          </linearGradient>
-        </defs>
-        <g
-          stroke="url(#waitlist-mint)"
-          strokeLinecap="round"
-          strokeDasharray="0 1"
-        >
-          <circle cx="36" cy="36" r="23" pathLength="22" strokeWidth="2.5" />
-          <circle cx="36" cy="36" r="28" pathLength="26" strokeWidth="3.2" />
-          <circle cx="36" cy="36" r="33" pathLength="30" strokeWidth="3.8" />
-        </g>
-      </svg>
-      <BrandMark />
+    <span className="waitlist-mark" aria-hidden="true">
+      <span className="waitlist-bubble">
+        {initial}
+        {letters.map((letter, index) => (
+          <span key={index} style={{ '--letter': index } as CSSProperties}>
+            {letter}
+          </span>
+        ))}
+        <svg viewBox="0 0 20 16" focusable="false">
+          <path d="M0 8Q6 15 19 15Q12 10 12 0Z" />
+        </svg>
+      </span>
     </span>
   );
 }
