@@ -324,11 +324,12 @@ a {
   min-height: 52px;
   font-size: 11px;
   line-height: 14px;
-  transition:
-    color var(--feedback-time) ease-out,
-    background-color var(--feedback-time) ease-out;
+  transition: color var(--feedback-time) ease-out;
 }
+/* Only the current tab gets a fill, even while another button is hovered. */
 .bottom-nav button[aria-current='page'] {
+  background: var(--paper);
+  box-shadow: var(--control-shadow);
   color: var(--green);
   font-weight: 600;
 }

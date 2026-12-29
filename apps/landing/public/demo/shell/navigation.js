@@ -39,9 +39,6 @@ function setView(name, focus = true) {
     ? 'journal'
     : name;
   const navigation = document.querySelector('.bottom-nav');
-  const tabIndex = ['friends', 'explore', 'journal'].indexOf(tab);
-  navigation.style.setProperty('--nav-selected', tabIndex < 0 ? '0' : '1');
-  if (tabIndex >= 0) navigation.style.setProperty('--nav-index', tabIndex);
   navigation.querySelectorAll('button[data-view]').forEach((button) => {
     if (button.dataset.view === tab)
       button.setAttribute('aria-current', 'page');
@@ -55,7 +52,7 @@ function setView(name, focus = true) {
   if (name === 'settings') stagger($(name), '.settings-group');
   if (name === 'journal' || name === 'archive') updateJournalFade();
   if (name === 'journal') renderJournalCollections();
-  if (name === 'friends') chats.openInbox();
+  if (name === 'friends') chats.showInbox();
   if (name === 'write') updateComposer();
   if (name === 'explore') renderExplore();
   if (focus) $(name + '-title').focus({ preventScroll: true });
@@ -69,11 +66,14 @@ $('settings-edit-profile').addEventListener('click', () =>
   $('edit-profile').click(),
 );
 
-document
-  .querySelectorAll('.bottom-nav button[data-view]')
-  .forEach((button) =>
-    button.addEventListener('click', () => setView(button.dataset.view)),
-  );
+document.querySelectorAll('.bottom-nav button[data-view]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const name = button.dataset.view;
+    // Chats can also be showing the new-chat picker, where tapping the
+    // current tab should still return to the inbox.
+    if ($(name).hidden || name === 'friends') setView(name);
+  });
+});
 $('journal-write').addEventListener('click', () => setView('write'));
 onEscape($('write'), () => {
   setView('journal', false);

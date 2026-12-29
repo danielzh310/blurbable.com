@@ -41,7 +41,9 @@ textarea:focus-visible {
       var(--button-ink)
     );
   }
-  .bottom-nav button:not([aria-current='page']):hover,
+  .bottom-nav button:hover {
+    color: var(--green);
+  }
   .topbar .quiet-button:enabled:hover {
     background-color: var(--paper);
     color: var(--green);
@@ -50,7 +52,6 @@ textarea:focus-visible {
 .primary:enabled:active {
   opacity: 0.83;
 }
-.bottom-nav button:active,
 .topbar .quiet-button:enabled:active {
   background-color: var(--avatar);
 }
@@ -77,25 +78,6 @@ textarea:focus-visible {
     50% {
       scale: 1.12;
     }
-  }
-
-  /* Run the two views in the same slot. Hidden views are immediately inert.
-     Older browsers can still switch views without discrete display support. */
-  main {
-    display: grid;
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  }
-  main > .view {
-    grid-area: 1 / 1;
-    transition:
-      opacity 240ms var(--ease-settle),
-      display 240ms allow-discrete;
-  }
-  main > .view[hidden] {
-    opacity: 0;
-    pointer-events: none;
-    transition-duration: 192ms;
-    transition-timing-function: ease-in;
   }
 
   /* Compact menus return to the same edge they opened from. */
@@ -162,7 +144,6 @@ textarea:focus-visible {
     transition-duration: 145ms;
   }
   @starting-style {
-    main > .view,
     #explore-gate.over-feed {
       opacity: 0;
     }

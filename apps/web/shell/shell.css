@@ -194,5 +194,15 @@ main {
   flex-direction: column;
   overflow: hidden;
   padding: 16px 18px 8px;
-  animation: none;
+}
+/* Never hold the outgoing screen on display behind a transparent tab. */
+@media (prefers-reduced-motion: no-preference) {
+  main > .view:not([hidden]) {
+    animation: view-enter 130ms var(--ease-settle);
+  }
+  @keyframes view-enter {
+    from {
+      opacity: 0.86;
+    }
+  }
 }

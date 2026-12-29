@@ -48,6 +48,7 @@ function createChats({ profile, people, now }) {
   let page = null;
   let finishTransition = null;
   let inboxScroll = 0;
+  let inboxDay;
   let createChatThread;
   let threadLoadAttempt = 0;
   let threadSize;
@@ -365,9 +366,23 @@ function createChats({ profile, people, now }) {
     el.append(mark, info);
     return el;
   }
+  // A tab switch doesn't change messages. Keep the existing rows and scroll
+  // position, but still expire events and refresh date labels after midnight.
+  function showInbox() {
+    if (
+      page?.querySelector('.chat-list') &&
+      inboxDay === new Date(now()).toDateString()
+    ) {
+      finishTransition?.();
+      onClock();
+      return;
+    }
+    openInbox();
+  }
   function openInbox(direction) {
     prune();
     selected = null;
+    inboxDay = new Date(now()).toDateString();
     const list = element('div', 'chat-list');
     const latest = (chat) => chat.messages.at(-1)?.at ?? chat.created;
     const rooms = [...groups.values()].sort((a, b) => latest(b) - latest(a));
@@ -808,7 +823,7 @@ function createChats({ profile, people, now }) {
     if (!document.hidden) onClock();
   });
   schedule();
-  return { openInbox, onClock };
+  return { showInbox, onClock };
 }
 
 export { createChats };
