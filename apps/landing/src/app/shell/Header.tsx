@@ -68,7 +68,7 @@ export function Header({ active }: { active: Tab }) {
       <div className="header-inner">
         {/* Desktop */}
         <div className="header-desktop hidden md:flex items-center justify-between relative">
-          <a href="/" className="brand-wordmark" aria-label="go to home">
+          <a href="/" className="brand-wordmark" aria-label="blurbable home">
             blurbable
           </a>
 

@@ -4,24 +4,24 @@ import type { LegalTab } from './features/legal/LegalPages';
 export const origin = 'https://www.blurbable.com';
 export const pages = {
   home: {
-    title: 'blurbable – group chats and quick updates for friends',
+    title: 'blurbable – group chats for friends',
     description:
-      'share short updates with friends and start temporary event chats right from your group chat. try the blurbable demo or join the free beta waitlist.',
+      'share updates with friends and make plans in a side chat that closes after the event.',
   },
   updates: {
-    title: 'blurbable updates – demo and beta news',
+    title: 'updates – blurbable',
     description:
-      'see what’s new at blurbable, from the first group chats to the interactive demo and free beta waitlist.',
+      'see what’s new in the demo and follow progress on the blurbable beta.',
   },
   'how-it-works': {
-    title: 'how blurbable works – chats, events and blurbs',
+    title: 'how blurbable works',
     description:
-      'learn how to start a temporary event chat, choose who joins and share short updates with friends in explore.',
+      'learn how to share a 140-character blurb, invite friends to an event chat and choose when it closes.',
   },
   join: {
     title: 'join the free beta waitlist – blurbable',
     description:
-      'sign up for the free blurbable beta waitlist. if a spot opens for you, we’ll email an invite. for ages 18 and up.',
+      'join the free u.s. beta waitlist for ages 18 and up. confirm your email to get an invite if a spot opens.',
   },
   privacy: {
     title: 'privacy policy – blurbable',
