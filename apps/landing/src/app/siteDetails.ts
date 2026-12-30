@@ -15,9 +15,9 @@ export const siteDetails = {
 
 export const waitlistCopy = {
   consent:
-    'confirm to get a beta invite if a spot opens and occasional emails about privacy settings, new features and what we’re building. unsubscribe anytime.',
+    'confirm to join the waitlist and get occasional emails about beta access, privacy settings, new features and development. unsubscribe anytime.',
   title: 'you’re on the waitlist.',
-  next: 'we’ll email your invite.',
+  next: 'your email is confirmed. if a spot opens, we’ll email your invite.',
 };
 
 /** Keep these limits in sync with the waitlist migrations. */

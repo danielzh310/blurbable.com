@@ -195,7 +195,10 @@ function SignupForm({
     try {
       const response = await fetch('/api/waitlist', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Waitlist-Notice': 'verification-reminder-v1',
+        },
         body: JSON.stringify({
           email: address,
           adult,
@@ -284,7 +287,7 @@ function SignupForm({
           <p id="join-description">
             {receipt === 'test_sent'
               ? 'this test leaves the waitlist unchanged.'
-              : 'use the link within 24 hours to join. already confirmed? you’re all set.'}
+              : 'open the link in your email and confirm within 24 hours to join. already confirmed? you’re all set.'}
           </p>
           <button type="button" className="primary-button" onClick={onDismiss}>
             done
@@ -292,7 +295,7 @@ function SignupForm({
           {import.meta.env.DEV && preview && (
             <div className="waitlist-preview-links">
               <a href={preview} target="_blank" rel="noreferrer">
-                review request
+                open confirmation page
               </a>
             </div>
           )}
@@ -405,10 +408,10 @@ function SignupForm({
             aria-disabled={sending || undefined}
             aria-describedby="waitlist-consent"
           >
-            {sending ? 'requesting your link…' : 'send link'}
+            {sending ? 'requesting your link…' : 'send confirmation link'}
           </button>
           <p id="waitlist-consent" className="waitlist-email-consent">
-            {waitlistCopy.consent}
+            we’ll send a link and one reminder if needed. {waitlistCopy.consent}
           </p>
           <p className="waitlist-privacy">
             by joining, you agree to our{' '}

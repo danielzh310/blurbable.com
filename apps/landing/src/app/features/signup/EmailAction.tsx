@@ -34,13 +34,16 @@ export function EmailAction({ link }: { link: EmailLink }) {
   let description =
     confirming || rejoining
       ? waitlistCopy.consent
-      : 'we’ll take you off the waitlist and stop sending beta emails.';
+      : 'we’ll remove your request or waitlist entry and stop all beta emails, including updates.';
   if (rejoining) {
     title = 'rejoin the waitlist?';
   }
   if (state === 'expired') {
     title = 'this link isn’t available.';
-    description = 'it may have expired or already been used.';
+    description =
+      confirming || rejoining
+        ? 'this link was used or expired. if you didn’t confirm within 24 hours, request a new link to join.'
+        : 'it may have expired or already been used.';
   } else if (state === 'done') {
     title = rejoining
       ? 'you’re back on the waitlist.'
@@ -165,7 +168,7 @@ export function EmailAction({ link }: { link: EmailLink }) {
                 : rejoining
                   ? 'rejoin the waitlist'
                   : confirming
-                    ? 'confirm email'
+                    ? 'confirm and join'
                     : 'unsubscribe'}
             </button>
           )}

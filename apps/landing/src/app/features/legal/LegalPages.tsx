@@ -57,9 +57,13 @@ function WaitlistPrivacy() {
       </p>
       <p>
         we send a link through resend to verify your email. confirm within 24
-        hours to join. if you previously unsubscribed, you stay unsubscribed
-        until you confirm. if you didn’t request the email, you can ignore it.
-        resend receives the address and email contents, including links.
+        hours to join. for new requests, we may send one reminder about four
+        hours before the link expires. we record reminder attempts and delivery
+        status. if you don’t confirm, we remove the request during hourly
+        cleanup and you won’t be added to the waitlist or receive updates. if
+        you previously unsubscribed, you stay unsubscribed until you confirm and
+        won’t receive a reminder. resend receives the address and email
+        contents, including links.
       </p>
       <p>
         new signups are limited to u.s. networks. we use the country vercel
@@ -234,12 +238,12 @@ export function LegalPage({ page }: { page: LegalTab }) {
             {!acceptingSignups && 'public signups are paused. '}
             joining is free and optional. new signups are limited to the u.s.
             use your own email address and confirm you’re at least{' '}
-            {siteDetails.minimumAge}. we send you a verification link. when you
-            confirm, you agree to a signup receipt, a beta invitation if a spot
-            opens and occasional emails about privacy settings, new features and
-            development. we don’t send a newsletter. you can unsubscribe at any
-            time to leave the waitlist. joining does not guarantee access or a
-            release date.
+            {siteDetails.minimumAge}. we send a verification link and may send
+            one reminder before it expires. when you confirm, you agree to a
+            signup receipt, a beta invitation if a spot opens and occasional
+            emails about privacy settings, new features and development. we
+            don’t send a newsletter. you can unsubscribe at any time to leave
+            the waitlist. joining does not guarantee access or a release date.
           </p>
           <h2>using the demo</h2>
           <p>
